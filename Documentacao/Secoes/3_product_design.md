@@ -8,6 +8,8 @@ Nesta etapa, os insights e validações obtidos no Product Discovery foram trans
 
 ### Proposta para a Persona Leonor Martins (Cuidadora Principal)
 
+![Proposta de valor — Leonor Martins](../images/proposta-valor-leonor.png)
+
 - **Dores:** medo de contratar alguém despreparado; dificuldade de verificar a experiência dos cuidadores.
 - **Tarefas:** organizar os cuidados e os medicamentos da mãe; encontrar cuidadores qualificados.
 - **Ganhos:** encontrar ajuda confiável rapidamente; saber que a mãe está segura.
@@ -16,6 +18,8 @@ Nesta etapa, os insights e validações obtidos no Product Discovery foram trans
 - **Criadores de Ganhos:** facilita a localização de cuidadores adequados; apresenta avaliações de outras famílias.
 
 ### Proposta para a Persona Mariana Oliveira (Familiar / Decisora)
+
+![Proposta de valor — Mariana Oliveira](../images/proposta-valor-mariana.png)
 
 - **Dores:** medo de contratar alguém desconhecido; dificuldade em encontrar cuidadores disponíveis.
 - **Tarefas:** encontrar um cuidador de confiança; conseguir ajuda durante a semana.
@@ -26,6 +30,8 @@ Nesta etapa, os insights e validações obtidos no Product Discovery foram trans
 
 ### Proposta para a Persona Helena da Silva (Profissional de Saúde)
 
+![Proposta de valor — Helena da Silva](../images/proposta-valor-helena.png)
+
 - **Dores:** falta de comunicação; informações espalhadas; sobrecarga.
 - **Tarefas:** acompanhar medicamentos e consultas; orientar familiares.
 - **Ganhos:** facilitar a comunicação; economizar tempo; ter informações organizadas.
@@ -34,6 +40,8 @@ Nesta etapa, os insights e validações obtidos no Product Discovery foram trans
 - **Criadores de Ganhos:** centraliza histórico e medicamentos; envia lembretes automáticos; gera alertas de risco.
 
 ### Proposta para a Persona Romell Carlos Miguel (Gestor Familiar)
+
+![Proposta de valor — Romell Carlos Miguel](../images/proposta-valor-romell.png)
 
 - **Dores:** sobrecarga emocional por cuidar sozinho; recusa do tio; falta de apoio dos irmãos.
 - **Tarefas:** organizar o suporte médico e doméstico; conciliar a rotina de trabalho e família.

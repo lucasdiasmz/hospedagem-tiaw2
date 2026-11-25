@@ -82,6 +82,8 @@
 
 ### Persona 1: Leonor Martins
 
+![Persona Leonor Martins](../images/persona-leonor.png)
+
 * **Dados Demográficos:**
   * **Idade:** 29 anos
   * **Gênero:** Feminino
@@ -106,6 +108,8 @@
 * **Uso de Tecnologia:** Uso alto de TI e internet. Utiliza Redes sociais, WhatsApp, plataformas de contratação de serviços e ferramentas de design.
 
 #### Mapa de Empatia — Leonor Martins
+
+![Mapa de empatia — Leonor Martins](../images/mapa-empatia-leonor.png)
 
 * **O que Pensa e Sente?**
   * Sente-se responsável pela segurança e pelo bem-estar da mãe.
@@ -146,6 +150,8 @@
 
 ### Persona 2: Mariana Oliveira
 
+![Persona Mariana Oliveira](../images/persona-mariana.png)
+
 * **Dados Demográficos:**
   * **Idade:** 42 anos
   * **Gênero:** Feminino
@@ -166,6 +172,8 @@
 * **Uso de Tecnologia:** Uso médio de TI e internet. Utiliza Redes Sociais, Google, aplicativos bancários e de compras.
 
 #### Mapa de Empatia — Mariana Oliveira
+
+![Mapa de empatia — Mariana Oliveira](../images/mapa-empatia-mariana.png)
 
 * **O que Pensa e Sente?**
   * Tem medo de deixar a mãe com desconhecidos.
@@ -205,6 +213,8 @@
 
 ### Persona 3: Helena da Silva
 
+![Persona Helena da Silva](../images/persona-helena.png)
+
 * **Dados Demográficos:**
   * **Idade:** 60 anos
   * **Gênero:** Feminino
@@ -230,6 +240,8 @@
 * **Uso de Tecnologia:** Utiliza aplicativos e sistemas básicos de saúde e comunicação no dia a dia.
 
 #### Mapa de Empatia — Helena da Silva
+
+![Mapa de empatia — Helena da Silva](../images/mapa-empatia-helena.png)
 
 * **O que Pensa e Sente?**
   * Quer que os idosos tenham mais qualidade de vida e autonomia.
@@ -270,6 +282,8 @@
 
 ### Persona 4: Romell Carlos Miguel
 
+![Persona Romell Carlos Miguel](../images/persona-romell.png)
+
 * **Dados Demográficos:**
   * **Idade:** 42 anos
   * **Gênero:** Masculino
@@ -291,6 +305,8 @@
 * **Uso de Tecnologia:** Uso alto de TI e internet. Utiliza WhatsApp, Google e aplicativos de agenda.
 
 #### Mapa de Empatia — Romell Carlos Miguel
+
+![Mapa de empatia — Romell Carlos Miguel](../images/mapa-empatia-romell.png)
 
 * **O que Pensa e Sente?**
   * Preocupado com a segurança do parente; culpa por não fazer mais; frustração e impotência diante da recusa; medo de que aconteça algo grave; cansaço emocional.
@@ -319,6 +335,8 @@
 
 ### Persona 5: Márcia Oliveira Rezende
 
+![Persona Márcia Oliveira Rezende](../images/persona-marcia.png)
+
 * **Dados Demográficos:**
   * **Idade:** 34 anos
   * **Gênero:** Feminino
@@ -342,6 +360,8 @@
 * **Uso de Tecnologia:** Uso alto de TI e internet. Utiliza WhatsApp, Google, apps de agenda.
 
 #### Mapa de Empatia — Márcia Oliveira Rezende
+
+![Mapa de empatia — Márcia Oliveira Rezende](../images/mapa-empatia-marcia.png)
 
 * **O que Pensa e Sente?**
   * Cansaço de ter que planejar cada saída como se fosse uma expedição.
