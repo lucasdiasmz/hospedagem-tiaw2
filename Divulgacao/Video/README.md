@@ -1,4 +1,7 @@
-# Divulgação: Vídeo do Projeto
+# Vídeos do Projeto
 
-Nesta pasta inclua arquivos de vídeo produzidos para divulgação do projeto e seus resutados.
+A relação abaixo lista os vídeos feitos para o projeto:
 
+- Vídeo de apresentação do AcessaMob (em produção)
+
+> Nesta pasta ficam os arquivos de vídeo produzidos para divulgação do projeto e de seus resultados.

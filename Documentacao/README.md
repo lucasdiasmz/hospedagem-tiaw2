@@ -1,3 +1,43 @@
-# Documentação do Projeto
+# Introdução
 
-Inclua documentação do projeto, como relatórios da PROEX.
+Informações básicas do projeto.
+
+- **Projeto:** AcessaMob
+- **Repositório GitHub:** [pmg-es-2026-2-ti2-8183100-acessa-mob](https://github.com/ICEI-PUC-Minas-PMGES-TI/pmg-es-2026-2-ti2-8183100-acessa-mob)
+- **Membros da equipe:**
+  - Daniell Oliveira Cardoso de Sá
+  - Guilherme Ferreira Valadares
+  - Guilherme Gonçalves Meireles
+  - Lucas Dias Melo
+  - Matheus Campos Pereira
+  - Thiago Guerra de Araujo
+
+A documentação do projeto é estruturada da seguinte forma:
+
+1. Introdução
+2. [Contexto](Secoes/1_contexto.md)
+3. [Product Discovery](Secoes/2_product_discovery.md)
+4. [Product Design](Secoes/3_product_design.md)
+5. [Minimundo](Secoes/4_minimundo.md)
+6. [Metodologia](Secoes/5_metodologia.md)
+7. [Solução Implementada](Secoes/6_solucao_implementada.md)
+8. [Referências Bibliográficas](Secoes/7_referencias.md)
+
+✅ [Documentação de Design Thinking (Miro)](https://miro.com/app/board/uXjVHwguPkY=/)
+
+## Ferramentas
+
+Relação de ferramentas empregadas pelo grupo durante o projeto.
+
+| Ambiente                    | Plataforma      | Link de acesso                                                                                     |
+| --------------------------- | --------------- | -------------------------------------------------------------------------------------------------- |
+| Processo de Design Thinking | Miro            | https://miro.com/app/board/uXjVHwguPkY=/                                                           |
+| Hospedagem do site          | Vercel          | https://acessamob.vercel.app                                                                       |
+| Protótipo Interativo        | Figma           | https://www.figma.com/make/WdsVFt8bIG4L0QEj313VKZ/Prot%C3%B3tipo---TIAW-2                          |
+| Repositório e Kanban        | GitHub          | https://github.com/ICEI-PUC-Minas-PMGES-TI/pmg-es-2026-2-ti2-8183100-acessa-mob                    |
+| Banco de dados              | MongoDB Atlas   | https://www.mongodb.com/atlas                                                                      |
+
+## Avaliação e Testes
+
+- [Avaliações heurísticas (uma por integrante)](Avaliacao/)
+- [Relatório de Teste de Usabilidade](TesteDeUsabilidade/teste_de_usabilidade.md)

@@ -1,16 +1,12 @@
 # Artefatos do projeto
 
-Este diretório mantém os artefatos do projeto. 
+Este diretório reúne a lista dos artefatos produzidos no projeto, com sua localização e descrição.
 
-
-Liste os artefatos produzidos, com suas localizações e descrição do conteúdo.
-
-Por exemplo, pode-se criar um diretório "atas", que seria descrito da seguinte forma:
-* `/atas`
-	* **Ata_xx_ago_2020.docx**: Ata de reunião do dia xx de agosto de 2020.
-
-Pode-se também criar um diretório "canvas", que seria descrito da seguinte forma:
-* `/canvas`
-	* **BusinessModelCanvas.pdf**: Canvas do modelo de negócios.
-
-Assim, sucessivamente para outros artefatos como `processos` e `DER`, etc.
+| Artefato | Localização | Descrição |
+| -------- | ----------- | --------- |
+| Documentação do projeto | [`Documentacao/`](../Documentacao/README.md) | Contexto, Product Discovery, Product Design, Minimundo, Metodologia, Solução Implementada e Referências. |
+| Atas de acordo | [`Documentacao/AtaAcordo-ComClienteExterno.docx`](../Documentacao/AtaAcordo-ComClienteExterno.docx) e [`Documentacao/AtaAcordo-SemClienteExterno.docx`](../Documentacao/AtaAcordo-SemClienteExterno.docx) | Atas de acordo do projeto. |
+| Processo de Design Thinking | [Quadro no Miro](https://miro.com/app/board/uXjVHwguPkY=/) | Matriz CSD, Mapa de Stakeholders, roteiros de entrevista, Personas, Mapas de Empatia, Propostas de Valor e priorização. |
+| Protótipo interativo | [Figma](https://www.figma.com/make/WdsVFt8bIG4L0QEj313VKZ/Prot%C3%B3tipo---TIAW-2) | Protótipo navegável das telas do aplicativo. |
+| Protótipo da agenda | [`Prototipo-AcessaMob/`](../Prototipo-AcessaMob/README.md) | Protótipo em Next.js da agenda de medicamentos e consultas, com wireframe de referência e guia de implementação. |
+| Código-fonte | [`Codigo/`](../Codigo/README.md) | Módulos React + Vite e APIs Node.js/Express do sistema. |
