@@ -127,17 +127,25 @@ Artefatos relacionados à interface e à interação do usuário na proposta de 
 
 ### User Flow
 
+Os diagramas completos estão no documento [Task flow e user flow (PDF)](../files/user-flow-e-task-flow.pdf).
+
 **1. Task Flow: Agendar um cuidador**
+
+![Task flow: agendar um cuidador](../images/task-flow.png)
 
 Abrir o app ➔ Tocar em Cuidadores ➔ Buscar cuidador ➔ Abrir o perfil ➔ Escolher data e hora ➔ Escolher o serviço ➔ Revisar e confirmar ➔ Atendimento aparece na agenda.
 
 **2. User Flow: Onboarding e seleção de perfil**
+
+![User flow parte 1: entrada e perfis](../images/user-flow-1-entrada-e-perfis.png)
 
 - **Novo usuário:** Criar conta ➔ Etapa 1 (dados) ➔ Etapa 2 (como se movimenta?) ➔ Etapas 3 e 4 (preferências) ➔ Seleção de perfil (Idoso ou Familiar/Cuidador).
 - **Perfil Idoso:** tela "Hoje simplificado", com 3 ações e sem menu (marcar remédio, ver próxima visita).
 - **Perfil Familiar:** tela "Hoje completo", com 5 abas de navegação.
 
 **3. User Flow: Navegação do familiar (5 abas)**
+
+![User flow parte 2: navegação do familiar](../images/user-flow-2-navegacao-familiar.png)
 
 | Aba        | Conteúdo                                                        |
 | ---------- | --------------------------------------------------------------- |
@@ -147,13 +155,23 @@ Abrir o app ➔ Tocar em Cuidadores ➔ Buscar cuidador ➔ Abrir o perfil ➔ E
 | Tarefas    | Tarefas da rede de apoio e lista de compras                      |
 | Diário     | Registro rápido (humor e recusas) e resumo semanal               |
 
+**4. User Flow: Agendar um cuidador**
+
+![User flow parte 3: agendar um cuidador](../images/user-flow-3-agendar-cuidador.png)
+
+Da aba Cuidadores até o atendimento aparecer na agenda, com os desvios quando nenhum cuidador é encontrado ou quando não há horário disponível.
+
 ### Design System
+
+![Design System](../images/design-system.png)
+
+O Design System completo está em [design-system.pdf](../files/design-system.pdf).
 
 **Paleta de cores**
 
 | Uso        | Cor       |
 | ---------- | --------- |
-| Background | `#DDE5E5` |
+| Background | `#DDE5E9` |
 | Primary    | `#406399` |
 | Secondary  | `#CAD6EF` |
 | Accent     | `#406399` |
@@ -177,7 +195,7 @@ Os tamanhos de fonte maiores que o usual foram escolhidos para facilitar a leitu
 
 ### Wireframes
 
-Estes são os protótipos das telas do sistema.
+Estes são os protótipos das telas do sistema. A versão de baixa fidelidade está em [wireframes-baixa-fidelidade.pdf](../files/wireframes-baixa-fidelidade.pdf).
 
 ![Wireframes do RedeCuidado (AcessaMob)](../images/wireframes.jpeg)
 
