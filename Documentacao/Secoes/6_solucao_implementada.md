@@ -12,6 +12,12 @@ O vídeo de apresentação do problema e da solução está em produção e ser�
 
 A aplicação está publicada na Vercel: [https://acessamob.vercel.app](https://acessamob.vercel.app)
 
+## Telas da Aplicação
+
+Tela **Hoje** (início) do perfil familiar, na versão publicada:
+
+<img src="../images/tela-hoje-app.png" alt="Tela Hoje do AcessaMob" width="320">
+
 ## Arquitetura da Solução
 
 O AcessaMob foi desenvolvido como um conjunto de módulos independentes, um para cada tela. Cada módulo possui um front-end em React + Vite e uma API própria em Node.js. Os módulos se ligam por um menu lateral comum, e todas as APIs usam o mesmo banco de dados MongoDB (`acessamob`).

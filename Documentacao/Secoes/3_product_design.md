@@ -52,6 +52,8 @@ Nesta etapa, os insights e validações obtidos no Product Discovery foram trans
 
 ### Proposta para a Persona Márcia Oliveira Rezende (Pessoa com Mobilidade Reduzida)
 
+![Proposta de valor — Márcia Oliveira Rezende](../images/proposta-valor-marcia.png)
+
 - **Dores:** informações genéricas ou falsas sobre acessibilidade; aplicativos que exigem as duas mãos ou escondem recursos de acessibilidade; sensação de ser tolerada e não recebida.
 - **Tarefas:** planejar a rotina com antecedência; resolver as coisas com autonomia.
 - **Ganhos:** informação detalhada e confiável, vinda de outros usuários; contribuir com avaliações para ajudar outras pessoas.
@@ -101,18 +103,23 @@ Esta seção descreve os requisitos contemplados na solução, divididos em dois
 
 ## Priorização de Requisitos
 
-As ideias levantadas na etapa de Ideação foram agrupadas de acordo com a prioridade dos requisitos que atendem:
+![Priorização de ideias](../images/priorizacao-ideias.png)
 
-- **Essenciais:**
+As ideias levantadas na etapa de Ideação foram distribuídas em quatro quadrantes:
+
+- **Obrigatórios:**
   - Ideia 1: Cadastro de usuários e perfis verificados de cuidadores (RF001, RF002).
   - Ideia 6: Busca e filtragem avançada de cuidadores (RF003).
+- **Importantes:**
   - Ideia 5: Agendamento direto e solicitação de assistência (RF004).
   - Ideia 4: Sistema de avaliações, depoimentos e referências (RF005).
-- **Desejáveis (organização do cuidado):**
+- **Desejáveis:**
   - Ideia 7: Gestão e divisão de tarefas entre familiares (RF006).
   - Ideia 2: Agenda integrada de compromissos e lembretes de medicação (RF007, RF008).
-- **Opcionais (funcionalidades complementares):**
+- **Opcionais:**
   - Ideia 3: Registro de ocorrências diárias e catálogo de produtos/equipamentos (RF009, RF010).
+
+Na tabela de requisitos, as ideias obrigatórias e importantes correspondem à prioridade **Essencial**, as desejáveis à prioridade **Desejável** e as opcionais à prioridade **Opcional**.
 
 ## Projeto de Interface
 

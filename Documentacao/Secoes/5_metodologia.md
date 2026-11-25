@@ -55,6 +55,10 @@ A gestão visual de tarefas é conduzida no GitHub Projects, em um quadro Kanban
 - **In Review / Test (Em Revisão):** artefatos, documentos ou códigos concluídos aguardando revisão do grupo.
 - **Done (Concluído):** tarefas finalizadas e integradas ao repositório principal.
 
+![Quadro Kanban do projeto no GitHub Projects](../images/kanban.png)
+
+O quadro pode ser acessado em [KanBan - AcessaMob](https://github.com/orgs/ICEI-PUC-Minas-PMGES-TI/projects/796).
+
 ### Gestão de configuração
 
 O código e a documentação ficam no mesmo repositório. Cada integrante desenvolve em uma branch própria e integra o trabalho na branch `main` por meio de merge após revisão do grupo.
