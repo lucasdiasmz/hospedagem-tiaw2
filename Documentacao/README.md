@@ -5,12 +5,12 @@ Informações básicas do projeto.
 - **Projeto:** AcessaMob
 - **Repositório GitHub:** [pmg-es-2026-2-ti2-8183100-acessa-mob](https://github.com/ICEI-PUC-Minas-PMGES-TI/pmg-es-2026-2-ti2-8183100-acessa-mob)
 - **Membros da equipe:**
-  - Daniell Oliveira Cardoso de Sá
-  - Guilherme Ferreira Valadares
-  - Guilherme Gonçalves Meireles
-  - Lucas Dias Melo
-  - Matheus Campos Pereira
-  - Thiago Guerra de Araujo
+  - [Daniell Oliveira Cardoso de Sá](https://github.com/daniell-2508)
+  - [Guilherme Ferreira Valadares](https://github.com/guilhermevaladares7)
+  - [Guilherme Gonçalves Meireles](https://github.com/GuiMeirelesK)
+  - [Lucas Dias Melo](https://github.com/lucasdiasmz)
+  - [Matheus Campos Pereira](https://github.com/Matheuscamp)
+  - [Thiago Guerra de Araujo](https://github.com/thiagoguerra-199)
 
 A documentação do projeto é estruturada da seguinte forma:
 
