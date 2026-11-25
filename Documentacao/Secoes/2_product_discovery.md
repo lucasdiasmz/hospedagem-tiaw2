@@ -8,6 +8,8 @@
 
 ### 1. Matriz de Alinhamento CSD
 
+![Matriz de Alinhamento CSD](../images/matriz-csd.png)
+
 #### Certezas (O que já sabemos)
 * Sobrecarga enfrentada pelas famílias ao conciliar rotina pessoal com o cuidado diário.
 * Equipamentos ortopédicos são caros no Brasil.
@@ -24,6 +26,8 @@
 ---
 
 ### 2. Mapa de Stakeholders
+
+![Mapa de Stakeholders](../images/mapa-stakeholders.png)
 
 #### Pessoas Fundamentais
 *Principais envolvidos no problema e representam os potenciais usuários de uma possível solução.*
@@ -50,6 +54,8 @@
 
 ### 3. Entrevistas Qualitativas
 
+As entrevistas realizadas e os highlights de cada uma estão no documento [Entrevistas qualitativas e highlights de pesquisa (PDF)](../files/entrevistas-e-highlights.pdf). Os roteiros utilizados foram:
+
 #### Roteiro A: Familiares e Pessoas com Mobilidade Reduzida (Contratantes / Usuários)
 1. Como é atualmente a sua rotina de cuidados com seu familiar e quais são as principais dificuldades para conciliar com o trabalho/vida pessoal?
 2. Como você costuma buscar e contratar cuidadores ou profissionais de apoio? O que mais te gera insegurança nesse processo?
@@ -64,6 +70,8 @@
 ---
 
 ### 4. Highlights de Pesquisa
+
+Os highlights individuais de cada entrevista estão no [mesmo documento (PDF)](../files/entrevistas-e-highlights.pdf). A seguir, os principais pontos consolidados:
 
 * **Segurança e Validação como Fator Decisivo:** A verificação de histórico, recomendações prévias e avaliações de outros usuários são indispensáveis para reduzir a insegurança de contratantes e familiares.
 * **Sobrecarga Familiar:** Familiares frequentemente acumulam papel de cuidadores e gestores, sofrendo impacto direto no trabalho, saúde mental e rotina pessoal.
