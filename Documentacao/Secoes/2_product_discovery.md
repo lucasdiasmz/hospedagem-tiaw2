@@ -1,3 +1,5 @@
+[⬅ Voltar ao índice](../README.md)
+
 # Product Discovery
 
 ---
@@ -67,6 +69,8 @@
 * **Sobrecarga Familiar:** Familiares frequentemente acumulam papel de cuidadores e gestores, sofrendo impacto direto no trabalho, saúde mental e rotina pessoal.
 * **Barreira Financeira em Equipamentos:** O elevado custo de itens ortopédicos novos impulsiona o interesse por canais seguros de compra e venda de seminovos.
 * **Ruptura de Comunicação:** Falta centralização e clareza no repasse de rotinas médicas e registros diários de saúde entre familiares e profissionais.
+
+> **Refinamento do escopo:** a compra e venda de equipamentos ortopédicos seminovos e a contratação de intérpretes apareceram na fase de entendimento, mas, após as entrevistas, o grupo decidiu concentrar a solução na conexão com cuidadores e na organização da rotina de cuidado. O catálogo de produtos foi mantido apenas como requisito opcional (RF010).
 
 ---
 
@@ -361,3 +365,49 @@
 * **Ganhos:**
   * Informação com nível de detalhe que ela confia — de outro usuário, não do marketing do lugar.
   * Contribuir com avaliações e saber que pouparam a viagem de outra pessoa.
+
+---
+
+### Persona 6: Moisés Oliveira Cardoso
+
+* **Dados Demográficos:**
+  * **Idade:** 79 anos
+  * **Gênero:** Masculino
+  * **Estado Civil:** Viúvo
+  * **Renda:** R$ 2.500,00
+  * **Localização:** Divinópolis – MG
+* **Formação e Experiência:**
+  * **Formação Acadêmica:** Sem formação
+  * **Empresa / Cargo:** Porteiro escolar
+  * **Experiência Profissional:** Já atuou como jardineiro, carpinteiro, montador de móveis e gari; atualmente é porteiro.
+* **Biografia:** Moisés tem 79 anos, é um senhor humilde e vive sozinho. Com poucos recursos financeiros e sem familiares ou pessoas próximas para ajudá-lo, enfrenta dificuldades para realizar algumas tarefas e cuidar de si. Além da necessidade de assistência, Moisés sofre com a solidão e busca alguém de confiança que possa oferecer cuidados, companhia e segurança.
+* **Valores:** Simpático, antissocial, carente e ansioso.
+* **Objetivos:**
+  * Viver o resto de sua vida em paz, buscando priorizar sua saúde a longo prazo.
+* **Preferências Pessoais e Interesses:** Busca companhia, alguém que possa ajudar com suas dificuldades no dia a dia, um cuidador ou amigo.
+* **Desafios e Frustrações:** Falta de profissionais disponíveis em sua cidade; falta de familiares ou amigos próximos.
+* **Uso de Tecnologia:** Uso baixo de TI, internet e aplicativos.
+
+#### Mapa de Empatia — Moisés Oliveira Cardoso
+
+* **O que Pensa e Sente?**
+  * Insegurança quanto à sua saúde, já que não encontra ajuda.
+  * Se sente solitário.
+* **O que Ouve?**
+  * Seu chefe não liga para sua situação financeira e emocional.
+  * Sofre constantemente com bullying por não ter amigos.
+* **O que Vê?**
+  * Se encontra em uma má situação financeira, e o mercado não o ajuda com suas condições atuais.
+  * Se encontra isolado da sociedade.
+  * Não possui amigos, apenas colegas de rua.
+* **O que Diz e Faz?**
+  * É antissocial e dificilmente interage com outras pessoas.
+  * Anda cabisbaixo.
+  * Busca evitar contatos sociais.
+  * Passa a maior parte do tempo em casa.
+
+![Mapa de empatia do Moisés](../images/mapa-empatia-moises.png)
+
+---
+
+[⬅ Anterior: Contexto](1_contexto.md) | [⬅ Voltar ao índice](../README.md) | [Próximo: Product Design ➡](3_product_design.md)

@@ -1,51 +1,64 @@
-
+[⬅ Voltar ao índice](../README.md)
 
 # Metodologia
 
-A metodologia adotada pelo grupo orienta-se pela combinação das abordagens de **Design Thinking** (para descoberta e ideação focado na experiência do usuário) e do framework **Scrum** (para o gerenciamento ágil e desenvolvimento iterativo da solução). O controle de versão, o gerenciamento de tarefas e a documentação do projeto foram centralizados no ecossistema do **GitHub**.
-
----
+A metodologia adotada pelo grupo combina as abordagens de **Design Thinking** (para descoberta e ideação, com foco na experiência do usuário) e do framework **Scrum** (para o gerenciamento ágil e o desenvolvimento iterativo da solução). O controle de versão, o gerenciamento de tarefas e a documentação do projeto foram centralizados no GitHub.
 
 ## Relação de Ambientes e Ferramentas
 
-Para garantir a eficiência, colaboração e padronização durante a execução do projeto, foram utilizadas as seguintes ferramentas:
-
-| Ambiente / Função | Ferramenta | Justificativa |
-| :--- | :--- | :--- |
-| **Editor de Código** | Visual Studio Code | Escolhido pela alta integração com extensão Git, suporte a Markdown e ecossistema de extensões. |
-| **Controle de Versão e Repositório** | GitHub | Centralização do código-fonte, histórico de commits, versionamento da documentação e rastreabilidade de alterações. |
-| **Gerenciamento de Projeto (Kanban)** | GitHub Projects | Utilizado para acompanhamento visual do fluxo de trabalho por meio do quadro Kanban e gestão do backlog das Sprints. |
-| **Comunicação e Alinhamento** | WhatsApp / Google Meet | O WhatsApp foi utilizado para comunicação assíncrona diária; o Google Meet para reuniões síncronas de alinhamento e Sprint Reviews. |
-| **Diagramação e Wireframing** | Figma / Miro | Utilizados para a criação da Matriz CSD, Mapa de Stakeholders, Mapas de Empatia, Fluxos de Usuário (User/Task Flow) e Wireframes do aplicativo. |
-| **Produção de Documentos** | Markdown / VS Code | Padronização dos arquivos de documentação do projeto, permitindo versionamento direto no repositório do GitHub. |
-
----
+| Ambiente / Função                 | Ferramenta              | Justificativa                                                                                                                    |
+| --------------------------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Editor de Código                  | Visual Studio Code      | Integração com Git, suporte a Markdown e grande ecossistema de extensões.                                                        |
+| Controle de Versão e Repositório  | GitHub                  | Centralização do código-fonte, histórico de commits, versionamento da documentação e rastreabilidade de alterações.             |
+| Gerenciamento de Projeto (Kanban) | GitHub Projects         | Acompanhamento visual do fluxo de trabalho por meio do quadro Kanban e gestão do backlog das Sprints.                            |
+| Comunicação e Alinhamento         | WhatsApp / Google Meet  | WhatsApp para comunicação assíncrona diária; Google Meet para reuniões síncronas de alinhamento e Sprint Reviews.                |
+| Design Thinking                   | Miro                    | Matriz CSD, Mapa de Stakeholders, roteiros de entrevista, Personas, Mapas de Empatia, Propostas de Valor e priorização de ideias. |
+| Wireframes e Protótipo            | Figma                   | Fluxos de usuário, wireframes, Design System e protótipo interativo do aplicativo.                                               |
+| Banco de Dados                    | MongoDB Atlas           | Banco de dados em nuvem compartilhado por todas as APIs do sistema.                                                              |
+| Produção de Documentos            | Markdown / VS Code      | Padronização dos arquivos de documentação, permitindo versionamento direto no repositório.                                       |
 
 ## Gerenciamento do Projeto
 
-### Divisão de Papéis e Organização Scrum
+### Organização da equipe
 
-A equipe organizou-se segundo os papéis do **Scrum**, adaptados para o contexto do projeto universitário:
+O grupo não definiu papéis fixos de Scrum Master e Product Owner. A equipe trabalhou de forma auto-organizada: as decisões de priorização e escopo foram tomadas em conjunto nas reuniões de alinhamento, e as responsabilidades de facilitação e acompanhamento de prazos foram compartilhadas entre os integrantes.
 
-* **Scrum Master:** Responsável pela facilitação dos ritos do Scrum, remoção de impedimentos e acompanhamento dos prazos das entregas.
-* **Product Owner (PO):** Responsável pela priorização dos requisitos, alinhamento da proposta de valor, validação das personas e gestão do Product Backlog.
-* **Equipe de Desenvolvimento e Design:** Responsável pela realização das entrevistas, ideação no Design Thinking, mapeamento de fluxos, criação de wireframes e desenvolvimento da documentação técnica.
+Na etapa de desenvolvimento, cada integrante ficou responsável por um ou mais módulos (telas) da aplicação, com sua respectiva API:
+
+| Módulo                                   | Pasta em `Codigo/`                                |
+| ---------------------------------------- | ------------------------------------------------- |
+| Boas-vindas e cadastro inicial           | `acessamob/`                                      |
+| Início (cuidados do dia)                 | `homepage/`                                       |
+| Agenda                                   | `agenda/`                                         |
+| Cadastro de medicamentos                 | `cadastro-medicamentos/` e `api-medicamentos/`    |
+| Medicamentos (lista do dia)              | `apresentacao-medicamentos/`                      |
+| Tarefas da rede de apoio                 | `tarefas-rede-apoio/` e `api-tarefas-rede/`       |
+| Cuidadores                               | `perfil-cuidador/`                                |
+| Perfil do idoso e Linha do tempo         | `Guilherme/`                                      |
 
 ### Processo de Design Thinking
 
 O projeto seguiu o fluxo do Design Thinking dividido nas etapas de:
-1. **Imersão e Empatia:** Realização de entrevistas em campo e remotas com familiares, cuidadores e empresas da área para entender as dores reais do cuidado informal.
-2. **Definição:** Construção da Matriz CSD, Mapa de Stakeholders, Personas e Mapas de Empatia para delimitar o problema e o público-alvo.
-3. **Ideação:** Mapeamento da Proposta de Valor, matriz de requisitos e priorização de funcionalidades centradas na transparência e segurança.
-4. **Prototipagem:** Construção dos fluxos de tarefas (Task/User Flows) e do wireframe de baixa fidelidade para validar a arquitetura de informação das 9 telas do sistema.
+
+1. **Imersão e Empatia:** entrevistas em campo e remotas com familiares, cuidadores e empresas da área para entender as dores reais do cuidado informal.
+2. **Definição:** construção da Matriz CSD, Mapa de Stakeholders, Personas e Mapas de Empatia para delimitar o problema e o público-alvo.
+3. **Ideação:** mapeamento da Proposta de Valor, levantamento de requisitos e priorização de funcionalidades centradas na transparência e na segurança.
+4. **Prototipagem:** construção dos fluxos de tarefas (Task/User Flows), dos wireframes e do protótipo interativo para validar a arquitetura de informação das telas do sistema.
 
 ### Estrutura do Kanban (GitHub Projects)
 
-A gestão visual de tarefas é conduzida no **GitHub Projects**, utilizando um quadro Kanban estruturado nas seguintes colunas:
+A gestão visual de tarefas é conduzida no GitHub Projects, em um quadro Kanban com as seguintes colunas:
 
-* **Product Backlog:** Lista de todas as funcionalidades, requisitos e tarefas de documentação a serem desenvolvidas ao longo do projeto.
-* **To Do (A Fazer):** Tarefas priorizadas para a Sprint corrente que aguardam início de execução.
-* **In Progress (Em Andamento):** Tarefas atualmente em desenvolvimento pelos integrantes da equipe.
-* **In Review / Test (Em Revisão):** Artefatos, documentos ou códigos concluídos aguardando revisão e validação do grupo.
-* **Done (Concluído):** Tarefas finalizadas e devidamente integradas ao repositório principal.
+- **Product Backlog:** todas as funcionalidades, requisitos e tarefas de documentação a serem desenvolvidas ao longo do projeto.
+- **To Do (A Fazer):** tarefas priorizadas para a Sprint corrente que aguardam início.
+- **In Progress (Em Andamento):** tarefas em desenvolvimento pelos integrantes.
+- **In Review / Test (Em Revisão):** artefatos, documentos ou códigos concluídos aguardando revisão do grupo.
+- **Done (Concluído):** tarefas finalizadas e integradas ao repositório principal.
 
+### Gestão de configuração
+
+O código e a documentação ficam no mesmo repositório. Cada integrante desenvolve em uma branch própria e integra o trabalho na branch `main` por meio de merge após revisão do grupo.
+
+---
+
+[⬅ Anterior: Minimundo](4_minimundo.md) | [⬅ Voltar ao índice](../README.md) | [Próximo: Solução Implementada ➡](6_solucao_implementada.md)
