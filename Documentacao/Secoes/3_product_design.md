@@ -164,6 +164,10 @@ Os tamanhos de fonte maiores que o usual foram escolhidos para facilitar a leitu
 
 Estes são os protótipos das telas do sistema.
 
+![Wireframes do RedeCuidado (AcessaMob)](../images/wireframes.jpeg)
+
+A imagem acima reúne os wireframes de média fidelidade das telas do aplicativo, os fluxos principais e o mapa de navegação. Cada tela é descrita a seguir.
+
 ##### Onboarding e Cadastro
 
 Sequência inicial de cadastro, coleta do nível de mobilidade e das preferências de uso para personalizar a plataforma.
