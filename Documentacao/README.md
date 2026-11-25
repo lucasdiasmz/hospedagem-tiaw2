@@ -39,5 +39,5 @@ Relação de ferramentas empregadas pelo grupo durante o projeto.
 
 ## Avaliação e Testes
 
-- [Avaliações heurísticas (uma por integrante)](Avaliacao/)
+- [Relatório de Avaliação Heurística](Avaliacao/avaliacao_heuristica.md)
 - [Relatório de Teste de Usabilidade](TesteDeUsabilidade/teste_de_usabilidade.md)
