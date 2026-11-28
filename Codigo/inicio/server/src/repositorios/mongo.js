@@ -46,9 +46,11 @@ export function criarRepositorioMongo(uri, nomeBanco) {
       await col('usuarios').createIndex({ email: 1 }, { unique: true });
       await col('convites').createIndex({ codigoHash: 1 }, { unique: true });
 
-      /* popula as coleções vazias com db.json */
+      /* popula com db.json só um banco novo (ainda sem catálogos). Um banco já em uso, mesmo com
+         coleções esvaziadas de propósito (contas apagadas), não recebe os dados de exemplo de novo. */
       const dados = lerDadosIniciais();
-      for (const nome of COLECOES) {
+      const bancoNovo = !(await col('catalogos').findOne({ _id: 'catalogos' }));
+      for (const nome of bancoNovo ? COLECOES : []) {
         if (dados[nome]?.length && !(await col(nome).estimatedDocumentCount())) {
           await col(nome).insertMany(dados[nome].map(paraMongo));
         }
