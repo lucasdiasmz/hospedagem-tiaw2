@@ -1,0 +1,17 @@
+{
+  "name": "acessamob-servidor-unico",
+  "version": "1.0.0",
+  "private": true,
+  "description": "As 7 APIs do AcessaMob num processo só, para acordar uma vez no Render gratuito",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "postinstall": "node instalar.js",
+    "start": "node --env-file-if-exists=.env src/index.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}

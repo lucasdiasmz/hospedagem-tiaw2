@@ -1,4 +1,6 @@
 import { createServer } from 'node:http';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { readFile, writeFile, rename } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { setServers } from 'node:dns';
@@ -211,7 +213,8 @@ async function importarMongo() {
     console.log('Dados importados. Documentos existentes não foram substituídos.');
 }
 
-async function iniciar() {
+/* embutido: devolve só o tratador das requisições, para o servidor único (Codigo/servidor-unico) */
+async function iniciar({ embutido = false } = {}) {
     if (!process.argv.includes('--importar')) carregarSegredo();
     if (usaMongo) {
         if (process.env.MONGODB_DNS) {
@@ -235,7 +238,7 @@ async function iniciar() {
 
     await lerDados();
 
-    const servidor = createServer(async (requisicao, resposta) => {
+    const tratar = async (requisicao, resposta) => {
         try {
             const url = new URL(requisicao.url, 'http://localhost');
 
@@ -299,7 +302,10 @@ async function iniciar() {
             console.error(erro);
             responder(resposta, 500, { mensagem: 'Não foi possível acessar os dados.' });
         }
-    });
+    };
+
+    if (embutido) return tratar;
+    const servidor = createServer(tratar);
 
     servidor.on('error', async erro => {
         console.error('Falha ao iniciar API. Código:', erro.code);
@@ -326,7 +332,12 @@ async function iniciar() {
     process.on('SIGTERM', encerrar);
 }
 
-iniciar().catch(async erro => {
+export const montar = () => iniciar({ embutido: true });
+
+/* sozinho (npm run api): abre a própria porta */
+const executadoDireto = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (executadoDireto) iniciar().catch(async erro => {
     console.error('Falha ao abrir os dados. Confira db.json ou a conexão MongoDB no .env.');
     console.error(erro.message);
     await cliente?.close();

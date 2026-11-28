@@ -3,10 +3,29 @@
 | Parte | Serviço | Quantos |
 |---|---|---|
 | Banco de dados | MongoDB Atlas (plano M0, gratuito) | 1 cluster, banco `acessamob` |
-| APIs | Render (Web Service gratuito) | 7 serviços |
+| APIs | Render (Web Service gratuito) | 1 serviço com as 7 APIs (`servidor-unico/`) |
 | Sites | Vercel (plano Hobby) | 8 projetos |
 
 Ordem: **banco → APIs → sites → variáveis dos links do menu**. Cada etapa usa os endereços da anterior.
+
+## Servidor único (por que as APIs rodam juntas)
+
+No Render gratuito, um serviço parado por 15 minutos dorme e leva de 20 a 50 s para acordar. Com
+uma API por serviço, quem navegava esperava isso várias vezes, uma por tela. Por isso as 7 APIs
+rodam num processo só, em [`servidor-unico/`](servidor-unico/src/index.js), no serviço
+`acessamob-inicio-api` (Root Directory `Codigo/servidor-unico`, build `npm install`, start `npm start`):
+
+- cada API fica num prefixo: `/inicio`, `/agenda`, `/cadastro`, `/tarefas`, `/medicamentos`,
+  `/cuidadores` e `/perfil`; o `vercel.json` repassa `/srv/<api>/...` para lá;
+- o `npm install` dessa pasta instala as dependências de cada API (`instalar.js`);
+- o banco do perfil (`acessamob_perfil`) sai da mesma `MONGODB_URI` (ou de `MONGODB_URI_PERFIL`);
+- `/api/saude` diz se cada API já está pronta;
+- a página inicial e as boas-vindas chamam o servidor ao abrir, para ele ir acordando;
+- para ele nunca dormir, algo precisa chamar `https://acessamob-inicio-api.onrender.com/api/saude`
+  a cada 10 minutos (um serviço o mês todo cabe nas 750 horas gratuitas; sete não cabiam).
+
+Cada API continua rodando sozinha no computador, como antes. O deploy automático do Render não
+está disparando com os commits: depois de mudar uma API, use **Manual Deploy → Deploy latest commit**.
 
 ## Login (obrigatório)
 

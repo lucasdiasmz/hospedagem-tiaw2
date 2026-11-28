@@ -41,3 +41,11 @@ export function urlApi(nome, local = '') {
   if (SITE_UNICO) return '/srv/' + nome;
   return LOCAL ? local : 'https://acessamob-' + nome + '-api.onrender.com';
 }
+
+/* Acorda o servidor das APIs (no Render gratuito ele dorme depois de 15 min parado e leva
+   uns 30 s para acordar). A página inicial e as boas-vindas chamam isto ao abrir, para o
+   servidor ir acordando enquanto a pessoa lê ou digita o login. Não espera nem trata a resposta. */
+export function acordarServidor() {
+  if (LOCAL && !SITE_UNICO) return;
+  fetch(urlApi('inicio') + '/api/saude', { cache: 'no-store' }).catch(() => {});
+}

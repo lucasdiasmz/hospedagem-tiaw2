@@ -10,12 +10,16 @@ envVarGroups:
         generateValue: true
 
 services:
+  # Servidor único: as 7 APIs num processo só (Codigo/servidor-unico), em /inicio, /agenda, /cadastro,
+  # /tarefas, /medicamentos, /cuidadores e /perfil. Manteve o nome do antigo serviço do início para
+  # aproveitar o endereço e as variáveis. O banco do perfil (acessamob_perfil) sai da mesma MONGODB_URI.
+  # Os outros 6 serviços abaixo ficaram sem uso (a Vercel manda tudo para este) e podem ser suspensos.
   - type: web
     name: acessamob-inicio-api
     runtime: node
     plan: free
     region: virginia
-    rootDir: Codigo/inicio/server
+    rootDir: Codigo/servidor-unico
     buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /api/saude

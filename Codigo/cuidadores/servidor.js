@@ -1,4 +1,6 @@
 import { createServer } from 'node:http';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { readFile, rename, writeFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { setServers } from 'node:dns';
@@ -196,7 +198,8 @@ async function lerCorpo(requisicao) {
     return JSON.parse(corpo || '{}');
 }
 
-async function iniciar() {
+/* embutido: devolve só o tratador das requisições, para o servidor único (Codigo/servidor-unico) */
+async function iniciar({ embutido = false } = {}) {
     carregarSegredo();
     if (process.env.MONGODB_URI) {
         if (process.env.MONGODB_DNS) {
@@ -211,7 +214,7 @@ async function iniciar() {
 
     await lerDados();
 
-    const servidor = createServer(async (requisicao, resposta) => {
+    const tratar = async (requisicao, resposta) => {
         try {
             const url = new URL(requisicao.url, 'http://localhost');
             const metodo = requisicao.method;
@@ -328,7 +331,10 @@ async function iniciar() {
             console.error(erro);
             responder(resposta, 500, { mensagem: 'Não foi possível acessar os dados.' });
         }
-    });
+    };
+
+    if (embutido) return tratar;
+    const servidor = createServer(tratar);
 
     servidor.on('error', async erro => {
         console.error('Não foi possível iniciar a API. Código:', erro.code);
@@ -355,7 +361,12 @@ async function iniciar() {
     process.on('SIGTERM', encerrar);
 }
 
-iniciar().catch(async erro => {
+export const montar = () => iniciar({ embutido: true });
+
+/* sozinho (npm run api): abre a própria porta */
+const executadoDireto = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (executadoDireto) iniciar().catch(async erro => {
     console.error('Não foi possível abrir o banco. Confira o db.json ou a conexão no .env.');
     console.error(erro.message);
     await cliente?.close();
