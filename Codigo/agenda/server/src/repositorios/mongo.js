@@ -55,6 +55,14 @@ export function criarRepositorioMongo(uri, nomeBanco) {
         }
       }
       await col('catalogos').updateOne({ _id: 'catalogos' }, { $setOnInsert: dados.catalogos }, { upsert: true });
+
+      /* tipos de compromisso novos no db.json (ex.: anotação) chegam também aos bancos já em uso */
+      const atual = await col('catalogos').findOne({ _id: 'catalogos' }, { projection: { tiposEvento: 1 } });
+      const existentes = new Set((atual?.tiposEvento || []).map((t) => t.id));
+      const faltam = (dados.catalogos?.tiposEvento || []).filter((t) => !existentes.has(t.id));
+      if (faltam.length) {
+        await col('catalogos').updateOne({ _id: 'catalogos' }, { $push: { tiposEvento: { $each: faltam } } });
+      }
     },
 
     async fechar() {
