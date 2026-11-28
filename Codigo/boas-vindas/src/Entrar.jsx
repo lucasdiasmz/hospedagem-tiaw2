@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { TELAS } from '@ds/navegacao.js';
-import { entrar } from '@ds/sessao.js';
+import { destinoDepoisDeEntrar, entrar } from '@ds/sessao.js';
 import { Campo, CampoSenha, focarErro } from './componentes.jsx';
 import { emailValido } from './validacao.js';
 
@@ -24,8 +24,8 @@ export default function Entrar({ tituloRef, salvo, sessaoAcabou, aoCriar, destin
     }
     setEnviando(true);
     try {
-      await entrar(email, senha);
-      window.location.assign(destino);
+      const usuario = await entrar(email, senha);
+      window.location.assign(destinoDepoisDeEntrar(usuario, destino));
     } catch (falha) {
       setErros({ geral: falha.message });
       setEnviando(false);

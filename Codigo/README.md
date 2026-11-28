@@ -78,6 +78,19 @@ No computador, as APIs dividem um segredo gerado em `auth/.segredo-local` (fora 
 início aceita `SENHA_DEMO=...` para dar uma senha às contas de exemplo, mas contas novas só existem nela: para
 testar tudo junto, use um MongoDB.
 
+## Vínculo idoso–cuidador (tela Vincular)
+
+Idoso e cuidador só usam as outras telas depois de ligados por código, na tela **Vincular**
+(`boas-vindas/?vincular=1`, no menu como *Meu código* ou *Meus cuidadores*):
+
+- cada cuidador ganha no cadastro um **código fixo** (`ABCD-EFGH`), o mesmo para todos os idosos que atende;
+- o idoso digita esse código e fica liberado na hora; o cuidador fica liberado quando ao menos um idoso usou o código dele;
+- o familiar não passa por essa trava.
+
+A trava vale no servidor (`idososDoUsuario` em `auth/acesso.js`: sem vínculo, nenhum idoso aparece em
+nenhuma API) e no front (o `Shell` manda para a tela Vincular). Rotas: `GET/POST /api/vinculo` na API do
+início; testes em `inicio/server/test/vinculo.test.js`.
+
 ## O que cada perfil acessa
 
 Definido em `design-system/permissoes.js` (o menu e os botões seguem essa tabela). Quem não passou

@@ -3,12 +3,13 @@ import { IconeCheck, IconeCuidadores, IconeEscudo, IconePerfis, IconeVoltar, Set
 import { TELAS } from '@ds/navegacao.js';
 import Acessibilidade from '@ds/Acessibilidade.jsx';
 import { lerPreferencias } from '@ds/preferencias.js';
-import { cadastrar } from '@ds/sessao.js';
+import { cadastrar, destinoDepoisDeEntrar } from '@ds/sessao.js';
 import logo from '@ds/assets/logo-acessamob.png';
 import foto from '@ds/assets/hero-cuidador.webp';
 import { Campo, CampoSenha, Passos, focarErro } from './componentes.jsx';
 import Entrar from './Entrar.jsx';
 import Passo3 from './Passo3.jsx';
+import Vincular from './Vincular.jsx';
 import { errosDoPasso3, errosDosDados, mascararTelefone, montarCadastro } from './validacao.js';
 
 /* Entrada do AcessaMob: login ou cadastro em 3 passos (perfil → seus dados → vínculo ou experiência).
@@ -31,14 +32,17 @@ function lerEndereco() {
   const q = new URLSearchParams(window.location.search);
   const perfilPedido = PERFIS.find((x) => x.id === q.get('perfil'))?.id || null;
   const convite = (q.get('convite') || '').slice(0, 12);
-  return { sessaoAcabou: q.get('sessao') === 'fim', criar: q.has('criar') || Boolean(perfilPedido), perfilPedido, convite };
+  return {
+    sessaoAcabou: q.get('sessao') === 'fim', criar: q.has('criar') || Boolean(perfilPedido), perfilPedido, convite,
+    vincular: q.has('vincular'),
+  };
 }
 
 const comConvite = (convite) => (convite ? { ...PASSO3, ligacao: 'codigo', codigo: convite } : PASSO3);
 
 export default function App() {
   const [salvo] = useState(lerPreferencias);
-  const [{ sessaoAcabou, criar, perfilPedido, convite }] = useState(lerEndereco);
+  const [{ sessaoAcabou, criar, perfilPedido, convite, vincular }] = useState(lerEndereco);
   const [criando, setCriando] = useState(criar);
   const [passo, setPasso] = useState(perfilPedido ? 2 : 1);
   const [perfil, setPerfil] = useState(perfilPedido);
@@ -95,8 +99,8 @@ export default function App() {
     }
     setEnviando(true);
     try {
-      await cadastrar(montarCadastro(perfil, dados, p));
-      window.location.assign(TELAS.inicio);
+      const usuario = await cadastrar(montarCadastro(perfil, dados, p));
+      window.location.assign(destinoDepoisDeEntrar(usuario));
     } catch (falha) {
       setErros({ geral: falha.message });
       setEnviando(false);
@@ -117,7 +121,9 @@ export default function App() {
       </header>
 
       <main className="bv-conteudo">
-        {convite && (
+        {vincular && <Vincular tituloRef={tituloRef} />}
+
+        {!vincular && convite && (
           <div className="bv-convite" role="status">
             <p><strong>Você recebeu um convite para uma rede de apoio.</strong>{' '}
               {criando ? 'Crie sua conta: o código já está preenchido.' : 'Entre para aceitar o convite.'}</p>
@@ -126,14 +132,14 @@ export default function App() {
             </button>
           </div>
         )}
-        {!criando && (
+        {!vincular && !criando && (
           <Entrar tituloRef={tituloRef} salvo={sessaoAcabou ? {} : salvo} sessaoAcabou={sessaoAcabou} aoCriar={() => setCriando(true)}
             destino={convite ? TELAS.inicio + '?convite=' + encodeURIComponent(convite) : TELAS.inicio} />
         )}
 
-        {criando && <Passos atual={passo} />}
+        {!vincular && criando && <Passos atual={passo} />}
 
-        {criando && passo === 1 && (
+        {!vincular && criando && passo === 1 && (
           <section aria-labelledby="titulo-passo">
             <button type="button" className="voltar" onClick={() => setCriando(false)}><IconeVoltar />Já tenho conta</button>
             <h1 id="titulo-passo" ref={tituloRef} tabIndex={-1}>Quem vai usar?</h1>
@@ -155,7 +161,7 @@ export default function App() {
           </section>
         )}
 
-        {criando && passo === 2 && (
+        {!vincular && criando && passo === 2 && (
           <section className="bv-largo" aria-labelledby="titulo-passo">
             <button type="button" className="voltar" onClick={() => irPara(1)}><IconeVoltar />Voltar</button>
             <h1 id="titulo-passo" ref={tituloRef} tabIndex={-1}>Seus dados</h1>
@@ -174,7 +180,7 @@ export default function App() {
           </section>
         )}
 
-        {criando && passo === 3 && (
+        {!vincular && criando && passo === 3 && (
           <section className="bv-largo" aria-labelledby="titulo-passo">
             <button type="button" className="voltar" onClick={() => irPara(2)}><IconeVoltar />Voltar</button>
             <form className="bv-form3" onSubmit={concluir} noValidate>

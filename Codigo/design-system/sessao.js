@@ -9,12 +9,45 @@ const URL_AUTH = urlApi('inicio') + '/api/auth';
 /* guarda quem entrou; as preferências de acessibilidade continuam as mesmas */
 export function guardarUsuario(usuario) {
   salvarPreferencias({
-    perfil: usuario.papel, nome: usuario.nome, usuarioId: usuario.id, telefone: undefined, mobilidade: undefined, cuidador: undefined,
+    perfil: usuario.papel, nome: usuario.nome, usuarioId: usuario.id, vinculado: usuario.vinculado,
+    telefone: undefined, mobilidade: undefined, cuidador: undefined,
   });
 }
 
+/* idoso e cuidador sem vínculo vão primeiro para a tela Vincular */
+export function destinoDepoisDeEntrar(usuario, destino = TELAS.inicio) {
+  return usuario?.vinculado === false ? TELAS.vincular : destino;
+}
+
+/* situação do vínculo (GET /api/vinculo); guarda vinculado para o Shell */
+export async function buscarVinculo() {
+  const resposta = await pedir(urlApi('inicio') + '/api/vinculo');
+  const dados = await resposta.json().catch(() => ({}));
+  if (!resposta.ok) throw new Error(dados.erro || 'O servidor não respondeu como esperado.');
+  salvarPreferencias({ vinculado: dados.vinculado });
+  return dados;
+}
+
+/* o idoso usa o código do cuidador */
+export async function usarCodigoDoCuidador(codigo) {
+  let resposta;
+  try {
+    resposta = await pedir(urlApi('inicio') + '/api/vinculo', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ codigo }),
+    });
+  } catch {
+    throw new Error('Sem conexão com o servidor. Confira a internet e tente de novo.');
+  }
+  const dados = await resposta.json().catch(() => ({}));
+  if (!resposta.ok) throw new Error(dados.erro || 'O servidor não respondeu como esperado.');
+  salvarPreferencias({ vinculado: dados.vinculado });
+  return dados;
+}
+
 function esquecerUsuario() {
-  guardarUsuario({ papel: null, nome: '', id: undefined });
+  guardarUsuario({ papel: null, nome: '', id: undefined, vinculado: undefined });
 }
 
 /* a primeira ida vale: o Shell também manda para a entrada quando o perfil some */
@@ -53,11 +86,15 @@ async function chamar(caminho, corpo) {
 }
 
 export async function entrar(email, senha) {
-  guardarUsuario(await chamar('/entrar', { email, senha }));
+  const usuario = await chamar('/entrar', { email, senha });
+  guardarUsuario(usuario);
+  return usuario;
 }
 
 export async function cadastrar(dados) {
-  guardarUsuario(await chamar('/cadastrar', dados));
+  const usuario = await chamar('/cadastrar', dados);
+  guardarUsuario(usuario);
+  return usuario;
 }
 
 export async function sair() {

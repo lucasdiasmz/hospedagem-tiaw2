@@ -2,6 +2,8 @@ import express from 'express';
 import { rotasIdosos } from './rotas/idosos.js';
 import { rotasAuth } from './rotas/auth.js';
 import { rotasAvisos } from './rotas/avisos.js';
+import { rotasVinculo } from './rotas/vinculo.js';
+import { estaVinculado } from '../../../auth/acesso.js';
 import { ErroHttp } from './validacao.js';
 import { exigirLogin } from '../../../auth/express.js';
 
@@ -25,9 +27,12 @@ export function criarApp(repo) {
   app.use('/api', exigirLogin(repo));
 
   /* usuário logado com o perfil de cuidador ou cliente */
-  app.get('/api/usuarios/eu', (req, res) => {
-    res.json({ ...req.usuario, perfil: req.perfil, papel: req.papel });
+  app.get('/api/usuarios/eu', async (req, res) => {
+    res.json({ ...req.usuario, perfil: req.perfil, papel: req.papel, vinculado: await estaVinculado(repo, req.usuario, req.perfil) });
   });
+
+  /* idoso e cuidador ligados por código antes de usar as outras telas */
+  app.use('/api/vinculo', rotasVinculo(repo));
 
   app.use('/api/idosos', rotasIdosos(repo));
   app.use('/api', rotasAvisos(repo));

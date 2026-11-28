@@ -1,11 +1,12 @@
 import { Router } from 'express';
-import { autenticar, semSegredos } from '../../../../auth/acesso.js';
+import { autenticar, estaVinculado, semSegredos } from '../../../../auth/acesso.js';
 import { criarLimite } from '../../../../auth/limite.js';
 import { conferirSenha, gerarHash } from '../../../../auth/senha.js';
 import { cookieDeEntrada, cookieDeSaida } from '../../../../auth/sessao.js';
 import { agora } from '../servicos/tempo.js';
 import { buscarConvite, usarConvite } from '../servicos/convites.js';
 import { criarIdoso, regrasIdoso } from '../servicos/idoso.js';
+import { codigoDoCuidador } from '../servicos/vinculo.js';
 import {
   DIAS_SEMANA, ErroHttp, validarCorpo, validarHora, validarLista, validarOpcao, validarTexto, validarTextoOpcional,
 } from '../validacao.js';
@@ -75,7 +76,7 @@ export function rotasAuth(repo) {
     const cookie = cookieDeEntrada(usuario);
     const quem = await autenticar(repo, cookie);
     res.set('Set-Cookie', cookie);
-    res.json({ ...quem.usuario, papel: quem.papel });
+    res.json({ ...quem.usuario, papel: quem.papel, vinculado: await estaVinculado(repo, quem.usuario, quem.perfil) });
   });
 
   /* corpo: { nome, email, senha, telefone?, papel, consentimento: true, convite?, idoso?, cuidador? }
@@ -128,9 +129,11 @@ export function rotasAuth(repo) {
 
     if (dadosIdoso) await criarIdoso(repo, perfil, dadosIdoso);
     if (convite) await usarConvite(repo, convite, { usuario, perfil, papel });
+    /* o código que o cuidador passa para os idosos (tela Vincular) */
+    if (papel === 'cuidador') await codigoDoCuidador(repo, perfil);
 
     res.set('Set-Cookie', cookieDeEntrada(usuario));
-    res.status(201).json({ ...semSegredos(usuario), papel });
+    res.status(201).json({ ...semSegredos(usuario), papel, vinculado: await estaVinculado(repo, usuario, perfil) });
   });
 
   r.post('/sair', (req, res) => {

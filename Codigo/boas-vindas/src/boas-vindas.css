@@ -477,3 +477,96 @@
 .alto-contraste .bv-convite {
   border: 1.5px solid currentColor;
 }
+
+/* tela Vincular: código do cuidador e campo do idoso */
+.vc-codigo {
+  display: grid;
+  justify-items: center;
+  gap: var(--e-3);
+  margin: var(--e-5) 0;
+  padding: var(--e-6) var(--e-4);
+  border-radius: var(--r-lg);
+  background: var(--tom-menta);
+  text-align: center;
+}
+
+.vc-codigo-rotulo {
+  color: var(--tinta-2);
+  font-size: var(--t-sm);
+  font-weight: 600;
+}
+
+.vc-codigo-valor {
+  font-family: var(--fonte-titulo);
+  font-size: var(--t-2xl);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.12em;
+  color: var(--mata-800);
+  user-select: all;
+}
+
+.vc-espera {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--e-2) var(--e-3);
+  color: var(--tinta-2);
+}
+
+.vc-espera .btn {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.vc-lista {
+  margin: var(--e-4) 0 var(--e-5);
+}
+
+.vc-lista h2 {
+  margin-bottom: var(--e-2);
+  font-size: var(--t-md);
+}
+
+.vc-lista ul {
+  display: grid;
+  gap: var(--e-2);
+  padding: 0;
+  list-style: none;
+}
+
+.vc-lista li {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  padding: var(--e-3) var(--e-4);
+  border: 1px solid var(--linha);
+  border-radius: var(--r-md);
+  background: var(--superficie);
+  font-weight: 600;
+}
+
+.vc-lista li svg,
+.vc-pronto svg {
+  flex: none;
+  color: var(--verde);
+}
+
+.vc-pronto {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+  margin: var(--e-4) 0;
+  padding: var(--e-3) var(--e-4);
+  border-radius: var(--r-md);
+  background: var(--verde-claro);
+  color: var(--tinta);
+}
+
+.vc-form {
+  margin-top: var(--e-5);
+}
+
+.alto-contraste .vc-codigo,
+.alto-contraste .vc-pronto {
+  border: 1.5px solid currentColor;
+}

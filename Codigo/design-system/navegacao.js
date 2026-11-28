@@ -30,6 +30,9 @@ export const TELAS = {
   perfis: env.VITE_URL_PERFIS || tela(5179, 'perfil', 'idoso', '/perfil'),
 };
 
+/* tela Vincular (idoso e cuidador ligados por código), dentro das boas-vindas */
+TELAS.vincular = TELAS.boasVindas + '?vincular=1';
+
 /* endereço base da API de cada tela; localmente fica vazio ou no localhost, como antes */
 export function urlApi(nome, local = '') {
   if (env.VITE_API_URL) return env.VITE_API_URL;

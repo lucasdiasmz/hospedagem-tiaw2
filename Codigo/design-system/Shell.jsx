@@ -3,12 +3,12 @@ import Acessibilidade from './Acessibilidade.jsx';
 import Dialogo from './Dialogo.jsx';
 import {
   IconeAgenda, IconeCuidadores, IconeInicio, IconeLinhaDoTempo,
-  IconeMenu, IconePerfis, IconePilula, IconeSair, IconeTarefas,
+  IconeEscudo, IconeMenu, IconePerfis, IconePilula, IconeSair, IconeTarefas,
 } from './Icones.jsx';
 import { LOCAL, SITE_UNICO, TELAS } from './navegacao.js';
 import { usePreferencias, useUsuario } from './preferencias.js';
-import { NOMES_PERFIL, usePermissoes } from './permissoes.js';
-import { irParaEntrada, sair } from './sessao.js';
+import { NOMES_PERFIL, PERFIS_COM_VINCULO, usePermissoes } from './permissoes.js';
+import { buscarVinculo, irParaEntrada, sair } from './sessao.js';
 import { Estado } from './Componentes.jsx';
 import logo from './assets/logo-acessamob.png';
 
@@ -30,7 +30,11 @@ const ITENS = [
   { id: 'linha-do-tempo', rotulo: 'Linha do tempo', Icone: IconeLinhaDoTempo, href: TELAS.linhaDoTempo, grupo: 'Pessoa cuidada' },
   { id: 'perfis', rotulo: 'Perfil do idoso', Icone: IconePerfis, href: TELAS.perfis, grupo: 'Pessoa cuidada' },
   { id: 'cuidadores', rotulo: 'Cuidadores', Icone: IconeCuidadores, href: TELAS.cuidadores, grupo: 'Rede' },
+  { id: 'vincular', rotulo: 'Vínculo', Icone: IconeEscudo, href: TELAS.vincular, grupo: 'Rede' },
 ];
+
+/* o item Vincular muda de nome: o cuidador vê o código dele; o idoso, os cuidadores dele */
+const ROTULO_VINCULAR = { cuidador: 'Meu código', idoso: 'Meus cuidadores' };
 
 const GRUPOS = ['Rotina', 'Pessoa cuidada', 'Rede'];
 
@@ -97,7 +101,17 @@ export default function Shell({ tela, permissao = tela, usuario: usuarioApi, ata
     if (semPerfil) irParaEntrada();
   }, [semPerfil]);
 
-  const itens = ITENS.filter((i) => podeVer(i.id));
+  /* idoso e cuidador sem vínculo vão para a tela Vincular; sem a informação guardada
+     (sessão antiga), pergunta ao servidor. Quem barra de verdade são as APIs. */
+  const travado = EXIGE_PERFIL && !semPerfil && PERFIS_COM_VINCULO.includes(perfil) && prefs.vinculado !== true;
+  useEffect(() => {
+    if (!travado) return;
+    if (prefs.vinculado === false) window.location.replace(TELAS.vincular);
+    else buscarVinculo().catch(() => window.location.replace(TELAS.vincular));
+  }, [travado, prefs.vinculado]);
+
+  const itens = ITENS.filter((i) => podeVer(i.id))
+    .map((i) => (i.id === 'vincular' ? { ...i, rotulo: ROTULO_VINCULAR[perfil] } : i));
   const abas = itens.filter((i) => i.aba);
   const atualNoMais = itens.some((i) => !i.aba && i.id === tela);
   const liberada = podeVer(permissao);
@@ -109,6 +123,7 @@ export default function Shell({ tela, permissao = tela, usuario: usuarioApi, ata
   }
 
   if (semPerfil) return <Estado tipo="carregando" titulo="Abrindo as boas-vindas…" />;
+  if (travado) return <Estado tipo="carregando" titulo="Conferindo o seu vínculo…" />;
 
   return (
     <div className="shell">

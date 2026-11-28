@@ -15,9 +15,10 @@ export function papelDe(usuario, perfil) {
   return perfil?.relacao === 'proprio' ? 'idoso' : 'cliente';
 }
 
-/* cliente: os idosos que cadastrou e os que recebeu por convite; cuidador: os vínculos ativos */
-export async function idososDoUsuario(repo, usuario) {
-  const perfil = await buscarPerfil(repo, usuario);
+/* cliente: os idosos que cadastrou e os que recebeu por convite; cuidador: os vínculos ativos.
+   Sem a trava do vínculo com cuidador: só para a tela Vincular. */
+export async function idososLigados(repo, usuario, perfil) {
+  if (perfil === undefined) perfil = await buscarPerfil(repo, usuario);
   if (!perfil) return [];
   const cuidador = usuario.tipo === 'cuidador';
   const proprios = cuidador ? [] : await repo.listar('idosos', { clienteId: perfil.id });
@@ -26,6 +27,29 @@ export async function idososDoUsuario(repo, usuario) {
   const faltam = [...new Set(vinculos.map((v) => v.idosoId))].filter((id) => !ids.has(id));
   const vinculados = await Promise.all(faltam.map((id) => repo.buscar('idosos', id)));
   return [...proprios, ...vinculados.filter(Boolean)];
+}
+
+/* cuidadores com vínculo ativo com o idoso */
+export async function temCuidador(repo, idosoId) {
+  const vinculos = await repo.listar('vinculos', { idosoId, ativo: true });
+  return vinculos.some((v) => v.cuidadorId);
+}
+
+/* Trava do vínculo: o idoso só usa o app depois de ligado a um cuidador (código do cuidador),
+   e o cuidador só depois que ao menos um idoso usou o código dele. Para o cuidador a trava já
+   vem dos vínculos (sem vínculo, nenhum idoso); para o idoso, os idosos sem cuidador ficam de fora. */
+export async function idososDoUsuario(repo, usuario) {
+  const perfil = await buscarPerfil(repo, usuario);
+  const idosos = await idososLigados(repo, usuario, perfil);
+  if (papelDe(usuario, perfil) !== 'idoso') return idosos;
+  const comCuidador = await Promise.all(idosos.map((i) => temCuidador(repo, i.id)));
+  return idosos.filter((_, n) => comCuidador[n]);
+}
+
+/* o familiar não tem trava; idoso e cuidador precisam de ao menos um vínculo idoso–cuidador */
+export async function estaVinculado(repo, usuario, perfil) {
+  if (papelDe(usuario, perfil) === 'cliente') return true;
+  return (await idososDoUsuario(repo, usuario)).length > 0;
 }
 
 export async function temAcesso(repo, usuario, idosoId) {

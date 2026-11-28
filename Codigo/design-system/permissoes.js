@@ -10,9 +10,9 @@ export const PERFIL_PADRAO = 'idoso';
 
 /* telas que cada perfil acessa (ids usados no Shell) */
 const TELAS = {
-  idoso: ['inicio', 'agenda', 'medicamentos', 'linha-do-tempo', 'perfis', 'cuidadores'],
+  idoso: ['inicio', 'agenda', 'medicamentos', 'linha-do-tempo', 'perfis', 'cuidadores', 'vincular'],
   cliente: ['inicio', 'agenda', 'medicamentos', 'cadastro-medicamentos', 'tarefas', 'linha-do-tempo', 'perfis', 'cuidadores'],
-  cuidador: ['inicio', 'agenda', 'medicamentos', 'tarefas', 'linha-do-tempo', 'perfis'],
+  cuidador: ['inicio', 'agenda', 'medicamentos', 'tarefas', 'linha-do-tempo', 'perfis', 'vincular'],
 };
 
 /* ações dentro das telas */
@@ -40,6 +40,9 @@ const ACOES = {
     'linha.marcarVisto', 'linha.plantao',
   ],
 };
+
+/* idoso e cuidador só usam as telas depois do vínculo por código (tela Vincular) */
+export const PERFIS_COM_VINCULO = ['idoso', 'cuidador'];
 
 export const NOMES_PERFIL = { idoso: 'Idoso(a)', cliente: 'Familiar responsável', cuidador: 'Cuidador(a)' };
 
