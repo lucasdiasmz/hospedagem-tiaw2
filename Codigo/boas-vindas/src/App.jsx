@@ -10,6 +10,7 @@ import { Campo, CampoSenha, Passos, focarErro } from './componentes.jsx';
 import Entrar from './Entrar.jsx';
 import Passo3 from './Passo3.jsx';
 import Vincular from './Vincular.jsx';
+import Escolher from './Escolher.jsx';
 import { errosDoPasso3, errosDosDados, mascararTelefone, montarCadastro } from './validacao.js';
 
 /* Entrada do AcessaMob: login ou cadastro em 3 passos (perfil → seus dados → vínculo ou experiência).
@@ -35,6 +36,7 @@ function lerEndereco() {
   return {
     sessaoAcabou: q.get('sessao') === 'fim', criar: q.has('criar') || Boolean(perfilPedido), perfilPedido, convite,
     vincular: q.has('vincular'),
+    escolher: q.has('escolher'),
   };
 }
 
@@ -42,7 +44,7 @@ const comConvite = (convite) => (convite ? { ...PASSO3, ligacao: 'codigo', codig
 
 export default function App() {
   const [salvo] = useState(lerPreferencias);
-  const [{ sessaoAcabou, criar, perfilPedido, convite, vincular }] = useState(lerEndereco);
+  const [{ sessaoAcabou, criar, perfilPedido, convite, vincular, escolher }] = useState(lerEndereco);
   const [criando, setCriando] = useState(criar);
   const [passo, setPasso] = useState(perfilPedido ? 2 : 1);
   const [perfil, setPerfil] = useState(perfilPedido);
@@ -106,6 +108,9 @@ export default function App() {
       setEnviando(false);
     }
   }
+
+  /* cuidador logado: escolha de quem vai cuidar, em tela inteira */
+  if (escolher) return <Escolher />;
 
   return (
     <div className="boas-vindas">

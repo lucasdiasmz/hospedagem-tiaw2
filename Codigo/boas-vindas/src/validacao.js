@@ -52,7 +52,6 @@ export function errosDoPasso3(perfil, p) {
     if (!p.dias.length) erros.dias = 'Escolha pelo menos um dia.';
     if (!p.inicio || !p.fim) erros.horas = 'Preencha os dois horários.';
     else if (p.inicio === p.fim) erros.horas = 'O fim precisa ser diferente do início.';
-    if (p.codigo && p.codigo.replace(/[^a-z0-9]/gi, '').length !== 8) erros.codigo = 'O código tem 8 letras e números.';
   }
   if (!p.consentimento) erros.consentimento = 'É preciso aceitar para criar a conta.';
   return erros;
@@ -65,7 +64,6 @@ export function montarCadastro(perfil, d, p) {
   };
   if (perfil === 'cuidador') {
     corpo.cuidador = { experiencia: p.experiencia, servicos: p.servicos, dias: p.dias, inicio: p.inicio, fim: p.fim };
-    if (p.codigo) corpo.convite = p.codigo;
   } else if (p.ligacao === 'codigo') {
     corpo.convite = p.codigo;
   } else if (perfil === 'idoso') {

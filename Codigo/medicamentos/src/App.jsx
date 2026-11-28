@@ -6,7 +6,7 @@ import { Estado, PaginaTopo, ReguaDoDia } from '@ds/Componentes.jsx';
 import { IconeBusca, IconeCheck, IconeMais, IconeRelogio } from '@ds/Icones.jsx';
 import { TELAS, urlApi } from '@ds/navegacao.js';
 import { usePermissoes } from '@ds/permissoes.js';
-import { pedir } from '@ds/sessao.js';
+import { guardarIdosoEscolhido, lerIdosoEscolhido, pedir } from '@ds/sessao.js';
 import Detalhes from './Detalhes.jsx';
 
 /* local: o Vite repassa /api para servidor.js; publicado: a API no Render */
@@ -56,8 +56,6 @@ const TAG_STATUS = {
     Pendente: 'tag',
 };
 
-/* o idoso escolhido fica guardado para a próxima visita */
-const CHAVE_IDOSO = 'acessamob_idoso_medicamentos';
 
 function minutosDoDia(hora) {
     const [h, m] = hora.split(':').map(Number);
@@ -67,7 +65,7 @@ function minutosDoDia(hora) {
 export default function App() {
     const [medicamentos, setMedicamentos] = useState([]);
     const [idosos, setIdosos] = useState([]);
-    const [idosoId, setIdosoId] = useState(() => localStorage.getItem(CHAVE_IDOSO) || '');
+    const [idosoId, setIdosoId] = useState(() => lerIdosoEscolhido() || '');
     const [busca, setBusca] = useState('');
     const [carregando, setCarregando] = useState(true);
     const [erro, setErro] = useState('');
@@ -117,7 +115,7 @@ export default function App() {
     }, [idosoId, tentativa]);
 
     function escolherIdoso(id) {
-        localStorage.setItem(CHAVE_IDOSO, id);
+        guardarIdosoEscolhido(id);
         setIdosoId(id);
     }
 

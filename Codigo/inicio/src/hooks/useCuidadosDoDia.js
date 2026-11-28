@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api.js';
 import { compararHora, diaDeHoje, horaAgora } from '../utils/hora.js';
+import { guardarIdosoEscolhido, lerIdosoEscolhido } from '@ds/sessao.js';
 
 /* tipos do backend → tipos usados nos ícones da tela */
 const TIPO_NA_TELA = { medicamento: 'med', consulta: 'consulta', tarefa: 'tarefa', agendamento: 'visita' };
@@ -19,16 +20,8 @@ function paraTela(item) {
   };
 }
 
-/* mesma chave da tela de perfil: a pessoa escolhida numa tela vale nas outras */
-const CHAVE_IDOSO = 'acessamob_idoso_selecionado';
-
-function idosoSalvo() {
-  try {
-    return localStorage.getItem(CHAVE_IDOSO);
-  } catch {
-    return null;
-  }
-}
+/* a pessoa escolhida numa tela vale nas outras (design-system/sessao.js) */
+const idosoSalvo = lerIdosoEscolhido;
 
 /* Estado da linha do tempo de hoje, vindo do backend (MongoDB): usuário, idoso, itens e anotações */
 export function useCuidadosDoDia() {
@@ -72,11 +65,7 @@ export function useCuidadosDoDia() {
   async function escolherIdoso(id) {
     const novo = idosos.find((i) => i.id === id);
     if (!novo || novo.id === idoso?.id) return;
-    try {
-      localStorage.setItem(CHAVE_IDOSO, id);
-    } catch {
-      /* sem armazenamento, a escolha vale só agora */
-    }
+    guardarIdosoEscolhido(id);
     setIdoso(novo);
     setCarregando(true);
     try {

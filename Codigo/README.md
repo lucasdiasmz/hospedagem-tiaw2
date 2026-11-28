@@ -87,6 +87,10 @@ Idoso e cuidador só usam as outras telas depois de ligados por código, na tela
 - o idoso digita esse código e fica liberado na hora; o cuidador fica liberado quando ao menos um idoso usou o código dele;
 - o familiar não passa por essa trava.
 
+Depois de entrar, o cuidador já ligado vai para **Quem você vai cuidar agora?** (`boas-vindas/?escolher=1`),
+com um retrato por pessoa. A escolha vale em todas as telas: fica no cookie das preferências
+(`lerIdosoEscolhido` e `guardarIdosoEscolhido` em `design-system/sessao.js`).
+
 A trava vale no servidor (`idososDoUsuario` em `auth/acesso.js`: sem vínculo, nenhum idoso aparece em
 nenhuma API) e no front (o `Shell` manda para a tela Vincular). Rotas: `GET/POST /api/vinculo` na API do
 início; testes em `inicio/server/test/vinculo.test.js`.

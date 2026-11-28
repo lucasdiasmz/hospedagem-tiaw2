@@ -1,13 +1,8 @@
-const SELECTED_KEY = "acessamob_idoso_selecionado";
+import { guardarIdosoEscolhido, lerIdosoEscolhido } from "@ds/sessao.js";
 
+/* a pessoa escolhida é a mesma em todas as telas (design-system/sessao.js) */
 export function carregarSelecionado(idosos) {
-  let selecionado = null;
-  try {
-    selecionado = localStorage.getItem(SELECTED_KEY);
-  } catch (erro) {
-    selecionado = null;
-  }
-
+  const selecionado = lerIdosoEscolhido();
   const existe = idosos.some(function (idoso) {
     return idoso.id === selecionado;
   });
@@ -22,9 +17,5 @@ export function carregarSelecionado(idosos) {
 }
 
 export function salvarSelecionado(id) {
-  try {
-    localStorage.setItem(SELECTED_KEY, String(id));
-  } catch (erro) {
-    console.warn("Não foi possível salvar no localStorage");
-  }
+  guardarIdosoEscolhido(id);
 }

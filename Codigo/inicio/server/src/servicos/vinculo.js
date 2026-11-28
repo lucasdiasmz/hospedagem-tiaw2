@@ -30,13 +30,35 @@ async function nomeDoCuidador(repo, cuidadorId) {
   return usuario?.nome || 'Cuidador(a)';
 }
 
+/* dados básicos do cuidador, já com os rótulos dos catálogos, para a tela Vincular */
+async function dadosDoCuidador(repo, usuario, cuidador) {
+  const cat = await repo.buscarCatalogos();
+  const rotulo = (lista, chave, valor) => lista?.find((x) => x[chave] === valor)?.rotulo || valor;
+  const disp = cuidador.disponibilidade || {};
+  return {
+    nome: usuario.nome,
+    telefone: usuario.telefone || '',
+    experiencia: rotulo(cat.faixasExperiencia, 'valor', cuidador.experiencia) || '',
+    servicos: (cuidador.servicos || []).map((s) => rotulo(cat.servicos, 'id', s)),
+    dias: disp.dias || [],
+    inicio: disp.inicio || '',
+    fim: disp.fim || '',
+  };
+}
+
 /* o que a tela Vincular mostra para quem está logado */
 export async function situacao(repo, quem) {
   const { usuario, perfil, papel } = quem;
   const vinculado = await estaVinculado(repo, usuario, perfil);
   if (papel === 'cuidador') {
     const idosos = await idososDoUsuario(repo, usuario);
-    return { papel, vinculado, codigo: await codigoDoCuidador(repo, perfil), idosos: idosos.map((i) => ({ id: i.id, nome: i.nome })) };
+    return {
+      papel,
+      vinculado,
+      codigo: await codigoDoCuidador(repo, perfil),
+      idosos: idosos.map((i) => ({ id: i.id, nome: i.nome })),
+      dados: await dadosDoCuidador(repo, usuario, perfil),
+    };
   }
   if (papel === 'idoso') {
     const cuidadores = new Map();

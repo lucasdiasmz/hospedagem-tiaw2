@@ -32,6 +32,8 @@ export const TELAS = {
 
 /* tela Vincular (idoso e cuidador ligados por código), dentro das boas-vindas */
 TELAS.vincular = TELAS.boasVindas + '?vincular=1';
+/* cuidador: escolha de quem vai cuidar agora, logo depois de entrar */
+TELAS.escolher = TELAS.boasVindas + '?escolher=1';
 
 /* endereço base da API de cada tela; localmente fica vazio ou no localhost, como antes */
 export function urlApi(nome, local = '') {

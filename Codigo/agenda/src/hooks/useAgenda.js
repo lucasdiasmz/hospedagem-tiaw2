@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api.js';
+import { guardarIdosoEscolhido, lerIdosoEscolhido } from '@ds/sessao.js';
 import { diasDaSemana, hoje } from '../utils/datas.js';
 
 /* quantos compromissos distintos mostrar em "Próximos" */
@@ -35,7 +36,9 @@ export function useAgenda() {
         setUsuario(eu);
         setIdosos(lista);
         setCatalogos(cat);
-        if (lista[0]) setIdosoId(lista[0].id);
+        /* a mesma pessoa escolhida nas outras telas (ou a primeira) */
+        const escolhido = lista.find((i) => i.id === lerIdosoEscolhido()) || lista[0];
+        if (escolhido) setIdosoId(escolhido.id);
         else setCarregando(false);
       } catch (e) {
         setErro(e.message);
@@ -106,6 +109,7 @@ export function useAgenda() {
   }
 
   function trocarIdoso(id) {
+    guardarIdosoEscolhido(id);
     setMeses({});
     setProximos([]);
     setIdosoId(id);

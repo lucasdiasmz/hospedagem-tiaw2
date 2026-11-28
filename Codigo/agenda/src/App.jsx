@@ -93,7 +93,7 @@ export default function App() {
     conteudo = (
       <div className={'agenda-grade agenda-grade--' + agenda.visao}>
         {agenda.visao === 'semana' ? (
-          <Semana dias={agenda.semana} {...propsQuadro} />
+          <Semana dias={agenda.semana} {...propsQuadro} aoNovo={podeCriar ? () => setNovoAberto(true) : null} />
         ) : (
           <Mes
             mes={agenda.mes}

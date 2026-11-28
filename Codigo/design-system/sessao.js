@@ -2,7 +2,7 @@
    o perfil (preferencias.js), para desenhar o menu. Quem decide o que cada um pode ver são as APIs.
    O cookie vale para um endereço só, então o login precisa do site único (ou do localhost). */
 import { TELAS, urlApi } from './navegacao.js';
-import { salvarPreferencias } from './preferencias.js';
+import { lerPreferencias, salvarPreferencias } from './preferencias.js';
 
 const URL_AUTH = urlApi('inicio') + '/api/auth';
 
@@ -14,9 +14,43 @@ export function guardarUsuario(usuario) {
   });
 }
 
-/* idoso e cuidador sem vínculo vão primeiro para a tela Vincular */
+/* idoso e cuidador sem vínculo vão primeiro para a tela Vincular; o cuidador ligado escolhe quem vai cuidar */
 export function destinoDepoisDeEntrar(usuario, destino = TELAS.inicio) {
-  return usuario?.vinculado === false ? TELAS.vincular : destino;
+  if (usuario?.vinculado === false) return TELAS.vincular;
+  if (usuario?.papel === 'cuidador') return TELAS.escolher;
+  return destino;
+}
+
+/* Pessoa cuidada escolhida: a mesma em todas as telas (Início, Agenda, Medicamentos, Perfil).
+   Fica no cookie das preferências, que vale entre as portas do localhost e no site único;
+   o localStorage antigo continua como reserva. */
+export const CHAVE_IDOSO = 'acessamob_idoso_selecionado';
+
+export function lerIdosoEscolhido() {
+  const daPreferencia = lerPreferencias().idosoId;
+  if (daPreferencia) return daPreferencia;
+  try {
+    return localStorage.getItem(CHAVE_IDOSO);
+  } catch {
+    return null;
+  }
+}
+
+export function guardarIdosoEscolhido(id) {
+  salvarPreferencias({ idosoId: String(id) });
+  try {
+    localStorage.setItem(CHAVE_IDOSO, String(id));
+  } catch {
+    /* modo privado: o cookie já resolve */
+  }
+}
+
+/* pessoas que quem está logado acompanha (API do início) */
+export async function buscarIdosos() {
+  const resposta = await pedir(urlApi('inicio') + '/api/idosos');
+  const dados = await resposta.json().catch(() => ({}));
+  if (!resposta.ok) throw new Error(dados.erro || 'O servidor não respondeu como esperado.');
+  return dados;
 }
 
 /* situação do vínculo (GET /api/vinculo); guarda vinculado para o Shell */
@@ -48,6 +82,7 @@ export async function usarCodigoDoCuidador(codigo) {
 
 function esquecerUsuario() {
   guardarUsuario({ papel: null, nome: '', id: undefined, vinculado: undefined });
+  salvarPreferencias({ idosoId: undefined });
 }
 
 /* a primeira ida vale: o Shell também manda para a entrada quando o perfil some */

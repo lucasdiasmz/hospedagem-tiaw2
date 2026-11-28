@@ -101,7 +101,6 @@ export default function Passo3({ perfil, primeiroNome, p, mudar, erros, tituloRe
                 </select>
               )}
             </Campo>
-            <Codigo p={p} mudar={mudar} erros={erros} opcional />
             <div className="campos-linha bv-horas">
               <Campo rotulo="Atende das" type="time" value={p.inicio} onChange={(e) => mudar('inicio', e.target.value, 'horas')} erro={erros.horas} />
               <Campo rotulo="Até" type="time" value={p.fim} onChange={(e) => mudar('fim', e.target.value, 'horas')} />

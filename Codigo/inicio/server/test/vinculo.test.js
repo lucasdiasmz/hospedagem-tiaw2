@@ -45,6 +45,9 @@ test('cuidador novo recebe um código fixo e fica travado até um idoso usar', a
   const v = (await api('GET', '/vinculo', undefined, c.cookie)).corpo;
   assert.match(v.codigo, /^[A-Z2-9]{4}-[A-Z2-9]{4}$/);
   assert.deepEqual(v.idosos, []);
+  assert.deepEqual(v.dados, {
+    nome: 'Pessoa Teste', telefone: '', experiencia: '1 a 3 anos', servicos: ['Companhia'], dias: ['seg'], inicio: '08:00', fim: '18:00',
+  });
   assert.equal((await api('GET', '/vinculo', undefined, c.cookie)).corpo.codigo, v.codigo, 'o código não muda');
   assert.equal((await api('GET', '/usuarios/eu', undefined, c.cookie)).corpo.vinculado, false);
 });
