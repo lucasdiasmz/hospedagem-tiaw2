@@ -36,7 +36,8 @@
       { "id": "exame", "rotulo": "Exame", "icone": "tubo-ensaio", "colecaoOrigem": "exames" },
       { "id": "visita", "rotulo": "Visita", "icone": "pessoa", "colecaoOrigem": "agendamentos" },
       { "id": "medicamento", "rotulo": "Medicamento", "icone": "pilula", "colecaoOrigem": "medicamentos" },
-      { "id": "tarefa", "rotulo": "Tarefa", "icone": "check", "colecaoOrigem": "tarefas" }
+      { "id": "tarefa", "rotulo": "Tarefa", "icone": "check", "colecaoOrigem": "tarefas" },
+      { "id": "anotacao", "rotulo": "Anotação", "icone": "nota", "colecaoOrigem": null }
     ],
     "statusEvento": [
       { "id": "confirmado", "rotulo": "Confirmado", "cor": "#4A4A4A" },

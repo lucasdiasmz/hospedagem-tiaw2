@@ -11,7 +11,7 @@ export const PERFIL_PADRAO = 'idoso';
 /* telas que cada perfil acessa (ids usados no Shell) */
 const TELAS = {
   idoso: ['inicio', 'agenda', 'medicamentos', 'linha-do-tempo', 'perfis', 'cuidadores', 'vincular'],
-  cliente: ['inicio', 'agenda', 'medicamentos', 'cadastro-medicamentos', 'tarefas', 'linha-do-tempo', 'perfis', 'cuidadores'],
+  cliente: ['inicio', 'agenda', 'medicamentos', 'cadastro-medicamentos', 'tarefas', 'linha-do-tempo', 'perfis', 'cuidadores', 'vincular'],
   cuidador: ['inicio', 'agenda', 'medicamentos', 'tarefas', 'linha-do-tempo', 'perfis', 'vincular'],
 };
 
@@ -33,7 +33,8 @@ const ACOES = {
     'cuidadores.solicitar', 'cuidadores.avaliar',
   ],
   cuidador: [
-    'agenda.concluir',
+    /* agenda.anotar: marca remédios e anotações e edita o que ele mesmo marcou */
+    'agenda.concluir', 'agenda.anotar',
     'medicamentos.registrar',
     'tarefas.mudarStatus', 'tarefas.compras',
     'inicio.concluir', 'inicio.anotar', 'inicio.ajuda',

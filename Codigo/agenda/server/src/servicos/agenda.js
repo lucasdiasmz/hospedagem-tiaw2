@@ -57,6 +57,7 @@ function ocorrencia(evento, data, registros) {
     recorrencia: evento.recorrencia || null,
     lembrete: evento.lembrete || null,
     origem: evento.origem || null,
+    criadoPor: evento.criadoPor || null,
   };
 }
 

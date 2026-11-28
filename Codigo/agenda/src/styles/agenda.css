@@ -10,6 +10,7 @@
 .visita { --tipo: var(--tipo-visita); --tipo-claro: var(--tipo-visita-claro); }
 .medicamento { --tipo: var(--tipo-medicamento); --tipo-claro: var(--tipo-medicamento-claro); }
 .tarefa { --tipo: var(--tipo-tarefa); --tipo-claro: var(--tipo-tarefa-claro); }
+.anotacao { --tipo: var(--tipo-anotacao); --tipo-claro: var(--tipo-anotacao-claro); }
 
 .ponto {
   display: inline-block;

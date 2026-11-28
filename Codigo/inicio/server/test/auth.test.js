@@ -91,10 +91,10 @@ test('idoso cria a própria conta', async () => {
   assert.equal(r.status, 201);
   assert.equal(r.corpo.papel, 'idoso');
   assert.equal(r.corpo.vinculado, false);
-  /* sem cuidador, nada liberado; com o código do cuidador usr-1, libera */
+  /* ninguém na rede, nada liberado; quando o cuidador usr-1 usa o código da Maria, libera */
   assert.deepEqual((await api('GET', '/idosos', undefined, r.cookie)).corpo, []);
-  const { codigo } = (await api('GET', '/vinculo', undefined, sessao('usr-1'))).corpo;
-  assert.equal((await api('POST', '/vinculo', { codigo }, r.cookie)).status, 201);
+  const { codigo } = (await api('GET', '/vinculo', undefined, r.cookie)).corpo;
+  assert.equal((await api('POST', '/vinculo', { codigo }, sessao('usr-1'))).status, 201);
   const [eu] = (await api('GET', '/idosos', undefined, r.cookie)).corpo;
   assert.equal(eu.nome, 'Maria Teste');
   const dia = '/idosos/' + eu.id + '/dias/2026-10-27/anotacoes';

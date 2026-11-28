@@ -34,7 +34,7 @@ const ITENS = [
 ];
 
 /* o item Vincular muda de nome: o cuidador vê o código dele; o idoso, os cuidadores dele */
-const ROTULO_VINCULAR = { cuidador: 'Meu código', idoso: 'Meus cuidadores' };
+const ROTULO_VINCULAR = { idoso: 'Meu código', cuidador: 'Vincular idoso', cliente: 'Vincular idoso' };
 
 const GRUPOS = ['Rotina', 'Pessoa cuidada', 'Rede'];
 
@@ -101,7 +101,7 @@ export default function Shell({ tela, permissao = tela, usuario: usuarioApi, ata
     if (semPerfil) irParaEntrada();
   }, [semPerfil]);
 
-  /* idoso e cuidador sem vínculo vão para a tela Vincular; sem a informação guardada
+  /* idoso e cuidador sem vínculo vão para a tela Vincular (o familiar não fica travado); sem a informação guardada
      (sessão antiga), pergunta ao servidor. Quem barra de verdade são as APIs. */
   const travado = EXIGE_PERFIL && !semPerfil && PERFIS_COM_VINCULO.includes(perfil) && prefs.vinculado !== true;
   useEffect(() => {

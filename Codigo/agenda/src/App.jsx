@@ -16,12 +16,16 @@ import { hoje } from './utils/datas.js';
 const MESES_PADRAO = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto',
   'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 const DIAS_PADRAO = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
+/* o que o cuidador pode marcar (o servidor confere o mesmo) */
+const TIPOS_DO_CUIDADOR = ['medicamento', 'anotacao'];
 
 export default function App() {
   const agenda = useAgenda();
-  /* familiar cria e edita; cuidador só marca como concluído; idoso só vê */
+  /* familiar cria e edita tudo; cuidador marca remédios e anotações (e edita o que marcou)
+     e conclui os outros compromissos; idoso só vê */
   const { pode } = usePermissoes();
-  const podeCriar = pode('agenda.criar');
+  const podeTudo = pode('agenda.criar');
+  const podeCriar = podeTudo || pode('agenda.anotar');
   const { catalogos } = agenda;
 
   const [novoAberto, setNovoAberto] = useState(false);
@@ -30,6 +34,8 @@ export default function App() {
 
   /* rótulos, cores e nomes vêm dos catálogos do banco */
   const tipos = catalogos?.tiposEvento || [];
+  const tiposNovo = podeTudo ? tipos : tipos.filter((t) => TIPOS_DO_CUIDADOR.includes(t.id));
+  const meu = (evento) => Boolean(evento?.criadoPor) && evento.criadoPor === agenda.usuario?.id;
   const rotuloTipo = (id) => tipos.find((t) => t.id === id)?.rotulo || id;
   const statusInfo = (id) => catalogos?.statusEvento.find((s) => s.id === id) || { id, rotulo: id, cor: '#8a9a94' };
   const [ano, mesNum] = agenda.mes.split('-').map(Number);
@@ -53,7 +59,7 @@ export default function App() {
     await agenda.criar(evento);
     setNovoAberto(false);
     agenda.selecionar(evento.data);
-    avisar('Compromisso adicionado');
+    avisar(evento.tipo === 'anotacao' ? 'Anotação adicionada' : 'Compromisso adicionado');
   }
 
   function mudarStatus(evento, status) {
@@ -130,6 +136,7 @@ export default function App() {
         aoMudarVisao={agenda.mudarVisao}
         aoHoje={() => agenda.selecionar(hoje())}
         aoNovo={podeCriar ? () => setNovoAberto(true) : null}
+        rotuloNovo={podeTudo ? 'Novo compromisso' : 'Remédio ou anotação'}
       />
       <AvisoEspera ativo={agenda.carregando} />
       {conteudo}
@@ -144,7 +151,8 @@ export default function App() {
       <DialogoNovo
         aberto={novoAberto}
         dataInicial={agenda.selecionado}
-        tipos={tipos}
+        tipos={tiposNovo}
+        titulo={podeTudo ? 'Novo compromisso' : 'Marcar remédio ou anotação'}
         aoFechar={() => setNovoAberto(false)}
         aoSalvar={salvarNovo}
       />
@@ -154,7 +162,7 @@ export default function App() {
         rotuloTipo={rotuloTipo}
         statusInfo={statusInfo}
         aoFechar={() => setAberto(null)}
-        podeEditar={pode('agenda.editar')}
+        podeEditar={pode('agenda.editar') || meu(aberto)}
         podeConcluir={pode('agenda.concluir')}
         aoMudarStatus={mudarStatus}
         aoExcluir={excluir}

@@ -20,29 +20,41 @@ const DICA_DETALHE = {
   visita: 'Ex.: Ana Souza',
   medicamento: 'Ex.: 1 comprimido após o café',
   tarefa: 'Ex.: no quintal, com andador',
+  anotacao: 'Ex.: comeu pouco no almoço',
 };
 
-function estadoInicial(data) {
+/* exemplo do título conforme o tipo */
+const DICA_TITULO = {
+  consulta: 'Ex.: Consulta com cardiologista',
+  exame: 'Ex.: Exame de sangue',
+  visita: 'Ex.: Visita da neta',
+  medicamento: 'Ex.: Dipirona 500 mg',
+  tarefa: 'Ex.: Caminhada leve',
+  anotacao: 'Ex.: Dormiu mal à noite',
+};
+
+function estadoInicial(data, tipo = 'consulta') {
   return {
-    tipo: 'consulta', titulo: '', subtitulo: '', data, horario: '09:00',
+    tipo, titulo: '', subtitulo: '', data, horario: '09:00',
     repetir: 'nao', dias: [DIAS_SEMANA[diaDaSemana(data)]], lembrete: '60',
   };
 }
 
 /* formulário de novo compromisso (POST /idosos/:id/eventos) */
-export default function DialogoNovo({ aberto, dataInicial, tipos, aoFechar, aoSalvar }) {
-  const [f, setF] = useState(() => estadoInicial(dataInicial));
+export default function DialogoNovo({ aberto, dataInicial, tipos, titulo = 'Novo compromisso', aoFechar, aoSalvar }) {
+  const tipoInicial = tipos[0]?.id;
+  const [f, setF] = useState(() => estadoInicial(dataInicial, tipoInicial));
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState('');
   const tituloRef = useRef(null);
 
   useEffect(() => {
     if (!aberto) return;
-    setF(estadoInicial(dataInicial));
+    setF(estadoInicial(dataInicial, tipoInicial));
     setErro('');
     setSalvando(false);
     tituloRef.current.focus();
-  }, [aberto, dataInicial]);
+  }, [aberto, dataInicial, tipoInicial]);
 
   const mudar = (campo) => (e) => setF((atual) => ({ ...atual, [campo]: e.target.value }));
 
@@ -83,7 +95,7 @@ export default function DialogoNovo({ aberto, dataInicial, tipos, aoFechar, aoSa
   return (
     <Dialogo aberto={aberto} aoFechar={aoFechar} tituloId="novo-titulo" className="dialogo-form">
       <form onSubmit={enviar}>
-        <h2 id="novo-titulo">Novo compromisso</h2>
+        <h2 id="novo-titulo">{titulo}</h2>
 
         <fieldset className="campo">
           <legend>Tipo</legend>
@@ -105,7 +117,7 @@ export default function DialogoNovo({ aberto, dataInicial, tipos, aoFechar, aoSa
               ref={tituloRef}
               type="text"
               maxLength="80"
-              placeholder="Ex.: Consulta com cardiologista"
+              placeholder={DICA_TITULO[f.tipo] || 'Ex.: Consulta com cardiologista'}
               value={f.titulo}
               onChange={mudar('titulo')}
               required

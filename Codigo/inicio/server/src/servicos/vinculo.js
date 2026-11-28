@@ -1,100 +1,77 @@
 import { randomInt } from 'node:crypto';
-import { estaVinculado, idososDoUsuario, idososLigados } from '../../../../auth/acesso.js';
+import { estaVinculado, idososDoUsuario, idososLigados, membrosDaRede } from '../../../../auth/acesso.js';
 import { ErroHttp } from '../validacao.js';
 
-/* Vínculo idoso–cuidador. Cada cuidador tem um código fixo (o mesmo para todos os idosos que
-   ele atende), que aparece na tela Vincular dele. O idoso digita esse código na tela Vincular
-   dele, e os dois passam a usar o resto do AcessaMob. */
+/* Vínculo pelo código do idoso. Cada idoso tem um código fixo, que aparece na tela Vincular da
+   conta dele. Familiares e cuidadores digitam esse código na tela Vincular deles e entram na rede
+   do idoso. A conta do idoso só abre o resto do AcessaMob depois que alguém usou o código. */
 
-/* sem 0/O, 1/I/L: o código é ditado por telefone e digitado por idosos (igual aos convites) */
+/* sem 0/O, 1/I/L: o código é ditado por telefone (igual aos convites) */
 const LETRAS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
-export const limparCodigo = (codigo) => String(codigo).toUpperCase().replace(/[^A-Z0-9]/g, '');
+export const limparCodigo = (codigo) => String(codigo ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 const mostrar = (codigo) => codigo.slice(0, 4) + '-' + codigo.slice(4);
 
-/* o código do cuidador, criado no cadastro ou, para contas antigas, na primeira visita */
-export async function codigoDoCuidador(repo, cuidador) {
-  if (cuidador.codigoVinculo) return mostrar(cuidador.codigoVinculo);
+/* o código do idoso, criado no cadastro ou, para idosos antigos, na primeira visita */
+export async function codigoDoIdoso(repo, idoso) {
+  if (idoso.codigoVinculo) return mostrar(idoso.codigoVinculo);
   for (;;) {
     const codigo = Array.from({ length: 8 }, () => LETRAS[randomInt(LETRAS.length)]).join('');
-    if ((await repo.listar('cuidadores', { codigoVinculo: codigo })).length) continue;
-    await repo.atualizar('cuidadores', cuidador.id, { codigoVinculo: codigo });
-    cuidador.codigoVinculo = codigo;
+    if ((await repo.listar('idosos', { codigoVinculo: codigo })).length) continue;
+    await repo.atualizar('idosos', idoso.id, { codigoVinculo: codigo });
+    idoso.codigoVinculo = codigo;
     return mostrar(codigo);
   }
 }
 
-async function nomeDoCuidador(repo, cuidadorId) {
-  const cuidador = await repo.buscar('cuidadores', cuidadorId);
-  const usuario = cuidador && await repo.buscar('usuarios', cuidador.usuarioId);
-  return usuario?.nome || 'Cuidador(a)';
-}
-
-/* dados básicos do cuidador, já com os rótulos dos catálogos, para a tela Vincular */
-async function dadosDoCuidador(repo, usuario, cuidador) {
-  const cat = await repo.buscarCatalogos();
-  const rotulo = (lista, chave, valor) => lista?.find((x) => x[chave] === valor)?.rotulo || valor;
-  const disp = cuidador.disponibilidade || {};
-  return {
-    nome: usuario.nome,
-    telefone: usuario.telefone || '',
-    experiencia: rotulo(cat.faixasExperiencia, 'valor', cuidador.experiencia) || '',
-    servicos: (cuidador.servicos || []).map((s) => rotulo(cat.servicos, 'id', s)),
-    dias: disp.dias || [],
-    inicio: disp.inicio || '',
-    fim: disp.fim || '',
-  };
+/* o idoso dono do código, ou null */
+export async function idosoDoCodigo(repo, codigo) {
+  const limpo = limparCodigo(codigo);
+  if (limpo.length !== 8) return null;
+  const [idoso] = await repo.listar('idosos', { codigoVinculo: limpo });
+  return idoso || null;
 }
 
 /* o que a tela Vincular mostra para quem está logado */
 export async function situacao(repo, quem) {
   const { usuario, perfil, papel } = quem;
   const vinculado = await estaVinculado(repo, usuario, perfil);
-  if (papel === 'cuidador') {
-    const idosos = await idososDoUsuario(repo, usuario);
-    return {
-      papel,
-      vinculado,
-      codigo: await codigoDoCuidador(repo, perfil),
-      idosos: idosos.map((i) => ({ id: i.id, nome: i.nome })),
-      dados: await dadosDoCuidador(repo, usuario, perfil),
-    };
-  }
+
+  /* idoso: o código para passar adiante e quem já está na rede */
   if (papel === 'idoso') {
-    const cuidadores = new Map();
-    for (const idoso of await idososLigados(repo, usuario, perfil)) {
-      for (const v of await repo.listar('vinculos', { idosoId: idoso.id, ativo: true })) {
-        if (v.cuidadorId && !cuidadores.has(v.cuidadorId)) {
-          cuidadores.set(v.cuidadorId, { id: v.cuidadorId, nome: await nomeDoCuidador(repo, v.cuidadorId) });
-        }
-      }
-    }
-    return { papel, vinculado, cuidadores: [...cuidadores.values()] };
+    const [idoso] = await idososLigados(repo, usuario, perfil);
+    if (!idoso) return { papel, vinculado, codigo: null, rede: [] };
+    const rede = (await membrosDaRede(repo, idoso)).filter((m) => m.id !== usuario.id);
+    return { papel, vinculado, codigo: await codigoDoIdoso(repo, idoso), rede };
   }
-  return { papel, vinculado };
+
+  /* familiar e cuidador: os idosos que já acompanham */
+  const idosos = await idososDoUsuario(repo, usuario);
+  return { papel, vinculado, idosos: idosos.map((i) => ({ id: i.id, nome: i.nome, apelido: i.apelido || '' })) };
 }
 
-/* o idoso usa o código do cuidador: o cuidador entra na rede do idoso */
-export async function usarCodigoDoCuidador(repo, quem, codigo) {
-  const limpo = limparCodigo(codigo);
-  if (limpo.length !== 8) throw new ErroHttp(400, 'O código tem 8 letras e números');
-  const [cuidador] = await repo.listar('cuidadores', { codigoVinculo: limpo });
-  if (!cuidador) throw new ErroHttp(400, 'Código não encontrado. Confira com o seu cuidador');
+/* o familiar ou o cuidador usa o código do idoso e entra na rede dele */
+export async function usarCodigoDoIdoso(repo, quem, codigo) {
+  if (limparCodigo(codigo).length !== 8) throw new ErroHttp(400, 'O código tem 8 letras e números');
+  const idoso = await idosoDoCodigo(repo, codigo);
+  if (!idoso) throw new ErroHttp(400, 'Código não encontrado. Confira com o idoso');
+  await ligarAoIdoso(repo, idoso, quem);
+  return idoso;
+}
 
-  const idosos = await idososLigados(repo, quem.usuario, quem.perfil);
-  if (!idosos.length) throw new ErroHttp(400, 'Sua conta ainda não tem os seus dados de idoso');
-
-  for (const idoso of idosos) {
-    const [existente] = await repo.listar('vinculos', { idosoId: idoso.id, cuidadorId: cuidador.id, ativo: true });
-    if (existente) continue;
-    await repo.inserir('vinculos', {
-      idosoId: idoso.id,
-      cuidadorId: cuidador.id,
-      funcao: 'Cuidador(a)',
-      turno: '',
-      ativo: true,
-      origemAgendamentoId: null,
-    });
-  }
-  return { cuidador: await nomeDoCuidador(repo, cuidador.id) };
+/* cria o vínculo (sem duplicar) de quem usou o código com o idoso */
+export async function ligarAoIdoso(repo, idoso, { perfil, papel }) {
+  const cuidador = papel === 'cuidador';
+  if (!cuidador && idoso.clienteId === perfil.id) throw new ErroHttp(400, 'Este código é da sua própria conta');
+  const campo = cuidador ? 'cuidadorId' : 'clienteId';
+  const [existente] = await repo.listar('vinculos', { idosoId: idoso.id, [campo]: perfil.id, ativo: true });
+  if (existente) return existente;
+  return repo.inserir('vinculos', {
+    idosoId: idoso.id,
+    [campo]: perfil.id,
+    funcao: cuidador ? 'Cuidador(a)' : 'Familiar',
+    turno: '',
+    ativo: true,
+    origemAgendamentoId: null,
+  });
 }

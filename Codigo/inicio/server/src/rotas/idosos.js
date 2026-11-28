@@ -6,6 +6,7 @@ import { buscarConvite, criarConvite, usarConvite } from '../servicos/convites.j
 import { montarDia } from '../servicos/dia.js';
 import { criarIdoso, regrasIdoso } from '../servicos/idoso.js';
 import { redeDetalhada, removerDaRede } from '../servicos/rede.js';
+import { idosoDoCodigo, ligarAoIdoso } from '../servicos/vinculo.js';
 import { agora, horaAgora } from '../servicos/tempo.js';
 import { ErroHttp, validarCorpo, validarData, validarHora, validarOpcao, validarTexto, validarTextoOpcional } from '../validacao.js';
 import { rotasCadastros } from './cadastros.js';
@@ -23,11 +24,17 @@ export function rotasIdosos(repo) {
     res.status(201).json(await criarIdoso(repo, req.perfil, validarCorpo(req.body || {}, regrasIdoso())));
   });
 
-  /* entra na rede de um idoso com o código recebido */
+  /* entra na rede de um idoso com o código dele (tela Vincular) ou com um convite */
   const tentativas = criarLimite(10);
   r.post('/entrar-com-convite', async (req, res) => {
     if (tentativas.estourou(req.usuario.id)) throw new ErroHttp(429, 'Muitas tentativas. Espere alguns minutos');
     tentativas.contar(req.usuario.id);
+    const doIdoso = req.papel !== 'idoso' && await idosoDoCodigo(repo, req.body?.codigo);
+    if (doIdoso) {
+      await ligarAoIdoso(repo, doIdoso, req);
+      res.status(201).json(doIdoso);
+      return;
+    }
     const convite = await buscarConvite(repo, validarTexto(req.body?.codigo, 'Código', 20), req.papel);
     await usarConvite(repo, convite, { usuario: req.usuario, perfil: req.perfil, papel: req.papel });
     res.status(201).json(await repo.buscar('idosos', convite.idosoId));

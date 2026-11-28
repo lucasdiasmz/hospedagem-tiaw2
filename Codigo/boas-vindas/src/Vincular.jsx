@@ -2,15 +2,13 @@ import { useCallback, useEffect, useState } from 'react';
 import { IconeAjuda, IconeCheck, IconeTelefone, SetaDireita } from '@ds/Icones.jsx';
 import { TELAS } from '@ds/navegacao.js';
 import { lerPreferencias } from '@ds/preferencias.js';
-import { buscarVinculo, sair, usarCodigoDoCuidador } from '@ds/sessao.js';
+import { buscarVinculo, guardarIdosoEscolhido, sair, usarCodigoDoIdoso } from '@ds/sessao.js';
 
-/* Tela Vincular: idoso e cuidador se ligam por um código antes de usar o resto do AcessaMob.
-   - cuidador: os dados básicos dele e o código fixo, para passar aos idosos; libera quando um idoso usar;
-   - idoso: digita o código do cuidador; libera na hora. */
+/* Tela Vincular: o idoso tem um código fixo e passa para a família e os cuidadores.
+   - idoso: vê o código; as outras telas abrem quando um familiar ou cuidador usar;
+   - familiar e cuidador: digitam o código do idoso e passam a acompanhar a pessoa. */
 
 const CONFERIR_A_CADA = 15000;
-const NOMES_DIAS = { seg: 'Seg', ter: 'Ter', qua: 'Qua', qui: 'Qui', sex: 'Sex', sab: 'Sáb', dom: 'Dom' };
-const ORDEM_DIAS = Object.keys(NOMES_DIAS);
 
 /* ABCD-EFGH enquanto digita */
 function formatarCodigo(valor) {
@@ -20,22 +18,16 @@ function formatarCodigo(valor) {
 
 const primeiroNome = (nome = '') => nome.trim().split(/\s+/)[0];
 
-/* "Seg, Qua e Sex" */
-function listar(itens) {
-  if (itens.length < 2) return itens.join('');
-  return itens.slice(0, -1).join(', ') + ' e ' + itens[itens.length - 1];
-}
-
-function Pessoas({ titulo, nomes }) {
-  if (!nomes.length) return null;
+function Pessoas({ titulo, pessoas }) {
+  if (!pessoas.length) return null;
   return (
     <div className="vc-pessoas">
       <h2>{titulo}</h2>
       <ul>
-        {nomes.map((n) => (
-          <li key={n.id}>
-            <span className="vc-inicial" aria-hidden="true">{n.nome[0]}</span>
-            <span>{n.nome}</span>
+        {pessoas.map((p) => (
+          <li key={p.id}>
+            <span className="vc-inicial" aria-hidden="true">{p.nome[0]}</span>
+            <span>{p.nome}{p.papel && <small className="vc-papel">{p.papel}</small>}</span>
             <IconeCheck />
           </li>
         ))}
@@ -44,33 +36,11 @@ function Pessoas({ titulo, nomes }) {
   );
 }
 
-/* ---------- cuidador: dados básicos + código ---------- */
+/* ---------- idoso: o código para passar adiante ---------- */
 
-function DadosDoCuidador({ dados }) {
-  const dias = ORDEM_DIAS.filter((d) => dados.dias.includes(d)).map((d) => NOMES_DIAS[d]);
-  const linhas = [
-    ['Experiência', dados.experiencia],
-    ['Serviços', listar(dados.servicos)],
-    ['Atende', dias.length ? `${listar(dias)}, das ${dados.inicio} às ${dados.fim}` : ''],
-    ['Celular', dados.telefone],
-  ].filter(([, valor]) => valor);
-  return (
-    <section className="vc-dados" aria-labelledby="vc-dados-titulo">
-      <h2 id="vc-dados-titulo">Seus dados</h2>
-      <dl>
-        {linhas.map(([rotulo, valor]) => (
-          <div key={rotulo}>
-            <dt>{rotulo}</dt>
-            <dd>{valor}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
-  );
-}
-
-function Cuidador({ dados, tituloRef, conferir, conferindo }) {
+function Idoso({ dados, tituloRef, conferir, conferindo }) {
   const [copiado, setCopiado] = useState(false);
+  const nome = primeiroNome(lerPreferencias().nome);
 
   /* enquanto ninguém usou o código, confere sozinho de tempos em tempos */
   useEffect(() => {
@@ -91,13 +61,24 @@ function Cuidador({ dados, tituloRef, conferir, conferindo }) {
     }
   }
 
+  if (!dados.codigo) {
+    return (
+      <>
+        <h1 id="titulo-passo" ref={tituloRef} tabIndex={-1}>Sua conta ainda não tem os seus dados</h1>
+        <p className="bv-sub">Peça ajuda a um familiar para terminar o cadastro.</p>
+      </>
+    );
+  }
+
   return (
     <>
-      <h1 id="titulo-passo" ref={tituloRef} tabIndex={-1}>Olá, {primeiroNome(dados.dados?.nome)}</h1>
+      <h1 id="titulo-passo" ref={tituloRef} tabIndex={-1}>
+        {dados.vinculado ? 'Seu código' : `Olá${nome ? ', ' + nome : ''}! Falta só um passo`}
+      </h1>
       <p className="bv-sub">
         {dados.vinculado
-          ? 'Passe o seu código para cada novo idoso que você atender.'
-          : 'Para começar, passe o seu código ao idoso que você atende. Ele digita o código na conta dele e as outras telas abrem para você.'}
+          ? 'Passe este código para mais alguém da família ou para um novo cuidador acompanhar você.'
+          : 'Passe este código para um familiar ou para o seu cuidador. Quando ele digitar o código na conta dele, o AcessaMob abre para você.'}
       </p>
 
       <div className="vc-cartao">
@@ -111,32 +92,44 @@ function Cuidador({ dados, tituloRef, conferir, conferindo }) {
 
       {dados.vinculado ? (
         <>
-          <Pessoas titulo="Idosos que usaram o seu código" nomes={dados.idosos} />
-          <a className="btn btn-primario btn-bloco" href={TELAS.escolher}>Escolher quem cuidar agora<SetaDireita /></a>
+          <Pessoas titulo="Quem acompanha você" pessoas={dados.rede} />
+          <a className="btn btn-primario btn-bloco" href={TELAS.inicio}>Ir para o Início<SetaDireita /></a>
         </>
       ) : (
-        <div className="vc-espera" role="status">
-          <span className="girando" aria-hidden="true" />
-          <p>Esperando um idoso usar o código. Esta tela atualiza sozinha.</p>
-          <button type="button" className="btn btn-texto" onClick={conferir} disabled={conferindo}>
-            {conferindo ? 'Conferindo…' : 'Conferir agora'}
-          </button>
-        </div>
+        <>
+          <ol className="vc-passos">
+            <li>
+              <span className="vc-passo-icone" aria-hidden="true"><IconeTelefone /></span>
+              <span>Mande o código por mensagem ou leia por telefone para quem vai acompanhar você.</span>
+            </li>
+            <li>
+              <span className="vc-passo-icone" aria-hidden="true"><IconeCheck /></span>
+              <span>A pessoa digita o código na conta dela, em <strong>Vincular idoso</strong>.</span>
+            </li>
+          </ol>
+          <div className="vc-espera" role="status">
+            <span className="girando" aria-hidden="true" />
+            <p>Esperando alguém usar o código. Esta tela atualiza sozinha.</p>
+            <button type="button" className="btn btn-texto" onClick={conferir} disabled={conferindo}>
+              {conferindo ? 'Conferindo…' : 'Conferir agora'}
+            </button>
+          </div>
+          <p className="vc-ajuda"><IconeAjuda />Quem vai acompanhar você ainda não tem conta? Peça para criar a conta de familiar ou de cuidador no AcessaMob.</p>
+        </>
       )}
-
-      {dados.dados && <DadosDoCuidador dados={dados.dados} />}
     </>
   );
 }
 
-/* ---------- idoso: digitar o código do cuidador ---------- */
+/* ---------- familiar e cuidador: digitar o código do idoso ---------- */
 
-function Idoso({ dados, setDados, tituloRef }) {
+function Acompanhante({ dados, setDados, tituloRef }) {
   const [codigo, setCodigo] = useState('');
   const [erro, setErro] = useState('');
   const [enviando, setEnviando] = useState(false);
-  const [novo, setNovo] = useState('');
+  const [novo, setNovo] = useState(null);
   const nome = primeiroNome(lerPreferencias().nome);
+  const cuidador = dados.papel === 'cuidador';
 
   async function enviar(e) {
     e.preventDefault();
@@ -147,9 +140,10 @@ function Idoso({ dados, setDados, tituloRef }) {
     }
     setEnviando(true);
     try {
-      const resposta = await usarCodigoDoCuidador(codigo);
+      const resposta = await usarCodigoDoIdoso(codigo);
       setDados(resposta);
-      setNovo(resposta.cuidadorNovo);
+      setNovo(resposta.idosoNovo);
+      guardarIdosoEscolhido(resposta.idosoNovo.id);
       setCodigo('');
       setErro('');
     } catch (falha) {
@@ -166,9 +160,11 @@ function Idoso({ dados, setDados, tituloRef }) {
       <div className="vc-pronto">
         <span className="vc-pronto-icone" aria-hidden="true"><IconeCheck /></span>
         <h1 id="titulo-passo" ref={tituloRef} tabIndex={-1}>Pronto, {nome || 'tudo certo'}!</h1>
-        <p className="bv-sub">Agora {primeiroNome(novo)} acompanha os seus cuidados com você.</p>
-        <a className="btn btn-primario btn-bloco vc-grande" href={TELAS.inicio}>Começar a usar<SetaDireita /></a>
-        <button type="button" className="btn btn-texto" onClick={() => setNovo('')}>Ligar mais um cuidador</button>
+        <p className="bv-sub">Agora você acompanha {primeiroNome(novo.nome)}.</p>
+        <a className="btn btn-primario btn-bloco vc-grande" href={cuidador ? TELAS.escolher : TELAS.inicio}>
+          {cuidador ? 'Escolher quem cuidar agora' : 'Começar a usar'}<SetaDireita />
+        </a>
+        <button type="button" className="btn btn-texto" onClick={() => setNovo(null)}>Acompanhar mais um idoso</button>
       </div>
     );
   }
@@ -176,32 +172,38 @@ function Idoso({ dados, setDados, tituloRef }) {
   return (
     <>
       <h1 id="titulo-passo" ref={tituloRef} tabIndex={-1}>
-        {dados.vinculado ? 'Seus cuidadores' : `Olá${nome ? ', ' + nome : ''}! Falta só um passo`}
+        {dados.vinculado ? 'Idosos que você acompanha' : `Olá${nome ? ', ' + nome : ''}! Falta só um passo`}
       </h1>
       <p className="bv-sub">
         {dados.vinculado
-          ? 'Estas pessoas acompanham os seus cuidados. Para ligar mais alguém, digite o código dela.'
-          : 'Ligue a sua conta à do seu cuidador. Assim ele acompanha os seus remédios e a sua agenda.'}
+          ? 'Para acompanhar mais alguém, digite o código dessa pessoa.'
+          : cuidador
+            ? 'Digite o código do idoso que você atende. Assim você acompanha os remédios e a agenda dele.'
+            : 'Digite o código da pessoa que você cuida. Assim você acompanha os remédios e a agenda dela.'}
       </p>
 
-      <Pessoas titulo="Ligados a você" nomes={dados.cuidadores} />
-      {dados.vinculado && <a className="btn btn-primario btn-bloco" href={TELAS.inicio}>Ir para o Início<SetaDireita /></a>}
+      <Pessoas titulo="Você acompanha" pessoas={dados.idosos} />
+      {dados.vinculado && (
+        <a className="btn btn-primario btn-bloco" href={cuidador ? TELAS.escolher : TELAS.inicio}>
+          {cuidador ? 'Escolher quem cuidar agora' : 'Ir para o Início'}<SetaDireita />
+        </a>
+      )}
 
       {!dados.vinculado && (
         <ol className="vc-passos">
           <li>
             <span className="vc-passo-icone" aria-hidden="true"><IconeTelefone /></span>
-            <span>Peça ao seu cuidador o código dele. Ele aparece na conta do cuidador, em <strong>Meu código</strong>.</span>
+            <span>Peça o código ao idoso. Ele aparece na conta dele, em <strong>Meu código</strong>.</span>
           </li>
           <li>
             <span className="vc-passo-icone" aria-hidden="true"><IconeCheck /></span>
-            <span>Digite o código aqui embaixo e toque em <strong>Ligar ao meu cuidador</strong>.</span>
+            <span>Digite o código aqui embaixo e toque em <strong>Vincular</strong>.</span>
           </li>
         </ol>
       )}
 
       <form className="vc-form" onSubmit={enviar} noValidate>
-        <label htmlFor="vc-codigo">Código do cuidador</label>
+        <label htmlFor="vc-codigo">Código do idoso</label>
         <input id="vc-codigo" className="vc-entrada" type="text" autoComplete="off" autoCapitalize="characters" spellCheck="false"
           maxLength="9" placeholder="ABCD-EFGH" value={codigo} aria-invalid={erro ? 'true' : undefined}
           aria-describedby={erro ? 'vc-erro' : 'vc-dica'}
@@ -210,12 +212,15 @@ function Idoso({ dados, setDados, tituloRef }) {
           ? <p className="campo-erro vc-erro" id="vc-erro" role="alert">{erro}</p>
           : <p className="bv-dica" id="vc-dica">São 8 letras e números. Não precisa digitar o traço.</p>}
         <button type="submit" className={'btn btn-bloco vc-grande' + (dados.vinculado ? '' : ' btn-primario')} disabled={enviando}>
-          {enviando ? 'Ligando…' : dados.vinculado ? 'Ligar mais um cuidador' : 'Ligar ao meu cuidador'}
+          {enviando ? 'Vinculando…' : dados.vinculado ? 'Vincular mais um idoso' : 'Vincular'}
         </button>
       </form>
 
-      {!dados.vinculado && (
-        <p className="vc-ajuda"><IconeAjuda />Ainda não tem um cuidador no AcessaMob? Peça a ele que crie a conta de cuidador.</p>
+      {!dados.vinculado && !cuidador && (
+        <p className="vc-ajuda"><IconeAjuda />A pessoa não tem conta no AcessaMob? <a href={TELAS.inicio}>Cadastre os dados dela você mesmo</a>.</p>
+      )}
+      {!dados.vinculado && cuidador && (
+        <p className="vc-ajuda"><IconeAjuda />O idoso ainda não tem conta? Ele ou alguém da família cria a conta e passa o código para você.</p>
       )}
     </>
   );
@@ -242,11 +247,6 @@ export default function Vincular({ tituloRef }) {
     conferir();
   }, [conferir]);
 
-  /* o familiar não tem vínculo para fazer */
-  useEffect(() => {
-    if (dados?.papel === 'cliente') window.location.replace(TELAS.inicio);
-  }, [dados]);
-
   function encerrar() {
     sair().catch((e) => window.alert('Não foi possível sair. ' + e.message));
   }
@@ -260,17 +260,17 @@ export default function Vincular({ tituloRef }) {
         <button type="button" className="btn btn-primario btn-bloco" onClick={conferir}>Tentar de novo</button>
       </>
     );
-  } else if (!dados || dados.papel === 'cliente') {
+  } else if (!dados) {
     conteudo = (
       <div className="estado estado--carregando" role="status">
         <span className="girando" aria-hidden="true" />
         <p ref={tituloRef} tabIndex={-1}>Carregando…</p>
       </div>
     );
-  } else if (dados.papel === 'cuidador') {
-    conteudo = <Cuidador dados={dados} tituloRef={tituloRef} conferir={conferir} conferindo={conferindo} />;
+  } else if (dados.papel === 'idoso') {
+    conteudo = <Idoso dados={dados} tituloRef={tituloRef} conferir={conferir} conferindo={conferindo} />;
   } else {
-    conteudo = <Idoso dados={dados} setDados={setDados} tituloRef={tituloRef} />;
+    conteudo = <Acompanhante dados={dados} setDados={setDados} tituloRef={tituloRef} />;
   }
 
   return (

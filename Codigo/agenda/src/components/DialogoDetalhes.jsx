@@ -65,7 +65,7 @@ export default function DialogoDetalhes({ evento, rotuloTipo, statusInfo, podeEd
             </div>
           ) : (
             <div className="dialogo-botoes detalhe-acoes">
-              {podeMudarStatus && podeConcluir && e.status !== 'concluido' && e.status !== 'cancelado' && (
+              {podeMudarStatus && podeConcluir && e.tipo !== 'anotacao' && e.status !== 'concluido' && e.status !== 'cancelado' && (
                 <button type="button" className="btn btn-primario" onClick={() => aoMudarStatus(e, 'concluido')}>
                   Marcar como concluído
                 </button>

@@ -56,7 +56,7 @@ test('usuário logado, catálogos da agenda e idosos acompanhados', async () => 
   assert.equal(eu.senhaHash, undefined);
 
   const cat = (await api('GET', '/catalogos')).corpo;
-  assert.deepEqual(cat.tiposEvento.map((t) => t.id), ['consulta', 'exame', 'visita', 'medicamento', 'tarefa']);
+  assert.deepEqual(cat.tiposEvento.map((t) => t.id), ['consulta', 'exame', 'visita', 'medicamento', 'tarefa', 'anotacao']);
   assert.equal(cat.meses[9], 'Outubro');
 
   const ids = async (u) => (await api('GET', '/idosos', undefined, u)).corpo.map((i) => i.id).sort();
@@ -194,8 +194,28 @@ test('cada usuário só mexe na agenda dos idosos que acompanha', async () => {
   assert.equal((await api('GET', '/idosos/ido-1/eventos/evt-1', undefined, 'usr-4')).status, 200);
   assert.equal((await api('GET', '/idosos', undefined, null)).status, 401);
 
-  /* cuidador só muda a situação */
+  /* no que o familiar marcou, o cuidador só muda a situação */
   assert.equal((await api('PATCH', '/idosos/ido-1/eventos/evt-1', { status: 'concluido' }, 'usr-1')).status, 200);
   assert.equal((await api('PATCH', '/idosos/ido-1/eventos/evt-1', { titulo: 'Outro' }, 'usr-1')).status, 403);
+  assert.equal((await api('DELETE', '/idosos/ido-1/eventos/evt-1', undefined, 'usr-1')).status, 403);
   assert.equal((await api('POST', '/idosos/ido-1/eventos', NOVO, 'usr-1')).status, 403);
+});
+
+test('cuidador marca remédios e anotações, e mexe só no que marcou', async () => {
+  const nota = { ...NOVO, tipo: 'anotacao', titulo: 'Dormiu mal', subtitulo: 'Acordou às 3 h' };
+  const criada = await api('POST', '/idosos/ido-1/eventos', nota, 'usr-1');
+  assert.equal(criada.status, 201);
+  assert.equal(criada.corpo.criadoPor, 'usr-1');
+  const remedio = await api('POST', '/idosos/ido-1/eventos', { ...NOVO, tipo: 'medicamento', titulo: 'Dipirona' }, 'usr-1');
+  assert.equal(remedio.status, 201);
+
+  const caminho = '/idosos/ido-1/eventos/' + criada.corpo.id;
+  assert.equal((await api('PATCH', caminho, { titulo: 'Dormiu bem' }, 'usr-1')).status, 200);
+  assert.equal((await api('PATCH', caminho, { tipo: 'consulta' }, 'usr-1')).status, 403);
+  const doMes = (await api('GET', '/idosos/ido-1/agenda/2026-11', undefined, 'usr-1')).corpo.eventos;
+  assert.equal(doMes.find((e) => e.eventoId === criada.corpo.id).criadoPor, 'usr-1');
+
+  /* o cuidador apaga o que marcou; o familiar apaga qualquer um */
+  assert.equal((await api('DELETE', caminho, undefined, 'usr-1')).status, 204);
+  assert.equal((await api('DELETE', '/idosos/ido-1/eventos/' + remedio.corpo.id, undefined, 'usr-4')).status, 204);
 });

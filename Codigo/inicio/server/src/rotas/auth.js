@@ -6,7 +6,7 @@ import { cookieDeEntrada, cookieDeSaida } from '../../../../auth/sessao.js';
 import { agora } from '../servicos/tempo.js';
 import { buscarConvite, usarConvite } from '../servicos/convites.js';
 import { criarIdoso, regrasIdoso } from '../servicos/idoso.js';
-import { codigoDoCuidador } from '../servicos/vinculo.js';
+import { codigoDoIdoso, idosoDoCodigo, ligarAoIdoso } from '../servicos/vinculo.js';
 import {
   DIAS_SEMANA, ErroHttp, validarCorpo, validarHora, validarLista, validarOpcao, validarTexto, validarTextoOpcional,
 } from '../validacao.js';
@@ -96,9 +96,11 @@ export function rotasAuth(repo) {
 
     /* valida tudo antes de gravar qualquer coisa */
     const profissional = papel === 'cuidador' ? validarCorpo(corpo.cuidador || {}, regrasCuidador(cat)) : null;
+    /* o código pode ser o do idoso (familiar entrando na rede dele) ou um convite antigo */
     const codigo = validarTextoOpcional(corpo.convite, 'Convite', 20);
-    const convite = codigo ? await buscarConvite(repo, codigo, papel) : null;
-    const querIdoso = papel !== 'cuidador' && !convite && (papel === 'idoso' || corpo.idoso);
+    const idosoDoCod = codigo && papel === 'cliente' ? await idosoDoCodigo(repo, codigo) : null;
+    const convite = codigo && !idosoDoCod ? await buscarConvite(repo, codigo, papel) : null;
+    const querIdoso = papel !== 'cuidador' && !convite && !idosoDoCod && (papel === 'idoso' || corpo.idoso);
     const dadosIdoso = querIdoso
       ? validarCorpo({ ...(corpo.idoso || {}), ...(papel === 'idoso' ? { nome, telefone } : {}) }, regrasIdoso(cat))
       : null;
@@ -127,10 +129,11 @@ export function rotasAuth(repo) {
       })
       : await repo.inserir('clientes', { usuarioId: usuario.id, relacao: papel === 'idoso' ? 'proprio' : 'familiar' });
 
-    if (dadosIdoso) await criarIdoso(repo, perfil, dadosIdoso);
+    const idosoNovo = dadosIdoso && await criarIdoso(repo, perfil, dadosIdoso);
     if (convite) await usarConvite(repo, convite, { usuario, perfil, papel });
-    /* o código que o cuidador passa para os idosos (tela Vincular) */
-    if (papel === 'cuidador') await codigoDoCuidador(repo, perfil);
+    if (idosoDoCod) await ligarAoIdoso(repo, idosoDoCod, { perfil, papel });
+    /* o código que o idoso passa para a família e os cuidadores (tela Vincular) */
+    if (papel === 'idoso' && idosoNovo) await codigoDoIdoso(repo, idosoNovo);
 
     res.set('Set-Cookie', cookieDeEntrada(usuario));
     res.status(201).json({ ...semSegredos(usuario), papel, vinculado: await estaVinculado(repo, usuario, perfil) });

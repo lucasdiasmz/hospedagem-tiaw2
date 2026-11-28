@@ -14,7 +14,7 @@ const VISOES = [
 ];
 
 /* título, idoso acompanhado (antes mostrava o nome do usuário logado), resumo do mês e ações */
-export default function Cabecalho({ idoso, mes, resumo, visao, aoMudarVisao, aoHoje, aoNovo }) {
+export default function Cabecalho({ idoso, mes, resumo, visao, aoMudarVisao, aoHoje, aoNovo, rotuloNovo = 'Novo compromisso' }) {
   return (
     <header className="cabecalho">
       <div className="cabecalho-titulo">
@@ -47,7 +47,7 @@ export default function Cabecalho({ idoso, mes, resumo, visao, aoMudarVisao, aoH
         {aoNovo && (
           <button type="button" className="btn btn-primario btn-novo" onClick={aoNovo}>
             <IconeMais />
-            Novo compromisso
+            {rotuloNovo}
           </button>
         )}
       </div>

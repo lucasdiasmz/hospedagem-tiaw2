@@ -29,26 +29,26 @@ export async function idososLigados(repo, usuario, perfil) {
   return [...proprios, ...vinculados.filter(Boolean)];
 }
 
-/* cuidadores com vínculo ativo com o idoso */
-export async function temCuidador(repo, idosoId) {
-  const vinculos = await repo.listar('vinculos', { idosoId, ativo: true });
-  return vinculos.some((v) => v.cuidadorId);
+/* alguém além do dono entrou na rede do idoso (um cuidador ou um familiar, pelo código do idoso) */
+export async function temRede(repo, idoso) {
+  const vinculos = await repo.listar('vinculos', { idosoId: idoso.id, ativo: true });
+  return vinculos.some((v) => v.cuidadorId || (v.clienteId && v.clienteId !== idoso.clienteId));
 }
 
-/* Trava do vínculo: o idoso só usa o app depois de ligado a um cuidador (código do cuidador),
-   e o cuidador só depois que ao menos um idoso usou o código dele. Para o cuidador a trava já
-   vem dos vínculos (sem vínculo, nenhum idoso); para o idoso, os idosos sem cuidador ficam de fora. */
+/* Trava do vínculo: o idoso só usa o app depois que um familiar ou um cuidador usou o código dele.
+   Para familiar e cuidador a trava já vem dos vínculos (sem vínculo, nenhum idoso); para o idoso,
+   os idosos sem ninguém na rede ficam de fora. */
 export async function idososDoUsuario(repo, usuario) {
   const perfil = await buscarPerfil(repo, usuario);
   const idosos = await idososLigados(repo, usuario, perfil);
   if (papelDe(usuario, perfil) !== 'idoso') return idosos;
-  const comCuidador = await Promise.all(idosos.map((i) => temCuidador(repo, i.id)));
-  return idosos.filter((_, n) => comCuidador[n]);
+  const comRede = await Promise.all(idosos.map((i) => temRede(repo, i)));
+  return idosos.filter((_, n) => comRede[n]);
 }
 
-/* o familiar não tem trava; idoso e cuidador precisam de ao menos um vínculo idoso–cuidador */
+/* tem ao menos um idoso liberado. O familiar sem idoso só é mandado à tela Vincular depois de
+   entrar (ele ainda pode cadastrar a pessoa no Início); idoso e cuidador ficam travados nela. */
 export async function estaVinculado(repo, usuario, perfil) {
-  if (papelDe(usuario, perfil) === 'cliente') return true;
   return (await idososDoUsuario(repo, usuario)).length > 0;
 }
 

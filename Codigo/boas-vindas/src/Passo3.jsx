@@ -40,7 +40,7 @@ const LIGACAO = {
   ],
   cliente: [
     { id: 'novo', rotulo: 'Cadastrar a pessoa' },
-    { id: 'codigo', rotulo: 'Tenho um código' },
+    { id: 'codigo', rotulo: 'Tenho o código do idoso' },
     { id: 'depois', rotulo: 'Fazer depois' },
   ],
 };
@@ -76,7 +76,11 @@ export default function Passo3({ perfil, primeiroNome, p, mudar, erros, tituloRe
             marcada={(id) => p.ligacao === id} aoMudar={(id) => mudar('ligacao', id)} />
         )}
         {perfil !== 'cuidador' && p.ligacao === 'codigo' && (
-          <Codigo p={p} mudar={mudar} erros={erros} dica="Quem já cuida desta pessoa pode gerar o código no Início." />
+          <Codigo p={p} mudar={mudar} erros={erros}
+            rotulo={perfil === 'cliente' ? 'Código do idoso' : 'Código de convite'}
+            dica={perfil === 'cliente'
+              ? 'O código aparece na conta do idoso, em Meu código.'
+              : 'Quem já cuida de você pode gerar o código no Início.'} />
         )}
         {novo && perfil === 'cliente' && (
           <Campo rotulo="Nome completo da pessoa" type="text" autoComplete="off" value={p.nomeIdoso}

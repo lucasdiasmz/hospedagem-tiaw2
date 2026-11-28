@@ -64,6 +64,8 @@
   --tipo-visita-claro: #eaf3df;
   --tipo-tarefa: #53625d;
   --tipo-tarefa-claro: #e9eeec;
+  --tipo-anotacao: #7a3b73;
+  --tipo-anotacao-claro: #f4e8f2;
 
   /* tipografia: Plus Jakarta Sans nos títulos, Inter no resto */
   --fonte-titulo: 'Plus Jakarta Sans', 'Inter', 'Segoe UI', system-ui, sans-serif;
@@ -149,6 +151,7 @@
   --tipo-visita: #2f5610;
   --tipo-exame: #6b3f00;
   --tipo-tarefa: #1c2b27;
+  --tipo-anotacao: #55204f;
 }
 
 /* Letra maior: textos e ícones são em rem, então basta aumentar a raiz. Os títulos, que já são

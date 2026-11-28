@@ -6,6 +6,8 @@ import {
 } from '../validacao.js';
 
 const FREQUENCIAS = ['diaria', 'semanal'];
+/* o cuidador marca remédios e anotações; o resto da agenda é do familiar */
+export const TIPOS_DO_CUIDADOR = ['medicamento', 'anotacao'];
 
 /* null (não repete) ou { frequencia: 'diaria' | 'semanal', diasSemana: [...] } */
 function validarRecorrencia(valor) {
@@ -61,25 +63,43 @@ export function rotasEventos(repo) {
     res.json(await doIdoso(req));
   });
 
+  function conferirTipoDoCuidador(req, tipo) {
+    if (req.papel === 'cuidador' && tipo !== undefined && !TIPOS_DO_CUIDADOR.includes(tipo)) {
+      throw new ErroHttp(403, 'O cuidador adiciona só remédios e anotações');
+    }
+  }
+
+  /* o cuidador edita e apaga o que ele mesmo marcou */
+  const doCuidador = (req, evento) => req.papel === 'cuidador' && evento.criadoPor === req.usuario.id;
+
   /* compromisso criado pela agenda não tem cadastro de origem (origem: null) */
-  r.post('/', exigirPapel(['cliente']), async (req, res) => {
+  r.post('/', exigirPapel(['cliente', 'cuidador']), async (req, res) => {
     const dados = validarCorpo(req.body || {}, regras(await repo.buscarCatalogos()));
-    const evento = await repo.inserir('eventosAgenda', { idosoId: req.idoso.id, ...dados, origem: null });
+    conferirTipoDoCuidador(req, dados.tipo);
+    const evento = await repo.inserir('eventosAgenda', {
+      idosoId: req.idoso.id, ...dados, origem: null, criadoPor: req.usuario.id,
+    });
     res.status(201).json(evento);
   });
 
-  /* o cuidador só muda a situação; o familiar edita tudo */
+  /* o familiar edita tudo; o cuidador edita o que marcou e, no resto, só muda a situação */
   r.patch('/:id', exigirPapel(['cliente', 'cuidador']), async (req, res) => {
-    await doIdoso(req);
+    const evento = await doIdoso(req);
     const mudanca = validarCorpo(req.body || {}, regras(await repo.buscarCatalogos()), true);
-    if (req.papel === 'cuidador' && Object.keys(mudanca).some((c) => c !== 'status')) {
-      throw new ErroHttp(403, 'Só o familiar pode editar o compromisso');
+    if (req.papel === 'cuidador') {
+      if (doCuidador(req, evento)) conferirTipoDoCuidador(req, mudanca.tipo);
+      else if (Object.keys(mudanca).some((c) => c !== 'status')) {
+        throw new ErroHttp(403, 'Só o familiar pode editar o compromisso');
+      }
     }
     res.json(await repo.atualizar('eventosAgenda', req.params.id, mudanca));
   });
 
-  r.delete('/:id', exigirPapel(['cliente']), async (req, res) => {
-    await doIdoso(req);
+  r.delete('/:id', exigirPapel(['cliente', 'cuidador']), async (req, res) => {
+    const evento = await doIdoso(req);
+    if (req.papel === 'cuidador' && !doCuidador(req, evento)) {
+      throw new ErroHttp(403, 'O cuidador só apaga o que ele mesmo marcou');
+    }
     await repo.remover('eventosAgenda', req.params.id);
     res.status(204).end();
   });

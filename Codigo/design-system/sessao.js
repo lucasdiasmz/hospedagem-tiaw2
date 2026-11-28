@@ -14,7 +14,8 @@ export function guardarUsuario(usuario) {
   });
 }
 
-/* idoso e cuidador sem vínculo vão primeiro para a tela Vincular; o cuidador ligado escolhe quem vai cuidar */
+/* quem ainda não tem idoso liberado vai primeiro para a tela Vincular (o idoso espera alguém usar o código dele;
+   familiar e cuidador digitam o código do idoso); o cuidador ligado escolhe quem vai cuidar */
 export function destinoDepoisDeEntrar(usuario, destino = TELAS.inicio) {
   if (usuario?.vinculado === false) return TELAS.vincular;
   if (usuario?.papel === 'cuidador') return TELAS.escolher;
@@ -62,8 +63,8 @@ export async function buscarVinculo() {
   return dados;
 }
 
-/* o idoso usa o código do cuidador */
-export async function usarCodigoDoCuidador(codigo) {
+/* o familiar ou o cuidador usa o código do idoso */
+export async function usarCodigoDoIdoso(codigo) {
   let resposta;
   try {
     resposta = await pedir(urlApi('inicio') + '/api/vinculo', {

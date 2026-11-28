@@ -91,6 +91,11 @@
   margin: var(--e-4) 0 var(--e-5);
 }
 
+/* respiro entre o botão de seguir e o formulário de mais um código */
+.vc .btn-bloco + .vc-form {
+  margin-top: var(--e-6);
+}
+
 .vc-pessoas ul {
   display: grid;
   gap: var(--e-2);
@@ -110,6 +115,13 @@
 
 .vc-pessoas li > span:nth-child(2) {
   flex: 1;
+}
+
+/* Familiar, Cuidador(a): abaixo do nome */
+.vc-papel {
+  display: block;
+  color: var(--tinta-2);
+  font-size: var(--t-sm);
 }
 
 .vc-pessoas li svg {

@@ -97,7 +97,7 @@ export default function Escolher() {
             </ul>
 
             <div className="escolha-rodape">
-              <a className="btn" href={TELAS.vincular}>Ver meu código</a>
+              <a className="btn" href={TELAS.vincular}>Acompanhar outro idoso</a>
               <button type="button" className="btn btn-texto" onClick={encerrar}>Sair da conta</button>
             </div>
           </>

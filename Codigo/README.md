@@ -78,14 +78,17 @@ No computador, as APIs dividem um segredo gerado em `auth/.segredo-local` (fora 
 início aceita `SENHA_DEMO=...` para dar uma senha às contas de exemplo, mas contas novas só existem nela: para
 testar tudo junto, use um MongoDB.
 
-## Vínculo idoso–cuidador (tela Vincular)
+## Vínculo pelo código do idoso (tela Vincular)
 
-Idoso e cuidador só usam as outras telas depois de ligados por código, na tela **Vincular**
-(`boas-vindas/?vincular=1`, no menu como *Meu código* ou *Meus cuidadores*):
+O idoso só usa as outras telas depois que alguém entrou na rede dele pelo código, na tela **Vincular**
+(`boas-vindas/?vincular=1`, no menu como *Meu código* para o idoso e *Vincular idoso* para os outros):
 
-- cada cuidador ganha no cadastro um **código fixo** (`ABCD-EFGH`), o mesmo para todos os idosos que atende;
-- o idoso digita esse código e fica liberado na hora; o cuidador fica liberado quando ao menos um idoso usou o código dele;
-- o familiar não passa por essa trava.
+- cada idoso ganha no cadastro um **código fixo** (`ABCD-EFGH`), que aparece na tela Vincular dele;
+- o familiar ou o cuidador digita esse código na tela Vincular dele (o familiar também pode usar no cadastro)
+  e passa a acompanhar o idoso; a conta do idoso fica liberada na hora;
+- o cuidador sem nenhum idoso fica preso na tela Vincular; o familiar sem idoso é mandado para ela depois de
+  entrar, mas pode seguir e cadastrar a pessoa no Início;
+- os convites de uso único (Início → *Convidar para a rede*) continuam valendo.
 
 Depois de entrar, o cuidador já ligado vai para **Quem você vai cuidar agora?** (`boas-vindas/?escolher=1`),
 com um retrato por pessoa. A escolha vale em todas as telas: fica no cookie das preferências
@@ -103,7 +106,7 @@ pelas boas-vindas é levado para elas antes de abrir qualquer tela.
 | Tela | Idoso | Familiar responsável | Cuidador |
 |---|---|---|---|
 | Início | simplificado (próximo cuidado, remédio, ajuda) | completo | completo |
-| Agenda | só ver | cria e edita | ver e marcar como concluído |
+| Agenda | só ver | cria e edita | marca remédios e anotações (e edita o que marcou); conclui os outros |
 | Medicamentos do dia | registrar dose | tudo | registrar dose |
 | Cadastro de medicamentos | — | tudo | — |
 | Tarefas | — | cria e distribui | só as tarefas dele |
