@@ -20,7 +20,7 @@ const FILTROS_VAZIOS = { servico: '', dia: '', precoMax: '', notaMin: 0, registr
 
 function ordenar(lista, ordem) {
     const copia = [...lista];
-    if (ordem === 'preco') return copia.sort((a, b) => (a.valorHora ?? Infinity) - (b.valorHora ?? Infinity));
+    if (ordem === 'preco') return copia.sort((a, b) => (a.valorDia ?? Infinity) - (b.valorDia ?? Infinity));
     if (ordem === 'experiencia') return copia.sort((a, b) => (ORDEM_EXPERIENCIA[b.experiencia] ?? -1) - (ORDEM_EXPERIENCIA[a.experiencia] ?? -1));
     return copia.sort((a, b) => (b.media ?? 0) - (a.media ?? 0) || b.totalAvaliacoes - a.totalAvaliacoes);
 }
@@ -68,7 +68,7 @@ function CartaoCuidador({ c }) {
                     </span>
                 </span>
                 <span className="cuidador-preco">
-                    {c.valorHora !== null ? <><strong>{dinheiro(c.valorHora)}</strong><small>por hora</small></> : <small>Preço a combinar</small>}
+                    {c.valorDia !== null ? <><strong>{dinheiro(c.valorDia)}</strong><small>por dia</small></> : <small>Preço a combinar</small>}
                     <SetaDireita />
                 </span>
             </a>
@@ -109,7 +109,7 @@ export default function Lista() {
         if (termo && !normalizar([c.nome, c.bairro, c.cidade, ...c.especialidades].join(' ')).includes(termo)) return false;
         if (filtros.servico && !c.servicos.includes(filtros.servico)) return false;
         if (filtros.dia && !c.dias.includes(filtros.dia)) return false;
-        if (filtros.precoMax && (c.valorHora === null || c.valorHora > Number(filtros.precoMax))) return false;
+        if (filtros.precoMax && (c.valorDia === null || c.valorDia > Number(filtros.precoMax))) return false;
         if (filtros.notaMin && (c.media ?? 0) < filtros.notaMin) return false;
         if (filtros.registro && !c.registroProfissional) return false;
         return true;
@@ -194,7 +194,7 @@ export default function Lista() {
                         <Estado titulo="Ninguém com esses filtros" acao={
                             <button type="button" className="btn" onClick={() => { setFiltros(FILTROS_VAZIOS); setBusca(''); }}>Limpar busca e filtros</button>
                         }>
-                            <p>Tente outro dia da semana ou um valor por hora maior.</p>
+                            <p>Tente outro dia da semana ou um valor por dia maior.</p>
                         </Estado>
                     ) : (
                         <ul className="cuidadores rolavel">
@@ -215,10 +215,10 @@ export default function Lista() {
                     </label>
 
                     <label className="campo">
-                        Valor máximo por hora
+                        Valor máximo por dia
                         <select value={filtros.precoMax} onChange={e => mudar('precoMax', e.target.value)}>
                             <option value="">Qualquer valor</option>
-                            {[30, 40, 50, 70].map(v => <option key={v} value={v}>Até {dinheiro(v)}</option>)}
+                            {[150, 200, 250, 350].map(v => <option key={v} value={v}>Até {dinheiro(v)}</option>)}
                         </select>
                     </label>
 

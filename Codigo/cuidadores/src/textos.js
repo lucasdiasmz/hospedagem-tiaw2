@@ -18,6 +18,14 @@ export const SERVICOS = {
     outro: 'Outro'
 };
 
+/* o que cada serviço quer dizer, no perfil do cuidador */
+export const SERVICOS_DESCRICAO = {
+    acompanhante: 'Ajuda na rotina da casa: banho, refeições, remédios e consultas.',
+    companhia: 'Visitas para conversar, passear, ler e manter a pessoa ativa.',
+    'tecnico-enfermagem': 'Cuidados de saúde como curativos, sondas e sinais vitais.',
+    outro: 'Combinado direto com o cuidador.'
+};
+
 export const DIAS = {
     seg: 'Segunda',
     ter: 'Terça',

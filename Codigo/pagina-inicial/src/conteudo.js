@@ -41,7 +41,7 @@ export const DEMONSTRACAO = [
   { id: 'agenda', titulo: 'Agenda', texto: 'Consultas, visitas e exames da semana ou do mês, ao lado dos remédios.', tela: telaAgenda },
   { id: 'tarefas', titulo: 'Tarefas', texto: 'A família divide as tarefas, acompanha o prazo e mantém a lista de compras.', tela: telaTarefas },
   { id: 'linha', titulo: 'Linha do tempo', texto: 'O que aconteceu no dia, com alertas e a passagem de plantão.', tela: telaLinha },
-  { id: 'cuidadores', titulo: 'Cuidadores', texto: 'Busca por serviço e dia, com preço por hora e avaliações de famílias.', tela: telaCuidadores },
+  { id: 'cuidadores', titulo: 'Cuidadores', texto: 'Busca por serviço e dia, com preço por dia e avaliações de famílias.', tela: telaCuidadores },
 ];
 
 /* fatos do sistema, conferidos no código; sem número de clientes */

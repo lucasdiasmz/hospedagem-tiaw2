@@ -9,7 +9,7 @@ import Retrato from '@ds/Retrato.jsx';
 import { TELAS } from '@ds/navegacao.js';
 import { usePermissoes } from '@ds/permissoes.js';
 import { usePreferencias } from '@ds/preferencias.js';
-import { DIAS, EXPERIENCIAS, SERVICOS, dinheiro, nota } from './textos.js';
+import { DIAS, EXPERIENCIAS, SERVICOS, SERVICOS_DESCRICAO, dinheiro, nota } from './textos.js';
 
 const SECOES = [
     { id: 'sobre', rotulo: 'Sobre' },
@@ -181,6 +181,228 @@ function FormAvaliar({ aoEnviar, aoFechar }) {
     );
 }
 
+/* ---------- as três abas do perfil: cada uma é uma ficha só, como um currículo ----------
+   Rótulo à esquerda, conteúdo à direita; o que o cuidador não preencheu não aparece. */
+
+const capitalizar = (texto) => (texto ? texto[0].toLocaleUpperCase('pt-BR') + texto.slice(1) : texto);
+
+/* "Seg a sex" quando os dias são seguidos; senão "Seg, qua e sex" */
+function resumoDias(dias) {
+    const ordem = Object.keys(DIAS);
+    const marcados = ordem.filter(d => dias.includes(d));
+    if (!marcados.length) return '';
+    if (marcados.length === 7) return 'Todos os dias';
+    const indices = marcados.map(d => ordem.indexOf(d));
+    const seguidos = indices.every((n, i) => i === 0 || n === indices[i - 1] + 1);
+    const curto = d => DIAS[d].slice(0, 3).toLowerCase();
+    if (seguidos && marcados.length > 2) return capitalizar(curto(marcados[0])) + ' a ' + curto(marcados.at(-1));
+    const nomes = marcados.map(curto);
+    return capitalizar(nomes.length === 1 ? nomes[0] : nomes.slice(0, -1).join(', ') + ' e ' + nomes.at(-1));
+}
+
+function LinhaFicha({ rotulo, children }) {
+    return (
+        <div className="ficha-linha">
+            <dt>{rotulo}</dt>
+            <dd>{children}</dd>
+        </div>
+    );
+}
+
+function FichaSobre({ perfil }) {
+    const primeiro = perfil.nome.split(' ')[0];
+    const linhas = perfil.especialidades.length || perfil.qualificacoes.length || perfil.diferenciais.length || perfil.referencias.length;
+    return (
+        <article className="ficha-cuidador">
+            <section className="ficha-abertura" aria-labelledby="ficha-apresentacao">
+                <h2 id="ficha-apresentacao">Apresentação</h2>
+                <p className="ficha-texto">{perfil.sobre || primeiro + ' ainda não escreveu uma apresentação.'}</p>
+            </section>
+            {linhas > 0 && (
+                <dl className="ficha-linhas">
+                    {perfil.especialidades.length > 0 && (
+                        <LinhaFicha rotulo="Especialidades">
+                            <ul className="ficha-tags">
+                                {perfil.especialidades.map(e => <li key={e}>{capitalizar(e)}</li>)}
+                            </ul>
+                        </LinhaFicha>
+                    )}
+                    {perfil.qualificacoes.length > 0 && (
+                        <LinhaFicha rotulo="Formação">
+                            <ul className="ficha-itens">{perfil.qualificacoes.map((q, i) => <li key={i}>{q}</li>)}</ul>
+                        </LinhaFicha>
+                    )}
+                    {perfil.diferenciais.length > 0 && (
+                        <LinhaFicha rotulo="Diferenciais">
+                            <ul className="ficha-itens">{perfil.diferenciais.map(d => <li key={d}>{capitalizar(d)}</li>)}</ul>
+                        </LinhaFicha>
+                    )}
+                    {perfil.referencias.length > 0 && (
+                        <LinhaFicha rotulo="Referências">
+                            <ul className="ficha-referencias">
+                                {perfil.referencias.map((r, i) => (
+                                    <li key={i}>
+                                        <strong>{r.nome}</strong>
+                                        {r.telefone && <a href={'tel:' + r.telefone.replace(/\D/g, '')}><IconeTelefone />{r.telefone}</a>}
+                                    </li>
+                                ))}
+                            </ul>
+                        </LinhaFicha>
+                    )}
+                </dl>
+            )}
+        </article>
+    );
+}
+
+function FichaAtendimento({ perfil }) {
+    const { dias, inicio, fim, descricao } = perfil.disponibilidade;
+    const local = [perfil.localizacao.bairro, perfil.localizacao.cidade].filter(Boolean).join(', ');
+    return (
+        <article className="ficha-cuidador">
+            <section className="ficha-abertura ficha-agenda" aria-labelledby="ficha-quando">
+                <h2 id="ficha-quando">Quando atende</h2>
+                <ul className="dias-semana">
+                    {Object.entries(DIAS).map(([d, rotulo]) => {
+                        const atende = dias.includes(d);
+                        return (
+                            <li key={d} className={atende ? 'atende' : ''}>
+                                <abbr title={rotulo}>{rotulo.slice(0, 3)}</abbr>
+                                <span className="somente-leitor">{atende ? 'atende' : 'não atende'}</span>
+                            </li>
+                        );
+                    })}
+                </ul>
+                {(inicio && fim) || dias.length ? (
+                    <p className="ficha-horario">
+                        {dias.length > 0 && <span>{resumoDias(dias)}</span>}
+                        {inicio && fim && (
+                            <span className="ficha-horas">
+                                <strong>{inicio}</strong> às <strong>{fim}</strong>{fim < inicio && ' do dia seguinte'}
+                            </span>
+                        )}
+                    </p>
+                ) : null}
+                {descricao && <p className="ficha-nota">{descricao}</p>}
+            </section>
+
+            <dl className="ficha-linhas">
+                {perfil.servicos.length > 0 && (
+                    <LinhaFicha rotulo="Serviços">
+                        <ul className="ficha-servicos">
+                            {perfil.servicos.map(s => (
+                                <li key={s}>
+                                    <strong>{SERVICOS[s] || s}</strong>
+                                    {SERVICOS_DESCRICAO[s] && <span>{SERVICOS_DESCRICAO[s]}</span>}
+                                </li>
+                            ))}
+                        </ul>
+                    </LinhaFicha>
+                )}
+                <LinhaFicha rotulo="Diária">
+                    {perfil.valorDia !== null
+                        ? <p className="ficha-valor"><strong>{dinheiro(perfil.valorDia)}</strong> por dia</p>
+                        : <p className="ficha-valor">A combinar</p>}
+                </LinhaFicha>
+                {local && <LinhaFicha rotulo="Região"><p>{local}</p></LinhaFicha>}
+            </dl>
+
+            {(perfil.fazNoAtendimento.length > 0 || perfil.naoFaz.length > 0) && (
+                <section className="ficha-secao" aria-labelledby="ficha-combinado">
+                    <h2 id="ficha-combinado">O que entra no atendimento</h2>
+                    <div className="atendimento">
+                        {perfil.fazNoAtendimento.length > 0 && (
+                            <div>
+                                <h3>Faz</h3>
+                                <ul className="lista-faz">
+                                    {perfil.fazNoAtendimento.map(item => <li key={item}><IconeCheck />{capitalizar(item)}</li>)}
+                                </ul>
+                            </div>
+                        )}
+                        {perfil.naoFaz.length > 0 && (
+                            <div>
+                                <h3>Não faz</h3>
+                                <ul className="lista-faz lista-nao-faz">
+                                    {perfil.naoFaz.map(item => <li key={item}><IconeFechar />{capitalizar(item)}</li>)}
+                                </ul>
+                            </div>
+                        )}
+                    </div>
+                </section>
+            )}
+        </article>
+    );
+}
+
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const mesAno = (data) => {
+    const [ano, mes] = String(data).split('-');
+    return MESES[Number(mes) - 1] ? MESES[Number(mes) - 1] + ' de ' + ano : '';
+};
+
+function FichaAvaliacoes({ perfil, podeAvaliar, aoAvaliar }) {
+    const primeiro = perfil.nome.split(' ')[0];
+    const total = perfil.avaliacoes.length;
+    const porNota = [5, 4, 3, 2, 1].map(n => ({ n, qtd: perfil.avaliacoes.filter(a => a.nota === n).length }));
+    return (
+        <article className="ficha-cuidador">
+            {total === 0 ? (
+                <section className="ficha-abertura ficha-sem-notas" aria-labelledby="ficha-notas">
+                    <h2 id="ficha-notas">Ainda sem avaliações</h2>
+                    <p className="ficha-texto">
+                        As famílias atendidas por {primeiro} pelo AcessaMob avaliam depois do atendimento. As notas aparecem aqui.
+                    </p>
+                    {podeAvaliar && (
+                        <button type="button" className="btn btn-primario" onClick={aoAvaliar}><IconeEstrela />Escrever a primeira avaliação</button>
+                    )}
+                </section>
+            ) : (
+                <>
+                    <section className="ficha-abertura ficha-notas" aria-labelledby="ficha-notas">
+                        <h2 id="ficha-notas" className="somente-leitor">Nota das famílias</h2>
+                        <div className="notas-media">
+                            <strong>{nota(perfil.media)}</strong>
+                            <Estrelas valor={perfil.media} />
+                            <p>{total === 1 ? '1 avaliação de família' : total + ' avaliações de famílias'}</p>
+                        </div>
+                        <ul className="notas-barras" aria-label="Quantas avaliações em cada nota">
+                            {porNota.map(({ n, qtd }) => (
+                                <li key={n}>
+                                    <span className="notas-barras-nota">{n}<IconeEstrela /></span>
+                                    <span className="notas-barras-trilho" aria-hidden="true">
+                                        <span style={{ width: (qtd / total) * 100 + '%' }} />
+                                    </span>
+                                    <span className="notas-barras-qtd">{qtd}<span className="somente-leitor"> com {n} estrelas</span></span>
+                                </li>
+                            ))}
+                        </ul>
+                        {podeAvaliar && (
+                            <button type="button" className="btn notas-escrever" onClick={aoAvaliar}><IconeEstrela />Escrever avaliação</button>
+                        )}
+                    </section>
+                    <ul className="ficha-avaliacoes">
+                        {perfil.avaliacoes.map(a => (
+                            <li key={a.id}>
+                                <span className="ficha-avaliacoes-inicial" aria-hidden="true">{a.autor[0]}</span>
+                                <div>
+                                    <div className="ficha-avaliacoes-topo">
+                                        <strong>{a.autor}</strong>
+                                        <Estrelas valor={a.nota} />
+                                        {a.data && <time dateTime={a.data}>{mesAno(a.data)}</time>}
+                                    </div>
+                                    {a.comentario
+                                        ? <p>{a.comentario}</p>
+                                        : <p className="ficha-nota">Deu a nota sem escrever comentário.</p>}
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
+                </>
+            )}
+        </article>
+    );
+}
+
 /* link do WhatsApp com a primeira mensagem pronta; o código do idoso NÃO vai junto:
    ele só passa o código depois de combinar com o cuidador */
 function linkWhatsapp(numero, nomeCuidador) {
@@ -279,9 +501,9 @@ export default function Perfil({ id }) {
                                 </ul>
                             </div>
                             <div className="perfil-preco">
-                                {perfil.valorHora !== null
-                                    ? <><strong>{dinheiro(perfil.valorHora)}</strong><span>por hora</span></>
-                                    : <span>Preço a combinar</span>}
+                                {perfil.valorDia !== null
+                                    ? <><strong>{dinheiro(perfil.valorDia)}</strong><span>por dia</span></>
+                                    : <span>Diária a combinar</span>}
                             </div>
                             {(perfil.whatsapp || podeSolicitar || podeAvaliar) && (
                                 <div className="perfil-acoes">
@@ -324,139 +546,9 @@ export default function Perfil({ id }) {
                     </div>
 
                     <section id="painel-perfil" key={secao} role="tabpanel" aria-labelledby={'aba-' + secao} className="perfil-painel rolavel">
-                        {secao === 'sobre' && (
-                            <>
-                                <div className="bloco">
-                                    <h2>Apresentação</h2>
-                                    <p>{perfil.sobre || 'O profissional ainda não escreveu uma apresentação.'}</p>
-                                </div>
-                                {perfil.especialidades.length > 0 && (
-                                    <div className="bloco">
-                                        <h2>Especialidades</h2>
-                                        <div className="pilulas">
-                                            {perfil.especialidades.map(e => <span key={e} className="tag tag--destaque">{e}</span>)}
-                                        </div>
-                                    </div>
-                                )}
-                                {perfil.diferenciais.length > 0 && (
-                                    <div className="bloco">
-                                        <h2>Diferenciais</h2>
-                                        <ul className="lista-simples">{perfil.diferenciais.map(d => <li key={d}>{d}</li>)}</ul>
-                                    </div>
-                                )}
-                                <div className="bloco">
-                                    <h2>Qualificações</h2>
-                                    {perfil.qualificacoes.length ? (
-                                        <ul className="lista-simples">{perfil.qualificacoes.map((q, i) => <li key={i}>{q}</li>)}</ul>
-                                    ) : <p>Nenhuma qualificação informada.</p>}
-                                </div>
-                                <div className="bloco">
-                                    <h2>Referências</h2>
-                                    {perfil.referencias.length ? (
-                                        <ul className="referencias">
-                                            {perfil.referencias.map((r, i) => (
-                                                <li key={i}>
-                                                    <strong>{r.nome}</strong>
-                                                    {r.telefone && <a href={'tel:' + r.telefone.replace(/\D/g, '')}><IconeTelefone />{r.telefone}</a>}
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    ) : <p>Nenhuma referência informada.</p>}
-                                </div>
-                            </>
-                        )}
-
-                        {secao === 'atendimento' && (
-                            <>
-                                <div className="bloco">
-                                    <h2>Serviços oferecidos</h2>
-                                    <div className="pilulas">
-                                        {perfil.servicos.length ? perfil.servicos.map(s => <span key={s} className="tag tag--destaque">{SERVICOS[s] || s}</span>)
-                                            : <p>Nenhum serviço informado.</p>}
-                                    </div>
-                                </div>
-                                <div className="bloco">
-                                    <h2>Dias de atendimento</h2>
-                                    <ul className="dias-semana">
-                                        {Object.entries(DIAS).map(([d, rotulo]) => {
-                                            const atende = perfil.disponibilidade.dias.includes(d);
-                                            return (
-                                                <li key={d} className={atende ? 'atende' : ''}>
-                                                    <abbr title={rotulo}>{rotulo.slice(0, 3)}</abbr>
-                                                    <span className="somente-leitor">{atende ? 'atende' : 'não atende'}</span>
-                                                </li>
-                                            );
-                                        })}
-                                    </ul>
-                                    {perfil.disponibilidade.inicio && perfil.disponibilidade.fim && (
-                                        <p className="horario">
-                                            Das <strong>{perfil.disponibilidade.inicio}</strong> às <strong>{perfil.disponibilidade.fim}</strong>
-                                            {perfil.disponibilidade.fim < perfil.disponibilidade.inicio && ' do dia seguinte'}
-                                        </p>
-                                    )}
-                                    {perfil.disponibilidade.descricao && <p className="texto-suave">{perfil.disponibilidade.descricao}</p>}
-                                </div>
-                                {(perfil.fazNoAtendimento.length > 0 || perfil.naoFaz.length > 0) && (
-                                    <div className="bloco">
-                                        <h2>No atendimento</h2>
-                                        <p className="texto-suave">Combinar isso antes evita desentendimento sobre o que é ou não função do cuidador.</p>
-                                        <div className="atendimento">
-                                            {perfil.fazNoAtendimento.length > 0 && (
-                                                <div>
-                                                    <h3>Faz</h3>
-                                                    <ul className="lista-faz">
-                                                        {perfil.fazNoAtendimento.map(item => <li key={item}><IconeCheck />{item}</li>)}
-                                                    </ul>
-                                                </div>
-                                            )}
-                                            {perfil.naoFaz.length > 0 && (
-                                                <div>
-                                                    <h3>Não faz</h3>
-                                                    <ul className="lista-faz lista-nao-faz">
-                                                        {perfil.naoFaz.map(item => <li key={item}><IconeFechar />{item}</li>)}
-                                                    </ul>
-                                                </div>
-                                            )}
-                                        </div>
-                                    </div>
-                                )}
-                            </>
-                        )}
-
-                        {secao === 'avaliacoes' && (
-                            <div className="bloco">
-                                {perfil.media !== null && (
-                                    <div className="resumo-notas">
-                                        <strong>{nota(perfil.media)}</strong>
-                                        <div>
-                                            <Estrelas valor={perfil.media} />
-                                            <p>{perfil.totalAvaliacoes === 1 ? '1 avaliação de família' : perfil.totalAvaliacoes + ' avaliações de famílias'}</p>
-                                        </div>
-                                    </div>
-                                )}
-                                {perfil.avaliacoes.length === 0 ? (
-                                    <p>Este cuidador ainda não recebeu avaliações. {podeAvaliar && <>Foi atendido por {perfil.nome.split(' ')[0]}? Conte como foi.</>}</p>
-                                ) : (
-                                    <ul className="avaliacoes">
-                                        {perfil.avaliacoes.map(a => (
-                                            <li key={a.id}>
-                                                <div className="avaliacao-topo">
-                                                    <strong>{a.autor}</strong>
-                                                    <Estrelas valor={a.nota} />
-                                                </div>
-                                                <p>{a.comentario || 'Avaliação sem comentário.'}</p>
-                                                {a.data && <time dateTime={a.data}>{a.data.split('-').reverse().join('/')}</time>}
-                                            </li>
-                                        ))}
-                                    </ul>
-                                )}
-                                {podeAvaliar && (
-                                    <button type="button" className="btn btn-suave" onClick={() => setDialogo('avaliar')}>
-                                        <IconeEstrela />Escrever avaliação
-                                    </button>
-                                )}
-                            </div>
-                        )}
+                        {secao === 'sobre' && <FichaSobre perfil={perfil} />}
+                        {secao === 'atendimento' && <FichaAtendimento perfil={perfil} />}
+                        {secao === 'avaliacoes' && <FichaAvaliacoes perfil={perfil} podeAvaliar={podeAvaliar} aoAvaliar={() => setDialogo('avaliar')} />}
                     </section>
 
                     <Dialogo aberto={dialogo === 'solicitar'} aoFechar={() => setDialogo(null)} titulo="Solicitar atendimento"

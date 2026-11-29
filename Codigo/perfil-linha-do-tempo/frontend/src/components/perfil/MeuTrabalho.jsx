@@ -45,7 +45,7 @@ function paraForm(t) {
     fazNoAtendimento: emLinhas(t.fazNoAtendimento),
     naoFaz: emLinhas(t.naoFaz),
     diferenciais: emLinhas(t.diferenciais),
-    valorHora: t.valorHora === null ? "" : t.valorHora.toFixed(2).replace(".", ",")
+    valorDia: t.valorDia === null ? "" : t.valorDia.toFixed(2).replace(".", ",")
   };
 }
 
@@ -97,7 +97,7 @@ export default function MeuTrabalho({ aoSalvar }) {
           fazNoAtendimento: deLinhas(f.fazNoAtendimento),
           naoFaz: deLinhas(f.naoFaz),
           diferenciais: deLinhas(f.diferenciais),
-          valorHora: f.valorHora.trim() === "" ? null : f.valorHora
+          valorDia: f.valorDia.trim() === "" ? null : f.valorDia
         })
       });
       receber(salvo);
@@ -192,8 +192,8 @@ export default function MeuTrabalho({ aoSalvar }) {
               <input type="text" maxLength="60" value={f.cidade} onChange={mudar("cidade")} />
             </label>
             <label className="campo">
-              <span>Valor por hora (R$) <span className="opcional">(em branco: a combinar)</span></span>
-              <input type="text" inputMode="decimal" maxLength="7" value={f.valorHora} onChange={mudar("valorHora")} placeholder="Ex.: 35,00" />
+              <span>Valor da diária (R$) <span className="opcional">(em branco: a combinar)</span></span>
+              <input type="text" inputMode="decimal" maxLength="8" value={f.valorDia} onChange={mudar("valorDia")} placeholder="Ex.: 180,00" />
             </label>
           </div>
         </div>

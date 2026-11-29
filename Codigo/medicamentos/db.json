@@ -106,7 +106,7 @@
         "inicio": "08:00",
         "fim": "18:00"
       },
-      "valorHora": 35.0,
+      "valorDia": 280.0,
       "sobre": "Cuido de idosos há 7 anos, com experiência em pacientes com mobilidade reduzida."
     },
     {
@@ -123,7 +123,7 @@
         "inicio": "14:00",
         "fim": "18:00"
       },
-      "valorHora": 30.0,
+      "valorDia": 240.0,
       "sobre": "Faço visitas semanais e acompanhamento em consultas."
     },
     {
@@ -140,7 +140,7 @@
         "inicio": "19:00",
         "fim": "07:00"
       },
-      "valorHora": 45.0,
+      "valorDia": 360.0,
       "sobre": "Técnica de enfermagem com foco em plantões noturnos."
     }
   ],

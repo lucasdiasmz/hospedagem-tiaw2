@@ -53,7 +53,7 @@ function completar(c) {
         dias: c.dias || disponibilidade.dias || [],
         disponibilidade: { descricao: '', dias: [], inicio: '', fim: '', ...disponibilidade },
         resumo: c.resumo ?? (c.sobre || '').split(/(?<=[.!?])\s/)[0],
-        valorHora: Number.isFinite(c.valorHora) ? c.valorHora : null,
+        valorDia: Number.isFinite(c.valorDia) ? c.valorDia : (Number.isFinite(c.valorHora) ? c.valorHora * 8 : null),
         media: c.media !== undefined ? c.media : mediaDe(avaliacoes),
         totalAvaliacoes: c.totalAvaliacoes ?? avaliacoes.length,
         registroProfissional: c.registroProfissional ?? (c.qualificacoes || []).some(q => /\b(COREN|CRM|CREFITO|CRF|CRESS|CRN)\b/i.test(q))

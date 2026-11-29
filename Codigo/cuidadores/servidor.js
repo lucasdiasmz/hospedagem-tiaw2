@@ -71,6 +71,15 @@ function whatsappDe(cuidador, usuario) {
     return CELULAR.test(numero) ? '55' + numero : null;
 }
 
+/* O preço passou de por hora para por dia. Quem ainda tem só o valor por hora (cadastros antigos)
+   aparece com a diária de 8 horas; ao salvar Meu trabalho, fica o valor por dia que o cuidador escolher. */
+const HORAS_POR_DIA = 8;
+function valorDiaDe(cuidador) {
+    if (Number.isFinite(cuidador.valorDia)) return cuidador.valorDia;
+    if (cuidador.valorDia === null) return null;
+    return Number.isFinite(cuidador.valorHora) ? cuidador.valorHora * HORAS_POR_DIA : null;
+}
+
 function avaliacoesDe(cuidadorId, dados) {
     return (dados.avaliacoes || [])
         .filter(item => item.cuidadorId === cuidadorId && Number.isFinite(item.nota) && item.nota >= 1 && item.nota <= 5)
@@ -113,7 +122,8 @@ function montarResumo(cuidador, dados) {
         cidade: cuidador.localizacao?.cidade || '',
         dias: cuidador.disponibilidade?.dias || [],
         disponibilidade: cuidador.disponibilidade?.descricao || '',
-        valorHora: Number.isFinite(cuidador.valorHora) ? cuidador.valorHora : null,
+        /* valor da diária (antes era por hora: valorDiaDe converte os antigos) */
+        valorDia: valorDiaDe(cuidador),
         /* primeira frase da apresentação, para o cartão da lista */
         resumo: (cuidador.sobre || '').split(/(?<=[.!?])\s/)[0],
         especialidades: cuidador.especialidades || [],
@@ -219,11 +229,14 @@ function validarTrabalho(corpo) {
     const inicio = corpo.inicio || '';
     const fim = corpo.fim || '';
     if ((inicio && !HORA.test(inicio)) || (fim && !HORA.test(fim))) return { erro: 'Confira o horário de atendimento.' };
-    let valorHora = null;
-    if (corpo.valorHora !== null && corpo.valorHora !== '' && corpo.valorHora !== undefined) {
-        valorHora = Math.round(Number(String(corpo.valorHora).replace(',', '.')) * 100) / 100;
-        if (!Number.isFinite(valorHora) || valorHora < 0 || valorHora > 1000) {
-            return { erro: 'Confira o valor por hora (até R$ 1.000) ou deixe em branco para combinar.' };
+    let valorDia = null;
+    if (corpo.valorDia !== null && corpo.valorDia !== '' && corpo.valorDia !== undefined) {
+        /* "1.200,50" (com vírgula, o ponto separa milhar) ou "180.50" */
+        const texto = String(corpo.valorDia).trim();
+        const numero = texto.includes(',') ? texto.replace(/\./g, '').replace(',', '.') : texto;
+        valorDia = Math.round(Number(numero) * 100) / 100;
+        if (!Number.isFinite(valorDia) || valorDia < 0 || valorDia > 5000) {
+            return { erro: 'Confira o valor da diária (até R$ 5.000) ou deixe em branco para combinar.' };
         }
     }
     return {
@@ -238,7 +251,7 @@ function validarTrabalho(corpo) {
             diferenciais: listaCurta(corpo.diferenciais, 8),
             localizacao: { cidade: textoCurto(corpo.cidade, 60), bairro: textoCurto(corpo.bairro, 60) },
             disponibilidade: { descricao: textoCurto(corpo.descricao, 120), dias, inicio, fim },
-            valorHora,
+            valorDia,
             contatoWhatsapp: corpo.contatoWhatsapp === true
         }
     };
@@ -262,7 +275,7 @@ function trabalhoDe(cuidador, usuario) {
         inicio: cuidador.disponibilidade?.inicio || '',
         fim: cuidador.disponibilidade?.fim || '',
         descricao: cuidador.disponibilidade?.descricao || '',
-        valorHora: Number.isFinite(cuidador.valorHora) ? cuidador.valorHora : null,
+        valorDia: valorDiaDe(cuidador),
         contatoWhatsapp: cuidador.contatoWhatsapp === true,
         /* para avisar quando o WhatsApp não aparece por falta de celular na conta */
         temCelular: CELULAR.test(soNumeros(usuario?.telefone))
@@ -357,7 +370,7 @@ async function iniciar({ embutido = false } = {}) {
                         responder(resposta, 400, { mensagem: erro });
                         return;
                     }
-                    await atualizar('cuidadores', quem.perfil.id, campos);
+                    await atualizar('cuidadores', quem.perfil.id, { ...campos, valorHora: null });
                 }
                 const dados = await lerDados();
                 const cuidador = dados.cuidadores.find(item => item.id === quem.perfil.id);
