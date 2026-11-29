@@ -8,9 +8,9 @@ Fonte da verdade do código: `Codigo/design-system/acessamob.css` (tokens) e
 Claro, arejado e de confiança, para uso em casa e de dia. Fundo quase branco, verde-mata profundo na
 ação e na marca, menta como apoio, cartões de cantos amplos sem sombra em repouso. Duas aplicações:
 
-- **Página inicial** (raiz do site): apresenta o sistema pelo que ele faz. Foto de família, o dia de
-  cuidado na hora de agora, as telas de verdade e o que cada perfil faz. Sem selo flutuante, sem cartão
-  de ícone e sem número solto.
+- **Página inicial** (raiz do site): apresenta o sistema. Títulos grandes, foto recortada sobre forma
+  orgânica, objetos 3D, selos flutuantes e fundos suaves por bloco. Sete seções: topo, hero, recursos,
+  sobre, números, por que usar e chamada final.
 - **Telas de dentro**: as mesmas cores, fontes e formas, com mais densidade e menos enfeite. A
   assinatura é a **régua do dia**.
 
@@ -52,7 +52,7 @@ Alto contraste troca os tokens em `:root.alto-contraste`.
 **Signika** (`--fonte-titulo`, 500 a 700) nos títulos, horários,
 preços e contadores; **Atkinson Hyperlegible Next** (`--fonte`, 400 a 700) no texto, desenhada pelo
 Braille Institute para quem enxerga pouco (o zero é cortado e as letras parecidas se distinguem).
-As fontes entram por `design-system/vite.js`.
+Caveat só na frase manuscrita da página inicial. As fontes entram por `design-system/vite.js`.
 Escala em rem: 13 · 15 · **17 (base)** · 19 · 22 · 30 · 38 px. O título da tela (`h1`, `--t-titulo`)
 vai de 30 px no celular a 38 px no computador, em peso 700; os outros títulos em 700.
 Todo número que se compara (horário, dia, valor, contagem) usa `--fonte-titulo` com
