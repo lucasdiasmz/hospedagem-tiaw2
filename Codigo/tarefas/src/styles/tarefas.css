@@ -141,7 +141,7 @@
   height: 2.75rem;
   margin-top: 0;
   padding: 0;
-  border: 2px solid var(--linha-forte);
+  border: 1.5px solid var(--linha-campo);
   border-radius: 50%;
   background: var(--superficie);
   color: transparent;
@@ -458,7 +458,7 @@
   width: 100%;
   min-height: var(--toque);
   padding: var(--e-2) var(--e-3);
-  border: 1.5px solid var(--linha-forte);
+  border: var(--borda) solid var(--linha-forte);
   border-radius: var(--r-sm);
   background: var(--superficie);
   font-size: var(--t-base);
@@ -479,7 +479,7 @@
   min-height: 2.75rem;
   padding: var(--e-2) var(--e-4);
   border-radius: var(--r-pilula);
-  border: 1.5px solid var(--linha-forte);
+  border: var(--borda) solid var(--linha-forte);
   font-weight: 600;
   font-size: var(--t-sm);
   cursor: pointer;
