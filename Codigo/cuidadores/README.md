@@ -35,6 +35,12 @@ A API consulta o MongoDB quando `MONGODB_URI` está preenchida. Nunca envie o `.
 - `db.json`: exemplos oficiais do grupo.
 - `vite.config.js`: executa o React na porta 5178 e encaminha `/api` à API na porta 3006.
 
+**Mensagens** (`mensagens.html`): o idoso ou o familiar toca em *Mandar mensagem* no perfil do cuidador. A primeira mensagem
+vira um pedido em *Solicitações de mensagem* (menu do cuidador, abaixo de *Vincular idoso*), onde o cuidador lê, aceita ou
+recusa e responde. Quando ele responde, a família recebe um aviso em qualquer tela, com *Ler e responder*. A família vê as
+conversas dela na mesma página, com o nome *Mensagens*. API: `GET/POST /api/conversas` e
+`POST /api/conversas/:id/resposta | mensagens | lida` (coleção `conversas`).
+
 `GET /api/cuidadores` fornece a lista básica de identificação. `GET /api/cuidadores/:id` fornece o perfil público, incluindo serviços, disponibilidade e avaliações existentes.
 
 ## Conferir

@@ -17,6 +17,7 @@ import { carregarSegredo } from '../auth/sessao.js';
    POST /api/solicitacoes                   { cuidadorId, idosoId, servico, data, horaInicio, horaFim, mensagem }
    GET  /api/cuidadores/eu                  o cuidador lê o que escreveu sobre o próprio trabalho
    PUT  /api/cuidadores/eu                  ...e salva (Meu perfil, parte Meu trabalho)
+   /api/conversas...                        mensagens entre a família e o cuidador (ver tratarConversas)
    Sem MONGODB_URI usa o db.json desta pasta (e grava nele). */
 
 const arquivo = new URL('./db.json', import.meta.url);
@@ -301,6 +302,84 @@ function validarSolicitacao(corpo, dados, permitidos) {
     return null;
 }
 
+/* Conversas (mensagens entre a família e o cuidador). O idoso ou o familiar escreve pelo perfil do cuidador;
+   a conversa fica "pendente" até o cuidador aceitar (e responder) ou recusar. Depois de aceita, os dois escrevem.
+   lidaFamilia / lidaCuidador: até quando cada lado já leu (para o aviso de mensagem nova). */
+const MAX_MENSAGEM = 500;
+const MAX_MENSAGENS = 300;
+
+function falha(codigo, mensagem) {
+    return Object.assign(new Error(mensagem), { codigo });
+}
+
+function textoDaMensagem(corpo, obrigatorio = true) {
+    const texto = String(corpo?.texto ?? '').trim();
+    if (!texto && obrigatorio) throw falha(400, 'Escreva a mensagem antes de enviar.');
+    if (texto.length > MAX_MENSAGEM) throw falha(400, 'A mensagem pode ter até ' + MAX_MENSAGEM + ' caracteres.');
+    return texto;
+}
+
+async function lerConversas(filtro) {
+    if (banco) return (await banco.collection('conversas').find(filtro).toArray()).map(comId);
+    const dados = JSON.parse(await readFile(arquivo, 'utf8'));
+    return (dados.conversas || []).filter(c => Object.entries(filtro).every(([k, v]) => c[k] === v));
+}
+
+/* lê, altera e grava uma conversa de uma vez só (na fila das gravações).
+   alterar(conversa ou null) devolve a conversa nova ou lança falha(...) */
+function mudarConversa(id, alterar) {
+    const tarefa = fila.then(async () => {
+        if (banco) {
+            const doc = await banco.collection('conversas').findOne({ _id: id });
+            const nova = alterar(doc ? comId(doc) : null);
+            const { id: _id, ...resto } = nova;
+            await banco.collection('conversas').replaceOne({ _id }, resto, { upsert: true });
+            return nova;
+        }
+        const dados = JSON.parse(await readFile(arquivo, 'utf8'));
+        const lista = dados.conversas || [];
+        const atual = lista.find(c => c.id === id) || null;
+        const nova = alterar(atual);
+        dados.conversas = atual ? lista.map(c => (c.id === id ? nova : c)) : [...lista, nova];
+        await writeFile(temporario, JSON.stringify(dados, null, 4) + '\n');
+        await rename(temporario, arquivo);
+        return nova;
+    });
+    fila = tarefa.catch(() => {});
+    return tarefa;
+}
+
+function novaMensagem(de, texto) {
+    return { id: 'msg-' + randomUUID(), de, texto, em: new Date().toISOString() };
+}
+
+/* o que cada lado vê da conversa: o nome do outro, as mensagens e o que ainda não leu */
+function vistaConversa(conversa, lado, dados) {
+    const cuidador = dados.cuidadores.find(c => c.id === conversa.cuidadorId);
+    const usuario = cuidador && dados.usuarios.find(u => u.id === cuidador.usuarioId);
+    const lida = lado === 'familia' ? conversa.lidaFamilia : conversa.lidaCuidador;
+    const doOutro = lado === 'familia' ? 'cuidador' : 'familia';
+    const mensagens = conversa.mensagens || [];
+    return {
+        id: conversa.id,
+        lado,
+        status: conversa.status,
+        criadaEm: conversa.criadaEm,
+        atualizadaEm: conversa.atualizadaEm,
+        respondidaEm: conversa.respondidaEm || null,
+        mensagens,
+        naoLidas: mensagens.filter(m => m.de === doOutro && (!lida || m.em > lida)).length,
+        /* a família ainda não viu que o cuidador recusou */
+        recusaNova: lado === 'familia' && conversa.status === 'recusada' && (!lida || (conversa.respondidaEm || '') > lida),
+        cuidador: {
+            id: conversa.cuidadorId,
+            nome: usuario?.nome || 'Cuidador(a)',
+            fotoConta: usuario?.fotoEm ? { usuarioId: usuario.id, fotoEm: usuario.fotoEm } : null
+        },
+        familia: { nome: conversa.familiaNome || 'Família', papel: conversa.familiaPapel || 'cliente' }
+    };
+}
+
 function responder(resposta, codigo, dados) {
     resposta.writeHead(codigo, {
         'Content-Type': 'application/json; charset=utf-8',
@@ -316,6 +395,100 @@ async function lerCorpo(requisicao) {
         if (Buffer.byteLength(corpo) > 16384) throw new Error('Corpo muito grande.');
     }
     return JSON.parse(corpo || '{}');
+}
+
+/* GET  /api/conversas                    as conversas de quem está logado (família ou cuidador)
+   POST /api/conversas                    { cuidadorId, texto }  a família escreve (abre o pedido ou continua)
+   POST /api/conversas/:id/resposta       { aceitar, texto? }    o cuidador aceita (e responde) ou recusa
+   POST /api/conversas/:id/mensagens      { texto }              qualquer um dos dois, depois de aceita
+   POST /api/conversas/:id/lida           marca como lida para quem pediu */
+async function tratarConversas(requisicao, resposta, url, metodo, quem) {
+    const cuidador = quem.papel === 'cuidador';
+    if (cuidador && !quem.perfil) throw falha(403, MSG_SEM_PERMISSAO);
+    const lado = cuidador ? 'cuidador' : 'familia';
+    const minhas = () => lerConversas(cuidador ? { cuidadorId: quem.perfil.id } : { familiaUsuarioId: quem.usuario.id });
+    const enviar = async (codigo, conversa) => responder(resposta, codigo, vistaConversa(conversa, lado, await lerDados()));
+
+    if (url.pathname === '/api/conversas') {
+        if (metodo === 'GET') {
+            const [lista, dados] = await Promise.all([minhas(), lerDados()]);
+            responder(resposta, 200, lista
+                .sort((a, b) => String(b.atualizadaEm).localeCompare(String(a.atualizadaEm)))
+                .map(c => vistaConversa(c, lado, dados)));
+            return;
+        }
+        if (metodo !== 'POST') throw falha(405, 'Método não permitido.');
+        if (cuidador) throw falha(403, 'Quem começa a conversa é a família, pelo perfil do cuidador.');
+        const corpo = await lerCorpo(requisicao).catch(() => null);
+        const texto = textoDaMensagem(corpo);
+        const dados = await lerDados();
+        if (!dados.cuidadores.some(c => c.id === corpo.cuidadorId)) throw falha(404, 'Cuidador não encontrado.');
+        /* com uma conversa em aberto com o mesmo cuidador, a mensagem entra nela */
+        const aberta = (await minhas()).find(c => c.cuidadorId === corpo.cuidadorId && c.status !== 'recusada');
+        const id = aberta?.id || 'cnv-' + randomUUID();
+        const conversa = await mudarConversa(id, atual => {
+            const mensagem = novaMensagem('familia', texto);
+            if (atual) {
+                if ((atual.mensagens || []).length >= MAX_MENSAGENS) throw falha(409, 'Esta conversa chegou ao limite de mensagens.');
+                return { ...atual, mensagens: [...atual.mensagens, mensagem], atualizadaEm: mensagem.em, lidaFamilia: mensagem.em };
+            }
+            return {
+                id,
+                familiaUsuarioId: quem.usuario.id,
+                familiaNome: quem.usuario.nome,
+                familiaPapel: quem.papel,
+                cuidadorId: corpo.cuidadorId,
+                status: 'pendente',
+                mensagens: [mensagem],
+                criadaEm: mensagem.em,
+                atualizadaEm: mensagem.em,
+                respondidaEm: null,
+                lidaFamilia: mensagem.em,
+                lidaCuidador: null
+            };
+        });
+        await enviar(aberta ? 200 : 201, conversa);
+        return;
+    }
+
+    const rota = url.pathname.match(/^\/api\/conversas\/([a-zA-Z0-9-]+)\/(resposta|mensagens|lida)$/);
+    if (!rota || metodo !== 'POST') throw falha(404, 'Página não encontrada.');
+    const [, id, acao] = rota;
+    /* só os dois lados da conversa enxergam ela; para os outros, não existe */
+    const existente = (await minhas()).find(c => c.id === id);
+    if (!existente) throw falha(404, 'Conversa não encontrada.');
+    const corpo = acao === 'lida' ? {} : await lerCorpo(requisicao).catch(() => null);
+    const campoLida = cuidador ? 'lidaCuidador' : 'lidaFamilia';
+
+    if (acao === 'lida') {
+        const conversa = await mudarConversa(id, atual => ({ ...atual, [campoLida]: new Date().toISOString() }));
+        await enviar(200, conversa);
+        return;
+    }
+
+    if (acao === 'resposta') {
+        if (!cuidador) throw falha(403, MSG_SEM_PERMISSAO);
+        if (typeof corpo?.aceitar !== 'boolean') throw falha(400, 'Diga se aceita ou recusa a conversa.');
+        const texto = textoDaMensagem(corpo, false);
+        const conversa = await mudarConversa(id, atual => {
+            if (atual.status !== 'pendente') throw falha(409, 'Esta conversa já foi respondida.');
+            const em = new Date().toISOString();
+            const mensagens = texto ? [...atual.mensagens, novaMensagem('cuidador', texto)] : atual.mensagens;
+            return { ...atual, status: corpo.aceitar ? 'aceita' : 'recusada', mensagens, respondidaEm: em, atualizadaEm: em, lidaCuidador: em };
+        });
+        await enviar(200, conversa);
+        return;
+    }
+
+    const texto = textoDaMensagem(corpo);
+    const conversa = await mudarConversa(id, atual => {
+        if (atual.status === 'recusada') throw falha(409, 'Esta conversa foi recusada. ' + (cuidador ? '' : 'Você pode escrever de novo pelo perfil do cuidador.'));
+        if (cuidador && atual.status === 'pendente') throw falha(409, 'Aceite a conversa antes de responder.');
+        if ((atual.mensagens || []).length >= MAX_MENSAGENS) throw falha(409, 'Esta conversa chegou ao limite de mensagens.');
+        const mensagem = novaMensagem(lado, texto);
+        return { ...atual, mensagens: [...atual.mensagens, mensagem], atualizadaEm: mensagem.em, [campoLida]: mensagem.em };
+    });
+    await enviar(201, conversa);
 }
 
 /* embutido: devolve só o tratador das requisições, para o servidor único (Codigo/servidor-unico) */
@@ -466,8 +639,17 @@ async function iniciar({ embutido = false } = {}) {
                 return;
             }
 
+            if (url.pathname === '/api/conversas' || url.pathname.startsWith('/api/conversas/')) {
+                await tratarConversas(requisicao, resposta, url, metodo, quem);
+                return;
+            }
+
             responder(resposta, 404, { mensagem: 'Página não encontrada.' });
         } catch (erro) {
+            if (erro.codigo) {
+                responder(resposta, erro.codigo, { mensagem: erro.message });
+                return;
+            }
             console.error(erro);
             responder(resposta, 500, { mensagem: 'Não foi possível acessar os dados.' });
         }

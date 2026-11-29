@@ -21,7 +21,8 @@ export default defineConfig(comDesignSystem({
         rollupOptions: {
             input: {
                 principal: 'index.html',
-                perfil: 'perfil.html'
+                perfil: 'perfil.html',
+                mensagens: 'mensagens.html'
             }
         }
     }

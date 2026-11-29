@@ -2314,3 +2314,204 @@ select.entrada {
     transition: none;
   }
 }
+
+/* ---- Mensagens entre a família e o cuidador (Conversas.jsx) ---- */
+
+/* número de não lidas no menu (Solicitações de mensagem) */
+.menu-contador {
+  min-width: 1.5rem;
+  margin-left: auto;
+  padding: 1px 7px;
+  border-radius: var(--r-pilula);
+  background: var(--mel);
+  color: #3a2600;
+  font-size: var(--t-xs);
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.conversa {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-4);
+}
+
+.conversa-mensagens {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-3);
+  max-height: min(48dvh, 26rem);
+  margin: 0;
+  padding: var(--e-1) 0;
+  overflow-y: auto;
+  list-style: none;
+  overscroll-behavior: contain;
+}
+
+.balao {
+  align-self: flex-start;
+  max-width: 85%;
+  padding: var(--e-3) var(--e-4);
+  border-radius: var(--r-md) var(--r-md) var(--r-md) 4px;
+  background: var(--superficie-2);
+  color: var(--tinta);
+}
+
+.balao p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.balao time {
+  display: block;
+  margin-top: var(--e-1);
+  color: var(--tinta-3);
+  font-size: var(--t-xs);
+}
+
+.balao--minha {
+  align-self: flex-end;
+  border-radius: var(--r-md) var(--r-md) 4px var(--r-md);
+  background: var(--acao-fundo);
+  color: #fff;
+}
+
+.balao--minha time {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.conversa-fim {
+  height: 0;
+}
+
+.conversa-nota {
+  margin: 0;
+  padding: var(--e-3) var(--e-4);
+  border-radius: var(--r-md);
+  background: var(--mel-claro);
+  color: var(--ambar);
+  font-size: var(--t-sm);
+}
+
+.conversa-nota--recusa {
+  background: var(--superficie-2);
+  color: var(--tinta-2);
+}
+
+.conversa-escrever .campo {
+  margin-bottom: var(--e-2);
+}
+
+.conversa-escrever-rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-3);
+}
+
+.conversa-escrever-rodape small {
+  color: var(--tinta-3);
+  font-size: var(--t-xs);
+}
+
+/* aba Mais no celular: há pedido ou mensagem nova lá dentro */
+.aba-ponto {
+  position: absolute;
+  top: 8px;
+  left: calc(50% + 8px);
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--superficie);
+  border-radius: 50%;
+  background: var(--mel);
+}
+
+/* aviso flutuante: o cuidador respondeu. Fica acima das abas no celular e no canto no computador */
+.aviso-mensagem {
+  position: fixed;
+  right: var(--e-3);
+  left: var(--e-3);
+  bottom: calc(var(--abas-altura) + env(safe-area-inset-bottom) + var(--e-3));
+  z-index: 55;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--e-2) var(--e-3);
+  align-items: start;
+  padding: var(--e-4);
+  border: 1px solid var(--linha);
+  border-left: 4px solid var(--mel);
+  border-radius: var(--r-lg);
+  background: var(--superficie);
+  box-shadow: var(--sombra-3);
+  animation: aviso-chega 0.42s var(--ease-chegada);
+}
+
+.aviso-mensagem-foto {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--acao-suave);
+  color: var(--acao-escura);
+  font-weight: 700;
+}
+
+.aviso-mensagem-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.aviso-mensagem-texto h2 {
+  margin: 0;
+  font-size: var(--t-md);
+  line-height: 1.25;
+}
+
+.aviso-mensagem-texto p {
+  display: -webkit-box;
+  margin: var(--e-1) 0 0;
+  overflow: hidden;
+  color: var(--tinta-2);
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+.aviso-mensagem-fechar {
+  margin: calc(var(--e-2) * -1) calc(var(--e-2) * -1) 0 0;
+}
+
+.aviso-mensagem-acoes {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--e-2);
+}
+
+@keyframes aviso-chega {
+  from { opacity: 0; transform: translateY(16px); }
+}
+
+@media (min-width: 64rem) {
+  .aviso-mensagem {
+    left: auto;
+    bottom: var(--e-8);
+    right: var(--e-8);
+    width: min(26rem, calc(100% - var(--lateral-largura) - 4rem));
+  }
+
+  .dialogo.dialogo--conversa {
+    width: min(38rem, calc(100% - 2rem));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aviso-mensagem {
+    animation: none;
+  }
+}

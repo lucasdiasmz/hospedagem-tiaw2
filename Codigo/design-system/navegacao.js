@@ -36,6 +36,8 @@ export const TELAS = {
 TELAS.vincular = TELAS.boasVindas + '?vincular=1';
 /* cuidador: escolha de quem vai cuidar agora, logo depois de entrar */
 TELAS.escolher = TELAS.boasVindas + '?escolher=1';
+/* mensagens entre a família e o cuidador (para o cuidador: Solicitações de mensagem), dentro da tela de cuidadores */
+TELAS.mensagens = env.VITE_URL_MENSAGENS || TELAS.cuidadores.replace(/\/?$/, '/') + 'mensagens.html';
 
 /* endereço base da API de cada tela; localmente fica vazio ou no localhost, como antes */
 export function urlApi(nome, local = '') {

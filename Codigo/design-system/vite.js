@@ -20,6 +20,11 @@ const DESCRICAO = 'Cuidados, remédios, agenda e rede de apoio da pessoa idosa e
 const SATOSHI = 'https://api.fontshare.com/v2/css?f[]=satoshi@1&display=swap';
 const DESTAQUE = 'https://fonts.googleapis.com/css2?family=Gelasio:ital,wght@1,400;1,500&display=swap';
 
+/* no computador (npm run dev), como no site publicado: /srv/cuidadores/api/... vai para a API de cuidadores (porta 3006) */
+const PROXY_CONVERSAS = {
+  '/srv/cuidadores': { target: 'http://127.0.0.1:3006', rewrite: (caminho) => caminho.replace(/^\/srv\/cuidadores/, '') },
+};
+
 function cabecalhoComum() {
   const logo = readFileSync(new URL('./assets/logo-acessamob.png', import.meta.url));
   let base = '/';
@@ -60,6 +65,12 @@ export function comDesignSystem(config = {}) {
     server: {
       ...(config.server || {}),
       fs: { ...(config.server?.fs || {}), allow: ['.', codigo] },
+      /* o aviso de mensagem nova aparece em todas as telas: /srv/cuidadores vai para a API de cuidadores */
+      proxy: { ...(config.server?.proxy || {}), ...PROXY_CONVERSAS },
+    },
+    preview: {
+      ...(config.preview || {}),
+      proxy: { ...(config.preview?.proxy || {}), ...PROXY_CONVERSAS },
     },
   };
 }

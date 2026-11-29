@@ -4,12 +4,13 @@ import Retrato from './Retrato.jsx';
 import Dialogo from './Dialogo.jsx';
 import {
   IconeAgenda, IconeCuidadores, IconeInicio, IconeLinhaDoTempo,
-  IconeEscudo, IconeMenu, IconePerfis, IconePilula, IconeSair, IconeTarefas,
+  IconeConversa, IconeEscudo, IconeMenu, IconePerfis, IconePilula, IconeSair, IconeTarefas,
 } from './Icones.jsx';
 import { LOCAL, SITE_UNICO, TELAS } from './navegacao.js';
 import { usePreferencias, useUsuario } from './preferencias.js';
 import { NOMES_PERFIL, PERFIS_COM_VINCULO, usePermissoes } from './permissoes.js';
 import { buscarVinculo, irParaEntrada, sair } from './sessao.js';
+import { AvisoMensagens, useConversas } from './Conversas.jsx';
 import { Estado } from './Componentes.jsx';
 import Logo from './Logo.jsx';
 
@@ -32,10 +33,24 @@ const ITENS = [
   { id: 'perfis', rotulo: 'Perfil do idoso', Icone: IconePerfis, href: TELAS.perfis, grupo: 'Pessoa cuidada' },
   { id: 'cuidadores', rotulo: 'Cuidadores', Icone: IconeCuidadores, href: TELAS.cuidadores, grupo: 'Rede' },
   { id: 'vincular', rotulo: 'Vínculo', Icone: IconeEscudo, href: TELAS.vincular, grupo: 'Rede' },
+  { id: 'mensagens', rotulo: 'Mensagens', Icone: IconeConversa, href: TELAS.mensagens, grupo: 'Rede' },
 ];
 
 /* o item Vincular muda de nome: o cuidador vê o código dele; o idoso, os cuidadores dele */
 const ROTULO_VINCULAR = { idoso: 'Meu código', cuidador: 'Vincular idoso', cliente: 'Vincular idoso' };
+/* o cuidador recebe pedidos de conversa; a família vê as conversas dela */
+const ROTULO_MENSAGENS = { idoso: 'Mensagens', cuidador: 'Solicitações de mensagem', cliente: 'Mensagens' };
+
+/* número no item Mensagens: pedidos ainda sem resposta (cuidador) e conversas com mensagem não lida */
+function contarNovas(conversas, perfil) {
+  return (conversas || []).filter((c) => c.naoLidas > 0 || c.recusaNova || (perfil === 'cuidador' && c.status === 'pendente')).length;
+}
+
+function Contador({ conversas, perfil }) {
+  const n = contarNovas(conversas, perfil);
+  if (!n) return null;
+  return <span className="menu-contador" aria-label={n === 1 ? '1 nova' : n + ' novas'}>{n}</span>;
+}
 
 const GRUPOS = ['Rotina', 'Pessoa cuidada', 'Rede'];
 
@@ -101,6 +116,7 @@ export default function Shell({ tela, permissao = tela, usuario: usuarioApi, ata
   const { perfil, podeVer } = usePermissoes();
   const [prefs] = usePreferencias();
   const semPerfil = EXIGE_PERFIL && !prefs.perfil;
+  const { conversas } = useConversas();
 
   useEffect(() => {
     if (semPerfil) irParaEntrada();
@@ -121,9 +137,10 @@ export default function Shell({ tela, permissao = tela, usuario: usuarioApi, ata
   }, [semVinculo, livre, prefs.vinculado]);
 
   const itens = ITENS.filter((i) => podeVer(i.id))
-    /* sem vínculo, o menu mostra só o que já abre: os cuidadores e o código */
-    .filter((i) => !semVinculo || i.id === 'cuidadores' || i.id === 'vincular')
+    /* sem vínculo, o menu mostra só o que já abre: os cuidadores, o código e as mensagens */
+    .filter((i) => !semVinculo || ['cuidadores', 'vincular', 'mensagens'].includes(i.id))
     .map((i) => (i.id === 'vincular' ? { ...i, rotulo: ROTULO_VINCULAR[perfil] } : i))
+    .map((i) => (i.id === 'mensagens' ? { ...i, rotulo: ROTULO_MENSAGENS[perfil] } : i))
     /* para o próprio idoso, o perfil é só "Perfil" */
     .map((i) => (i.id === 'perfis' && perfil === 'idoso' ? { ...i, rotulo: 'Perfil' } : i));
   const abas = itens.filter((i) => i.aba);
@@ -159,6 +176,7 @@ export default function Shell({ tela, permissao = tela, usuario: usuarioApi, ata
                       <a href={href} className="lateral-item" aria-current={id === tela ? 'page' : undefined}>
                         <Icone />
                         <span>{rotulo}</span>
+                        {id === 'mensagens' && <Contador conversas={conversas} perfil={perfil} />}
                       </a>
                     </li>
                   ))}
@@ -216,6 +234,7 @@ export default function Shell({ tela, permissao = tela, usuario: usuarioApi, ata
         >
           <IconeMenu />
           <span>Mais</span>
+          {podeVer('mensagens') && contarNovas(conversas, perfil) > 0 && <span className="aba-ponto" aria-label="Mensagens novas" />}
         </button>
       </nav>
 
@@ -227,6 +246,7 @@ export default function Shell({ tela, permissao = tela, usuario: usuarioApi, ata
                 <a href={href} className="menu-mais-item" aria-current={id === tela ? 'page' : undefined}>
                   <span className="menu-mais-icone"><Icone /></span>
                   <span>{rotulo}</span>
+                  {id === 'mensagens' && <Contador conversas={conversas} perfil={perfil} />}
                 </a>
               </li>
             ))}
@@ -243,6 +263,9 @@ export default function Shell({ tela, permissao = tela, usuario: usuarioApi, ata
 
         <CartaoUsuario usuario={usuario} perfil={perfil} foto={perfil === 'idoso' ? prefs.fotoIdoso : prefs.fotoUsuario} aoSair={encerrar} />
       </Dialogo>
+
+      {/* o cuidador respondeu: aviso em qualquer tela, para o idoso e o familiar */}
+      {perfil !== 'cuidador' && <AvisoMensagens />}
     </div>
   );
 }

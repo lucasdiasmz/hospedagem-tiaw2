@@ -14,6 +14,7 @@ o que é comum mora aqui, e cada tela guarda só o que é dela.
 | `Componentes.jsx` | `PaginaTopo` (título da tela), `Estado` (carregando / vazio / erro) e `ReguaDoDia`. |
 | `Dialogo.jsx` | `<dialog>` nativo: folha que sobe no celular, centralizado no computador; Esc, foco preso, botão fechar. |
 | `Toast.jsx` | Aviso rápido de confirmação ou erro. |
+| `Conversas.jsx` | Mensagens entre a família e o cuidador: a lista (buscada de 30 em 30 s, uma busca por página), a janela de conversa e o aviso que aparece em qualquer tela quando o cuidador responde. |
 | `Icones.jsx` | Todos os ícones (grade 24, traço 1.8). |
 | `navegacao.js` | Endereços das telas e das APIs (antes havia 8 cópias iguais). |
 | `preferencias.js` | Letra maior, modo escuro e o perfil escolhido nas boas-vindas; valem em todas as telas. |

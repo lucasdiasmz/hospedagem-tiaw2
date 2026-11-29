@@ -10,6 +10,7 @@ import { TELAS } from '@ds/navegacao.js';
 import { usePermissoes } from '@ds/permissoes.js';
 import { usePreferencias } from '@ds/preferencias.js';
 import { DIAS, EXPERIENCIAS, SERVICOS, SERVICOS_DESCRICAO, dinheiro, nota } from './textos.js';
+import { CampoMensagem, Conversa, iniciarConversa, useConversas } from '@ds/Conversas.jsx';
 
 const SECOES = [
     { id: 'sobre', rotulo: 'Sobre' },
@@ -125,6 +126,27 @@ function FormSolicitar({ perfil, aoEnviar, aoFechar }) {
                 </button>
             </div>
         </form>
+    );
+}
+
+/* Mandar mensagem: a primeira vira um pedido de conversa, que o cuidador aceita ou recusa
+   (Solicitações de mensagem). Com uma conversa em aberto, a janela mostra as mensagens. */
+function MensagemParaCuidador({ perfil, aoEnviar }) {
+    const { conversas, erro } = useConversas();
+    const nome = perfil.nome.split(' ')[0];
+    const aberta = (conversas || []).find(c => c.cuidador.id === perfil.id && c.status !== 'recusada');
+
+    if (conversas === null && !erro) return <Estado tipo="carregando" titulo="Abrindo a conversa…" />;
+    if (aberta) return <Conversa conversa={aberta} />;
+    return (
+        <>
+            <p className="mensagem-explica">
+                {nome} recebe o seu pedido de conversa e pode aceitar ou recusar. Quando responder, aparece um aviso para você.
+            </p>
+            <CampoMensagem rotulo={'Mensagem para ' + nome} botao="Enviar mensagem" autoFocus
+                placeholder="Ex.: Olá! Procuro alguém para acompanhar minha mãe de manhã. Podemos conversar?"
+                aoEnviar={async texto => { await iniciarConversa(perfil.id, texto); aoEnviar(); }} />
+        </>
     );
 }
 
@@ -417,6 +439,8 @@ export default function Perfil({ id }) {
     const sozinho = papel === 'idoso' && prefs.vinculado !== true;
     const podeSolicitar = pode('cuidadores.solicitar') && !sozinho;
     const podeAvaliar = pode('cuidadores.avaliar') && !sozinho;
+    /* mensagem pelo AcessaMob: o idoso e o familiar, mesmo sem vínculo (para conhecer o cuidador antes) */
+    const podeMensagem = pode('cuidadores.mensagem');
     const [perfil, setPerfil] = useState(null);
     const [carregando, setCarregando] = useState(true);
     const [erro, setErro] = useState('');
@@ -505,12 +529,17 @@ export default function Perfil({ id }) {
                                     ? <><strong>{dinheiro(perfil.valorDia)}</strong><span>por dia</span></>
                                     : <span>Diária a combinar</span>}
                             </div>
-                            {(perfil.whatsapp || podeSolicitar || podeAvaliar) && (
+                            {(perfil.whatsapp || podeMensagem || podeSolicitar || podeAvaliar) && (
                                 <div className="perfil-acoes">
                                     {perfil.whatsapp && papel !== 'cuidador' && (
                                         <a className="btn btn-whatsapp" href={linkWhatsapp(perfil.whatsapp, perfil.nome)} target="_blank" rel="noopener noreferrer">
                                             <IconeConversa />Conversar no WhatsApp
                                         </a>
+                                    )}
+                                    {podeMensagem && (
+                                        <button type="button" className={'btn ' + (perfil.whatsapp ? 'btn-contorno' : 'btn-claro')} onClick={() => setDialogo('mensagem')}>
+                                            <IconeConversa />Mandar mensagem
+                                        </button>
                                     )}
                                     {podeSolicitar && (
                                         <button type="button" className={'btn ' + (perfil.whatsapp ? 'btn-contorno' : 'btn-claro')} onClick={() => setDialogo('solicitar')}>
@@ -554,6 +583,12 @@ export default function Perfil({ id }) {
                     <Dialogo aberto={dialogo === 'solicitar'} aoFechar={() => setDialogo(null)} titulo="Solicitar atendimento"
                         descricao={'O pedido vai para ' + perfil.nome.split(' ')[0] + ', que pode aceitar ou recusar.'}>
                         <FormSolicitar perfil={perfil} aoEnviar={enviarSolicitacao} aoFechar={() => setDialogo(null)} />
+                    </Dialogo>
+
+                    <Dialogo aberto={dialogo === 'mensagem'} aoFechar={() => setDialogo(null)} className="dialogo--conversa"
+                        titulo={'Conversa com ' + perfil.nome}>
+                        <MensagemParaCuidador perfil={perfil}
+                            aoEnviar={() => setAviso({ id: Date.now(), msg: 'Mensagem enviada para ' + perfil.nome.split(' ')[0] + '.' })} />
                     </Dialogo>
 
                     <Dialogo aberto={dialogo === 'avaliar'} aoFechar={() => setDialogo(null)} titulo={'Avaliar ' + perfil.nome.split(' ')[0]}

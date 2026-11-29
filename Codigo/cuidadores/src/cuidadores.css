@@ -1272,3 +1272,143 @@
   }
 }
 
+
+/* ---- Mensagens (mensagens.html): pedidos de conversa e lista de conversas ---- */
+.mensagens {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-8);
+  padding-bottom: var(--e-8);
+}
+
+.pedidos,
+.conversas-lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pedido {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-4);
+  border-left: 4px solid var(--mel);
+}
+
+.pedido-cabeca {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+}
+
+.pedido-cabeca h3 {
+  margin: 0;
+  font-size: var(--t-md);
+}
+
+.pedido-cabeca p {
+  margin: 0;
+  color: var(--tinta-3);
+  font-size: var(--t-sm);
+}
+
+.pedido .conversa-mensagens {
+  max-height: none;
+}
+
+.pedido-resposta .campo {
+  margin-bottom: var(--e-3);
+}
+
+.pedido-recusa p {
+  margin: 0 0 var(--e-3);
+}
+
+.pedido-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--e-2);
+}
+
+.conversa-linha {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e-3);
+  width: 100%;
+  min-height: var(--toque);
+  padding: var(--e-4);
+  border: 1px solid var(--linha);
+  border-radius: var(--r-lg);
+  background: var(--superficie);
+  color: var(--tinta);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--m-sai), background var(--m-sai);
+}
+
+.conversa-linha:hover {
+  border-color: var(--linha-forte);
+  background: var(--superficie-2);
+  transition-duration: var(--m-entra);
+}
+
+.conversa-linha:focus-visible {
+  outline: none;
+  box-shadow: var(--foco);
+}
+
+.conversa-linha--nova {
+  border-color: var(--mel);
+}
+
+.conversa-linha-texto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--e-1);
+  min-width: 0;
+}
+
+.conversa-linha-topo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--e-3);
+}
+
+.conversa-linha-topo time {
+  flex-shrink: 0;
+  color: var(--tinta-3);
+  font-size: var(--t-xs);
+}
+
+.conversa-linha-previa {
+  overflow: hidden;
+  color: var(--tinta-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.conversa-linha-rodape {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+}
+
+.conversa-linha-rodape:empty {
+  display: none;
+}
+
+.conversa-linha-rodape .menu-contador {
+  margin-left: 0;
+}
+
+.mensagem-explica {
+  margin: 0 0 var(--e-4);
+  color: var(--tinta-2);
+}
