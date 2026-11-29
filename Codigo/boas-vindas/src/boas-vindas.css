@@ -363,7 +363,7 @@
   }
 
   /* cadastro: campos lado a lado */
-  .bv-conteudo > .passos,
+  .bv-conteudo > .passos:has(+ .bv-largo),
   .bv-conteudo > .bv-largo {
     max-width: 46rem;
   }
