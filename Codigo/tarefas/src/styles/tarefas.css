@@ -137,9 +137,9 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  margin-top: 2px;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-top: 0;
   padding: 0;
   border: 2px solid var(--linha-forte);
   border-radius: 50%;

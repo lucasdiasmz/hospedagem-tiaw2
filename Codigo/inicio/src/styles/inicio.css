@@ -917,7 +917,7 @@
 }
 
 .saudacao-idoso--escolha select {
-  min-height: 2.25rem;
+  min-height: 2.75rem;
   padding: 0 var(--e-2);
   border: 0;
   border-radius: var(--r-pilula);

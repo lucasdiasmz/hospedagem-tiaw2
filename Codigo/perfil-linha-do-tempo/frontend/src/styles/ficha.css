@@ -58,7 +58,7 @@
 }
 
 .foto-botao {
-  min-height: 2rem;
+  min-height: 2.75rem;
   padding: 0.25rem 0.7rem;
   border: 1px solid rgba(255, 255, 255, 0.4);
   border-radius: var(--r-pilula);
