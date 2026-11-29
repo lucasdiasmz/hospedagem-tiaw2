@@ -10,7 +10,8 @@ export const PERFIL_PADRAO = 'idoso';
 
 /* telas que cada perfil acessa (ids usados no Shell) */
 const TELAS = {
-  idoso: ['inicio', 'agenda', 'medicamentos', 'linha-do-tempo', 'perfis', 'cuidadores', 'vincular', 'conta'],
+  /* o idoso vê as tarefas que a rede faz por ele, sem criar nem mudar */
+  idoso: ['inicio', 'agenda', 'medicamentos', 'tarefas', 'linha-do-tempo', 'perfis', 'cuidadores', 'vincular', 'conta'],
   cliente: ['inicio', 'agenda', 'medicamentos', 'cadastro-medicamentos', 'tarefas', 'linha-do-tempo', 'perfis', 'cuidadores', 'vincular', 'conta'],
   /* o cuidador vê a lista de cuidadores para conferir como o perfil dele aparece (sem pedir nem avaliar) */
   cuidador: ['inicio', 'agenda', 'medicamentos', 'cadastro-medicamentos', 'tarefas', 'linha-do-tempo', 'perfis', 'cuidadores', 'vincular', 'conta'],
@@ -28,7 +29,7 @@ const ACOES = {
     'rede.convidar',
     'agenda.criar', 'agenda.editar', 'agenda.concluir',
     'medicamentos.registrar', 'medicamentos.cadastrar',
-    'tarefas.criar', 'tarefas.todas', 'tarefas.mudarStatus', 'tarefas.compras',
+    'tarefas.criar', 'tarefas.editar', 'tarefas.mudarStatus', 'tarefas.compras',
     'inicio.concluir', 'inicio.anotar', 'inicio.ajuda', 'inicio.gestao',
     'linha.marcarVisto', 'linha.plantao',
     'perfil.editar',
@@ -38,7 +39,7 @@ const ACOES = {
     /* agenda.anotar: marca remédios e anotações e edita o que ele mesmo marcou */
     'agenda.concluir', 'agenda.anotar',
     'medicamentos.registrar', 'medicamentos.cadastrar',
-    'tarefas.mudarStatus', 'tarefas.compras',
+    'tarefas.criar', 'tarefas.editar', 'tarefas.mudarStatus', 'tarefas.compras',
     /* o cuidador não chama ajuda pela tela: ele é quem atende */
     'inicio.concluir', 'inicio.anotar',
     'linha.marcarVisto', 'linha.plantao',

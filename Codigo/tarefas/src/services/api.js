@@ -32,6 +32,11 @@ export function mudarStatus(id, status) {
   return chamar('/tarefas-rede/' + id, { method: 'PATCH', body: JSON.stringify({ status }) });
 }
 
+/* troca título, categoria, responsável, prazo, observações, lembretes e itens */
+export function editarTarefa(id, dados) {
+  return chamar('/tarefas-rede/' + id, { method: 'PATCH', body: JSON.stringify(dados) });
+}
+
 export function marcarComprados(id, itensComprados) {
   return chamar('/tarefas-rede/' + id, { method: 'PATCH', body: JSON.stringify({ itensComprados }) });
 }

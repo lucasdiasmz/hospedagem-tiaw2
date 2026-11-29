@@ -2,13 +2,17 @@ import { useEffect, useState } from 'react';
 import { IconeAlerta } from './Icones.jsx';
 
 /* Título da tela: h1, frase de apoio e ações (botões) que vão para a direita no computador */
-export function PaginaTopo({ titulo, subtitulo, children, voltar }) {
+/* ilustracao: um objeto 3D de ILUSTRACOES (ilustracoes.js) ao lado do título, que identifica a tela */
+export function PaginaTopo({ titulo, subtitulo, children, voltar, ilustracao }) {
   return (
     <header className="pagina-topo">
-      <div className="pagina-topo-texto">
-        {voltar}
-        <h1>{titulo}</h1>
-        {subtitulo && <p>{subtitulo}</p>}
+      <div className="pagina-topo-principal">
+        {ilustracao && <img className="pagina-topo-ilustracao" src={ilustracao} alt="" width="560" height="560" />}
+        <div className="pagina-topo-texto">
+          {voltar}
+          <h1>{titulo}</h1>
+          {subtitulo && <p>{subtitulo}</p>}
+        </div>
       </div>
       {children && <div className="pagina-topo-acoes">{children}</div>}
     </header>
@@ -32,7 +36,8 @@ export function AvisoEspera({ ativo = true, apos = 4000 }) {
 }
 
 /* Carregando, erro e vazio no mesmo formato em todas as telas */
-export function Estado({ tipo = 'vazio', titulo, children, acao }) {
+/* imagem: um objeto 3D de ILUSTRACOES acima do título, nos avisos de lista vazia */
+export function Estado({ tipo = 'vazio', titulo, children, acao, imagem }) {
   if (tipo === 'carregando') {
     return (
       <div className="estado estado--carregando" role="status">
@@ -45,6 +50,7 @@ export function Estado({ tipo = 'vazio', titulo, children, acao }) {
   return (
     <div className={'estado estado--' + tipo} role={tipo === 'erro' ? 'alert' : undefined}>
       {tipo === 'erro' && <IconeAlerta />}
+      {imagem && <img className="estado-imagem" src={imagem} alt="" width="560" height="560" />}
       {titulo && <h2>{titulo}</h2>}
       {children && <div className="estado-texto">{children}</div>}
       {acao}

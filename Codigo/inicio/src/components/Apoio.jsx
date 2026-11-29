@@ -1,3 +1,4 @@
+import { ILUSTRACOES } from '@ds/ilustracoes.js';
 import { IconeEscudo, IconeLapis, IconePerfis, IconeSos, IconeTelefone } from '@ds/Icones.jsx';
 import { TELAS } from '@ds/navegacao.js';
 import Retrato from '@ds/Retrato.jsx';
@@ -74,6 +75,7 @@ export default function Apoio({ contato, simples, idoso, rede = [], euId, idosoL
             {rede.length > 6 && <li className="apoio-mais">e mais {rede.length - 6} na rede</li>}
           </ul>
         )}
+        <img className="apoio-rede-foto" src={ILUSTRACOES.familia} alt="" width="1200" height="812" loading="lazy" />
         <div className="apoio-rede-botoes">
           {idosoLogado && sozinho
             ? <a className="btn btn-suave" href={TELAS.vincular}><IconeEscudo />Mostrar meu código</a>

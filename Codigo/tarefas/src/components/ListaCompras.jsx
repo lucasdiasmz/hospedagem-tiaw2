@@ -3,7 +3,8 @@ import { dinheiro } from '../utils/tarefas.js';
 import { IconeCarrinho } from './Icones.jsx';
 
 /* junta os itens das compras ainda não concluídas */
-export default function ListaCompras({ tarefas, podeCriar, aoComprar }) {
+/* podeComprar: só familiar e cuidador marcam itens; o idoso vê a lista */
+export default function ListaCompras({ tarefas, podeCriar, podeComprar, aoComprar }) {
   const [marcados, setMarcados] = useState([]);
 
   const itens = [];
@@ -35,7 +36,7 @@ export default function ListaCompras({ tarefas, podeCriar, aoComprar }) {
       <h2 id="compras-titulo"><IconeCarrinho />Lista de compras</h2>
 
       {itens.length === 0 ? (
-        <p className="vazio">{podeCriar ? 'Nenhuma compra pendente. Crie uma tarefa da categoria Compra.' : 'Nenhuma compra pendente para você.'}</p>
+        <p className="vazio">{podeCriar ? 'Nenhuma compra pendente. Crie uma tarefa da categoria Compra.' : 'Nenhuma compra pendente.'}</p>
       ) : (
         <>
           <ul className="itens-compra rolavel">
@@ -45,7 +46,7 @@ export default function ListaCompras({ tarefas, podeCriar, aoComprar }) {
                   <input
                     type="checkbox"
                     checked={i.comprado || marcados.includes(i.chave)}
-                    disabled={i.comprado}
+                    disabled={i.comprado || !podeComprar}
                     onChange={() => alternar(i.chave)}
                   />
                   <span className="item-nome">{i.nome}</span>
@@ -58,9 +59,11 @@ export default function ListaCompras({ tarefas, podeCriar, aoComprar }) {
             <span>Falta comprar: <b>{dinheiro(falta)}</b></span>
             <span>Total: <b>{dinheiro(total)}</b></span>
           </div>
-          <button type="button" className="btn btn-bloco" disabled={marcados.length === 0} onClick={comprar}>
-            Marcar como comprado
-          </button>
+          {podeComprar && (
+            <button type="button" className="btn btn-bloco" disabled={marcados.length === 0} onClick={comprar}>
+              Marcar como comprado
+            </button>
+          )}
         </>
       )}
     </section>

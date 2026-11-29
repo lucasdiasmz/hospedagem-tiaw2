@@ -64,12 +64,13 @@ export function sugerirResponsavel(membros, tarefas) {
 }
 
 /* devolve um objeto { campo: mensagem } com os erros; vazio quando está tudo certo */
-export function validar(t) {
+/* prazoOriginal: na edição, a tarefa já atrasada pode manter o prazo que tinha */
+export function validar(t, prazoOriginal) {
   const erros = {};
   if (!t.titulo.trim()) erros.titulo = 'Informe o título da tarefa.';
   if (!t.responsavelId) erros.responsavelId = 'Escolha o responsável.';
   if (!t.data || !t.hora) erros.prazo = 'Informe a data e a hora do prazo.';
-  else if (t.data + 'T' + t.hora + ':00' < agoraIso()) erros.prazo = 'O prazo não pode estar no passado.';
+  else if (t.data + 'T' + t.hora + ':00' !== prazoOriginal && t.data + 'T' + t.hora + ':00' < agoraIso()) erros.prazo = 'O prazo não pode estar no passado.';
   if (t.categoria === 'Compra') {
     if (t.itens.some((i) => !i.nome.trim())) erros.itens = 'Dê um nome para todos os itens.';
     else if (t.itens.some((i) => i.preco === '' || Number(i.preco) < 0)) erros.itens = 'Informe preços válidos (zero ou mais).';

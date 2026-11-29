@@ -1119,9 +1119,38 @@ input[role='switch']:focus-visible {
   gap: var(--e-3);
 }
 
+.pagina-topo-principal {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--e-3);
+  min-width: 0;
+}
+
 .pagina-topo-texto {
   flex: 1 1 auto;
   min-width: 0;
+}
+
+/* o objeto 3D da tela: pequeno no celular, maior no computador; entre telas ele se transforma no da tela nova */
+.pagina-topo-ilustracao {
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  object-fit: contain;
+  view-transition-name: ilustracao;
+  filter: drop-shadow(0 6px 10px rgba(17, 60, 52, 0.16));
+}
+
+@media (min-width: 64rem) {
+  .pagina-topo-principal {
+    gap: var(--e-4);
+  }
+
+  .pagina-topo-ilustracao {
+    width: 4.75rem;
+    height: 4.75rem;
+  }
 }
 
 .pagina-topo h1 {
@@ -1726,6 +1755,13 @@ select.entrada {
 
 .estado-texto {
   max-width: 44ch;
+}
+
+.estado-imagem {
+  width: 7rem;
+  height: 7rem;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 14px rgba(17, 60, 52, 0.16));
 }
 
 .estado--erro {

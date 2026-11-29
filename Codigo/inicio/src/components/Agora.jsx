@@ -1,3 +1,4 @@
+import { ILUSTRACOES } from '@ds/ilustracoes.js';
 import { TELAS } from '@ds/navegacao.js';
 import { IconeCheck } from '@ds/Icones.jsx';
 import { pad } from '../utils/hora.js';
@@ -23,7 +24,9 @@ export default function Agora({ item, minutos, total, simples, podeAgenda, aoCon
     const resolvido = total > 0;
     return (
       <section className="agora agora--livre" aria-labelledby="agora-titulo">
-        <span className="agora-selo" aria-hidden="true"><IconeCheck /></span>
+        {resolvido
+          ? <span className="agora-selo" aria-hidden="true"><IconeCheck /></span>
+          : <img className="agora-ilustracao" src={ILUSTRACOES.agenda} alt="" width="560" height="560" />}
         <div className="agora-livre-texto">
           <h2 id="agora-titulo">{resolvido ? 'Tudo feito por hoje' : 'Nada marcado para hoje'}</h2>
           <p>

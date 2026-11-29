@@ -44,6 +44,8 @@ const esquema = new mongoose.Schema(
     criadoPor: { type: String, required: true },
     criadoEm: { type: String, required: true },
     concluidoEm: { type: String, default: null },
+    editadoPor: { type: String, default: null },
+    editadoEm: { type: String, default: null },
   },
   {
     collection: 'tarefasRede',

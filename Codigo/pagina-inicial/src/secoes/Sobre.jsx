@@ -1,5 +1,5 @@
 import { IconeInicio } from '@ds/Icones.jsx';
-import foto from '../imagens/sobre-familia.webp';
+import foto from '@ds/assets/ilustracoes/familia.webp';
 import { LINKS } from '../conteudo.js';
 import { BotaoSeta, BotaoTocar, Selo, SeloFlutuante } from './pecas.jsx';
 

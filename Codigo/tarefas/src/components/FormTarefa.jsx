@@ -19,10 +19,28 @@ function vazio(sugerido) {
   };
 }
 
-/* janela (modal) de criação de tarefa */
-export default function FormTarefa({ idoso, membros, tarefas, aoSalvar, aoFechar }) {
+/* a tarefa salva no formato do formulário (prazo dividido em data e hora) */
+function daTarefa(tarefa) {
+  const [data, hora] = tarefa.prazo.split('T');
+  return {
+    titulo: tarefa.titulo,
+    categoria: tarefa.categoria,
+    responsavelId: tarefa.responsavelId,
+    data,
+    hora: hora.slice(0, 5),
+    observacoes: tarefa.observacoes || '',
+    avisarResponsavel: tarefa.lembretes?.avisarResponsavel ?? true,
+    avisarRedeSeAtrasar: tarefa.lembretes?.avisarRedeSeAtrasar ?? false,
+    itens: tarefa.itensCompra.length
+      ? tarefa.itensCompra.map((i) => ({ nome: i.nome, preco: String(i.preco), comprado: i.comprado }))
+      : [{ nome: '', preco: '' }],
+  };
+}
+
+/* janela (modal) de criação e de edição de tarefa (editando: a tarefa a mudar) */
+export default function FormTarefa({ idoso, membros, tarefas, editando, aoSalvar, aoFechar }) {
   const sugerido = sugerirResponsavel(membros, tarefas);
-  const [t, setT] = useState(() => vazio(sugerido));
+  const [t, setT] = useState(() => (editando ? daTarefa(editando) : vazio(sugerido)));
   const [erros, setErros] = useState({});
   const [salvando, setSalvando] = useState(false);
   const tituloRef = useRef(null);
@@ -53,17 +71,16 @@ export default function FormTarefa({ idoso, membros, tarefas, aoSalvar, aoFechar
 
   async function enviar(e) {
     e.preventDefault();
-    const encontrados = validar(t);
+    const encontrados = validar(t, editando?.prazo);
     setErros(encontrados);
     if (Object.keys(encontrados).length) return;
 
     setSalvando(true);
     const salvou = await aoSalvar({
-      idosoId: idoso.id,
+      ...(editando ? {} : { idosoId: idoso.id, responsavelSugerido: t.responsavelId === sugerido.id }),
       titulo: t.titulo.trim(),
       categoria: t.categoria,
       responsavelId: t.responsavelId,
-      responsavelSugerido: t.responsavelId === sugerido.id,
       prazo: t.data + 'T' + t.hora + ':00',
       observacoes: t.observacoes.trim(),
       lembretes: {
@@ -72,7 +89,7 @@ export default function FormTarefa({ idoso, membros, tarefas, aoSalvar, aoFechar
         avisarRedeSeAtrasar: t.avisarRedeSeAtrasar,
       },
       itensCompra: t.categoria === 'Compra'
-        ? t.itens.map((i) => ({ nome: i.nome.trim(), preco: Number(i.preco), comprado: false }))
+        ? t.itens.map((i) => ({ nome: i.nome.trim(), preco: Number(i.preco), comprado: Boolean(i.comprado) }))
         : [],
     });
     setSalvando(false);
@@ -80,7 +97,8 @@ export default function FormTarefa({ idoso, membros, tarefas, aoSalvar, aoFechar
   }
 
   return (
-    <Dialogo aberto aoFechar={aoFechar} titulo="Nova tarefa" descricao={'Distribua o cuidado de ' + idoso.apelido + ' entre a rede de apoio.'} largo>
+    <Dialogo aberto aoFechar={aoFechar} titulo={editando ? 'Editar tarefa' : 'Nova tarefa'}
+      descricao={editando ? 'As mudanças aparecem para toda a rede de ' + idoso.apelido + '.' : 'Distribua o cuidado de ' + idoso.apelido + ' entre a rede de apoio.'} largo>
       <form className="form-tarefa" onSubmit={enviar} noValidate>
         <label className="campo">
           Título da tarefa
@@ -237,7 +255,7 @@ export default function FormTarefa({ idoso, membros, tarefas, aoSalvar, aoFechar
         <div className="dialogo-botoes">
           <button type="button" className="btn" onClick={aoFechar}>Cancelar</button>
           <button type="submit" className="btn btn-primario" disabled={salvando}>
-            {salvando ? 'Salvando...' : 'Salvar tarefa'}
+            {salvando ? 'Salvando...' : editando ? 'Salvar mudanças' : 'Salvar tarefa'}
           </button>
         </div>
       </form>

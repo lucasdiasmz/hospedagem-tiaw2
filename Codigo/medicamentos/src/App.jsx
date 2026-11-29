@@ -1,3 +1,4 @@
+import { ILUSTRACOES } from '@ds/ilustracoes.js';
 import { useEffect, useState } from 'react';
 import Shell from '@ds/Shell.jsx';
 import Dialogo from '@ds/Dialogo.jsx';
@@ -173,7 +174,7 @@ export default function App() {
 
     return (
         <Shell tela="medicamentos">
-            <PaginaTopo titulo="Medicamentos" subtitulo={subtitulo}>
+            <PaginaTopo ilustracao={ILUSTRACOES.remedios} titulo="Medicamentos" subtitulo={subtitulo}>
                 {podeCadastrar && (
                     <a className="btn btn-suave" href={TELAS.cadastroMedicamentos}>
                         <IconeMais />
@@ -211,7 +212,7 @@ export default function App() {
             )}
 
             {!carregando && !erro && medicamentos.length === 0 && (
-                <Estado titulo="Nenhum medicamento ativo" acao={podeCadastrar && (
+                <Estado imagem={ILUSTRACOES.remedios} titulo="Nenhum medicamento ativo" acao={podeCadastrar && (
                     <a className="btn btn-primario" href={TELAS.cadastroMedicamentos}><IconeMais />Cadastrar o primeiro</a>
                 )}>
                     <p>{podeCadastrar

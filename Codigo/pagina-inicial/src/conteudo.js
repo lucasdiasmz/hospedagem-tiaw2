@@ -1,10 +1,10 @@
 /* Textos da página inicial, separados do layout */
 import { IconeContraste, IconeCuidadores, IconeEscudo, IconeLetra, IconeLinhaDoTempo, IconePerfis, IconeTarefas } from '@ds/Icones.jsx';
 import { TELAS } from '@ds/navegacao.js';
-import objetoAgenda from './imagens/objeto-agenda.webp';
-import objetoCuidadores from './imagens/objeto-cuidadores.webp';
-import objetoRemedios from './imagens/objeto-remedios.webp';
-import objetoTarefas from './imagens/objeto-tarefas.webp';
+import objetoAgenda from '@ds/assets/ilustracoes/agenda.webp';
+import objetoCuidadores from '@ds/assets/ilustracoes/cuidadores.webp';
+import objetoRemedios from '@ds/assets/ilustracoes/remedios.webp';
+import objetoTarefas from '@ds/assets/ilustracoes/tarefas.webp';
 import telaAgenda from './imagens/tela-agenda.webp';
 import telaCuidadores from './imagens/tela-cuidadores.webp';
 import telaInicio from './imagens/tela-inicio.webp';

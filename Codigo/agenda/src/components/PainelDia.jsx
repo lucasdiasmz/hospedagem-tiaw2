@@ -1,3 +1,4 @@
+import { ILUSTRACOES } from '@ds/ilustracoes.js';
 import { Fragment, useEffect, useState } from 'react';
 import { dataCompacta, dataCurta, descreverRecorrencia, diaRelativo, hoje, horaAgora, somarDias } from '../utils/datas.js';
 import { ICONES_TIPO, IconeRepetir, SetaDireita, SetaEsquerda } from './Icones.jsx';
@@ -61,6 +62,7 @@ export default function PainelDia({
 
         {carregado && eventos.length === 0 ? (
           <div className="painel-vazio">
+            <img className="estado-imagem" src={ILUSTRACOES.agenda} alt="" width="560" height="560" />
             <p>Nenhum compromisso neste dia.</p>
             {aoNovo && <button type="button" className="link-acao" onClick={aoNovo}>Adicionar compromisso</button>}
           </div>

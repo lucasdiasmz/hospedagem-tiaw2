@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { IconeCheck } from '@ds/Icones.jsx';
+import { IconeCheck, IconeLapis } from '@ds/Icones.jsx';
 import { atrasada, dinheiro, formatarPrazo, grupoDoPrazo, nomeCurto } from '../utils/tarefas.js';
 import { SetaBaixo } from './Icones.jsx';
+import { ILUSTRACOES } from '@ds/ilustracoes.js';
 
 /* Tarefas abertas agrupadas pelo prazo (o que é mais urgente primeiro) e as concluídas recolhidas no fim.
    Cada linha: concluir com um toque, título, e prazo / responsável / categoria numa linha só. */
@@ -13,7 +14,7 @@ const GRUPOS = [
   { id: 'depois', titulo: 'Próximos dias' },
 ];
 
-function Tarefa({ t, membro, podeMudar, aberta, aoAbrir, aoMudarStatus }) {
+function Tarefa({ t, membro, podeMudar, podeEditar, aberta, aoAbrir, aoMudarStatus, aoEditar }) {
   const feita = t.status === 'concluido';
   const total = t.itensCompra.reduce((s, i) => s + i.preco, 0);
   const atraso = atrasada(t);
@@ -60,14 +61,21 @@ function Tarefa({ t, membro, podeMudar, aberta, aoAbrir, aoMudarStatus }) {
               </div>
               {t.concluidoEm && <div><dt>Concluída em</dt><dd>{formatarPrazo(t.concluidoEm)}</dd></div>}
             </dl>
-            {podeMudar && !feita && (
+            {(podeEditar || (podeMudar && !feita)) && (
               <div className="acoes">
-                {t.status === 'a_fazer'
-                  ? <button type="button" className="btn" onClick={() => aoMudarStatus(t, 'em_andamento')}>Começar</button>
-                  : <button type="button" className="btn" onClick={() => aoMudarStatus(t, 'a_fazer')}>Ainda não comecei</button>}
-                <button type="button" className="btn btn-primario" onClick={() => aoMudarStatus(t, 'concluido')}>
-                  <IconeCheck />Concluir
-                </button>
+                {podeEditar && (
+                  <button type="button" className="btn" onClick={() => aoEditar(t)}><IconeLapis />Editar</button>
+                )}
+                {podeMudar && !feita && (
+                  <>
+                    {t.status === 'a_fazer'
+                      ? <button type="button" className="btn" onClick={() => aoMudarStatus(t, 'em_andamento')}>Começar</button>
+                      : <button type="button" className="btn" onClick={() => aoMudarStatus(t, 'a_fazer')}>Ainda não comecei</button>}
+                    <button type="button" className="btn btn-primario" onClick={() => aoMudarStatus(t, 'concluido')}>
+                      <IconeCheck />Concluir
+                    </button>
+                  </>
+                )}
               </div>
             )}
           </div>
@@ -77,7 +85,7 @@ function Tarefa({ t, membro, podeMudar, aberta, aoAbrir, aoMudarStatus }) {
   );
 }
 
-export default function ListaTarefas({ tarefas, membros, carregando, podeMudar, podeCriar, aoMudarStatus }) {
+export default function ListaTarefas({ tarefas, membros, carregando, podeMudar, podeEditar, podeCriar, somenteVer, aoMudarStatus, aoEditar }) {
   const [aberta, setAberta] = useState(null);
   const membro = (id) => membros.find((m) => m.id === id);
   const abertas = tarefas.filter((t) => t.status !== 'concluido').sort((a, b) => a.prazo.localeCompare(b.prazo));
@@ -85,8 +93,8 @@ export default function ListaTarefas({ tarefas, membros, carregando, podeMudar, 
     .sort((a, b) => (b.concluidoEm || b.prazo).localeCompare(a.concluidoEm || a.prazo));
 
   const linha = (t) => (
-    <Tarefa key={t.id} t={t} membro={membro(t.responsavelId)} podeMudar={podeMudar} aberta={aberta === t.id}
-      aoAbrir={() => setAberta(aberta === t.id ? null : t.id)} aoMudarStatus={aoMudarStatus} />
+    <Tarefa key={t.id} t={t} membro={membro(t.responsavelId)} podeMudar={podeMudar} podeEditar={podeEditar} aberta={aberta === t.id}
+      aoAbrir={() => setAberta(aberta === t.id ? null : t.id)} aoMudarStatus={aoMudarStatus} aoEditar={aoEditar} />
   );
 
   if (carregando) return <div className="esqueleto tarefas-esqueleto" aria-hidden="true" />;
@@ -97,8 +105,11 @@ export default function ListaTarefas({ tarefas, membros, carregando, podeMudar, 
 
       {abertas.length === 0 && (
         <div className="tarefas-vazio">
+          <img className="estado-imagem" src={ILUSTRACOES.tarefas} alt="" width="560" height="560" />
           <strong>Nenhuma tarefa em aberto.</strong>
-          <p>{podeCriar ? 'Crie uma tarefa e escolha quem da rede vai cuidar dela.' : 'Quando alguém passar uma tarefa para você, ela aparece aqui.'}</p>
+          <p>{podeCriar ? 'Crie uma tarefa e escolha quem da rede vai cuidar dela.'
+            : somenteVer ? 'Quando a família ou um cuidador marcar algo para fazer por você, aparece aqui.'
+              : 'Quando alguém passar uma tarefa para você, ela aparece aqui.'}</p>
         </div>
       )}
 

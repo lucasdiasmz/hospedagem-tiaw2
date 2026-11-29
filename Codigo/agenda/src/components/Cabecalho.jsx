@@ -1,4 +1,5 @@
 import { IconeMais } from '@ds/Icones.jsx';
+import { ILUSTRACOES } from '@ds/ilustracoes.js';
 import { nomeDoMes } from '../utils/datas.js';
 
 const RESUMO = [
@@ -17,22 +18,25 @@ const VISOES = [
 export default function Cabecalho({ idoso, mes, resumo, visao, aoMudarVisao, aoHoje, aoNovo, rotuloNovo = 'Novo compromisso' }) {
   return (
     <header className="cabecalho">
-      <div className="cabecalho-titulo">
-        <h1>Agenda</h1>
-        <p className="cabecalho-sub">
-          {idoso ? <>Compromissos de <strong>{idoso.nome}</strong></> : 'Compromissos da semana e do mês'}
-        </p>
-        <ul className="resumo-linha" aria-label={'Resumo de ' + nomeDoMes(mes)} aria-live="polite">
-          {RESUMO.map(({ tipo, um, varios }) => {
-            const n = resumo?.[tipo];
-            return (
-              <li key={tipo} className={'resumo-item ' + tipo + (n === 0 ? ' zerado' : '')}>
-                <span className="ponto" aria-hidden="true"></span>
-                <strong>{n ?? '–'}</strong> {n === 1 ? um : varios}
-              </li>
-            );
-          })}
-        </ul>
+      <div className="pagina-topo-principal">
+        <img className="pagina-topo-ilustracao" src={ILUSTRACOES.agenda} alt="" width="560" height="560" />
+        <div className="cabecalho-titulo">
+          <h1>Agenda</h1>
+          <p className="cabecalho-sub">
+            {idoso ? <>Compromissos de <strong>{idoso.nome}</strong></> : 'Compromissos da semana e do mês'}
+          </p>
+          <ul className="resumo-linha" aria-label={'Resumo de ' + nomeDoMes(mes)} aria-live="polite">
+            {RESUMO.map(({ tipo, um, varios }) => {
+              const n = resumo?.[tipo];
+              return (
+                <li key={tipo} className={'resumo-item ' + tipo + (n === 0 ? ' zerado' : '')}>
+                  <span className="ponto" aria-hidden="true"></span>
+                  <strong>{n ?? '–'}</strong> {n === 1 ? um : varios}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       </div>
 
       <div className="cabecalho-acoes">

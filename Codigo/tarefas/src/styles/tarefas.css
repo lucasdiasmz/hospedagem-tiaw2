@@ -598,3 +598,8 @@
     grid-template-columns: minmax(0, 1fr) minmax(17rem, 22rem);
   }
 }
+
+/* lista vazia: a prancheta 3D acima do aviso */
+.tarefas-vazio .estado-imagem {
+  margin: 0 auto var(--e-2);
+}

@@ -1,3 +1,4 @@
+import { ILUSTRACOES } from '@ds/ilustracoes.js';
 import { useEffect, useState } from 'react';
 import Shell from '@ds/Shell.jsx';
 import Dialogo from '@ds/Dialogo.jsx';
@@ -123,7 +124,7 @@ export default function Lista() {
 
     return (
         <Shell tela="cuidadores" livre>
-            <PaginaTopo titulo="Cuidadores" subtitulo="Encontre profissionais pela região, pelo serviço e pelos dias.">
+            <PaginaTopo ilustracao={ILUSTRACOES.cuidadores} titulo="Cuidadores" subtitulo="Encontre profissionais pela região, pelo serviço e pelos dias.">
                 <div className="busca-linha">
                     <div className="busca">
                         <IconeBusca />
@@ -191,7 +192,7 @@ export default function Lista() {
                     </div>
 
                     {filtrados.length === 0 ? (
-                        <Estado titulo="Ninguém com esses filtros" acao={
+                        <Estado imagem={ILUSTRACOES.cuidadores} titulo="Ninguém com esses filtros" acao={
                             <button type="button" className="btn" onClick={() => { setFiltros(FILTROS_VAZIOS); setBusca(''); }}>Limpar busca e filtros</button>
                         }>
                             <p>Tente outro dia da semana ou um valor por dia maior.</p>

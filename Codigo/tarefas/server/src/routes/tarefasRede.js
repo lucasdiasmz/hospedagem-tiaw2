@@ -1,13 +1,13 @@
 import { Router } from 'express';
 import { idososDoUsuario, membrosDaRede, temAcesso } from '../../../../auth/acesso.js';
-import { MSG_SEM_ACESSO, MSG_SEM_PERMISSAO, exigirPapel } from '../../../../auth/express.js';
+import { MSG_SEM_ACESSO, exigirPapel } from '../../../../auth/express.js';
 import { repo } from '../repo.js';
 import TarefaRede from '../models/TarefaRede.js';
 
 const rotas = Router();
 
-/* o idoso não usa esta tela */
-rotas.use(exigirPapel(['cliente', 'cuidador']));
+/* o idoso só vê as tarefas da própria rede; criar, editar e mudar o andamento é do familiar e do cuidador */
+const QUEM_EDITA = ['cliente', 'cuidador'];
 
 /* próximo id no formato do JSON: trd-1, trd-2... */
 async function proximoId() {
@@ -44,7 +44,7 @@ rotas.get('/', async (req, res, next) => {
 });
 
 /* POST /tarefas-rede  (toda tarefa nova começa em "a_fazer") */
-rotas.post('/', exigirPapel(['cliente']), async (req, res, next) => {
+rotas.post('/', exigirPapel(QUEM_EDITA), async (req, res, next) => {
   try {
     const { id, _id, status, concluidoEm, ...dados } = req.body;
     if (!(await temAcesso(repo, req.usuario, dados.idosoId))) return res.status(403).json({ erro: MSG_SEM_ACESSO });
@@ -60,22 +60,38 @@ rotas.post('/', exigirPapel(['cliente']), async (req, res, next) => {
   }
 });
 
+/* campos que a edição pode trocar; status, autor e datas de criação ficam como estão */
+const EDITAVEIS = ['titulo', 'categoria', 'responsavelId', 'prazo', 'observacoes', 'lembretes', 'itensCompra'];
+
 /*
   PATCH /tarefas-rede/:id
-  { "status": "em_andamento" }          muda de aba
+  { "status": "em_andamento" }          muda o andamento
   { "itensComprados": [0, 2] }          marca itens da lista de compras como comprados
+  { "titulo": "...", "prazo": "..." }   edita a tarefa (qualquer campo de EDITAVEIS)
   Quando todos os itens de uma compra ficam comprados, a tarefa é concluída sozinha.
 */
-rotas.patch('/:id', async (req, res, next) => {
+rotas.patch('/:id', exigirPapel(QUEM_EDITA), async (req, res, next) => {
   try {
     const { status, itensComprados } = req.body;
-    if (status === undefined && itensComprados === undefined) {
-      return res.status(400).json({ erro: 'Informe "status" ou "itensComprados".' });
+    const edicao = Object.fromEntries(EDITAVEIS.filter((c) => req.body[c] !== undefined).map((c) => [c, req.body[c]]));
+    if (status === undefined && itensComprados === undefined && !Object.keys(edicao).length) {
+      return res.status(400).json({ erro: 'Informe o que mudar na tarefa.' });
     }
 
     const tarefa = await TarefaRede.findOne({ id: String(req.params.id) });
     if (!tarefa || !(await temAcesso(repo, req.usuario, tarefa.idosoId))) return res.status(404).json({ erro: 'Tarefa não encontrada.' });
-    if (req.papel === 'cuidador' && tarefa.responsavelId !== req.usuario.id) return res.status(403).json({ erro: MSG_SEM_PERMISSAO });
+
+    if (Object.keys(edicao).length) {
+      if (edicao.responsavelId !== undefined) {
+        const rede = await membrosDaRede(repo, await repo.buscar('idosos', tarefa.idosoId));
+        if (!rede.some((m) => m.id === edicao.responsavelId)) return res.status(400).json({ erro: 'Escolha alguém da rede de apoio.' });
+        edicao.responsavelSugerido = false;
+      }
+      tarefa.set(edicao);
+      if (tarefa.categoria !== 'Compra') tarefa.itensCompra = [];
+      tarefa.editadoPor = req.usuario.id;
+      tarefa.editadoEm = agoraIso();
+    }
 
     if (itensComprados !== undefined) {
       if (!Array.isArray(itensComprados)) {

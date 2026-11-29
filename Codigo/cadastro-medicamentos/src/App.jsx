@@ -1,3 +1,4 @@
+import { ILUSTRACOES } from '@ds/ilustracoes.js';
 import { useEffect, useRef, useState } from 'react';
 import Shell from '@ds/Shell.jsx';
 import Toast from '@ds/Toast.jsx';
@@ -81,6 +82,7 @@ export default function App() {
   return (
     <Shell tela="medicamentos" permissao="cadastro-medicamentos">
       <PaginaTopo
+        ilustracao={ILUSTRACOES.remedios}
         titulo="Cadastro de medicamentos"
         subtitulo="As doses aparecem na tela de Medicamentos e no Início."
       >

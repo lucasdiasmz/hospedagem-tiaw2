@@ -4,11 +4,12 @@ import Toast from '@ds/Toast.jsx';
 import { AvisoEspera, Estado, PaginaTopo } from '@ds/Componentes.jsx';
 import { IconeMais } from '@ds/Icones.jsx';
 import { TELAS } from '@ds/navegacao.js';
+import { ILUSTRACOES } from '@ds/ilustracoes.js';
 import DivisaoCuidado from './components/DivisaoCuidado.jsx';
 import FormTarefa from './components/FormTarefa.jsx';
 import ListaCompras from './components/ListaCompras.jsx';
 import ListaTarefas from './components/ListaTarefas.jsx';
-import { criarTarefa, listarIdosos, listarTarefas, marcarComprados, mudarStatus } from './services/api.js';
+import { criarTarefa, editarTarefa, listarIdosos, listarTarefas, marcarComprados, mudarStatus } from './services/api.js';
 import { NOME_STATUS, atrasada } from './utils/tarefas.js';
 import { usePermissoes } from '@ds/permissoes.js';
 
@@ -20,17 +21,21 @@ export default function App() {
   const [carregando, setCarregando] = useState(true);
   const [erroApi, setErroApi] = useState('');
   const [idosos, setIdosos] = useState([]);
-  const [eu, setEu] = useState(null);
   const [idosoId, setIdosoId] = useState(null);
   const [criando, setCriando] = useState(false);
+  /* a tarefa aberta no formulário de edição */
+  const [editando, setEditando] = useState(null);
   const [aviso, setAviso] = useState(null);
 
   const idoso = idosos.find((i) => i.id === idosoId);
   const membros = idoso?.membros || [];
-  /* familiar vê e cria todas; cuidador vê só as tarefas em que é o responsável */
-  const { pode } = usePermissoes();
+  /* toda a rede do idoso vê as mesmas tarefas; familiar e cuidador criam, editam e concluem;
+     o idoso só acompanha (a API recusa qualquer mudança vinda dele) */
+  const { pode, perfil } = usePermissoes();
+  const somenteVer = perfil === 'idoso';
   const podeCriar = pode('tarefas.criar') && Boolean(idoso);
-  const doIdoso = tarefas.filter((t) => t.idosoId === idosoId && (pode('tarefas.todas') || t.responsavelId === eu));
+  const podeEditar = pode('tarefas.editar');
+  const doIdoso = tarefas.filter((t) => t.idosoId === idosoId);
   const pendentes = doIdoso.filter((t) => t.status !== 'concluido').length;
   const atrasadas = doIdoso.filter(atrasada).length;
   const concluidas = doIdoso.length - pendentes;
@@ -39,7 +44,6 @@ export default function App() {
   useEffect(() => {
     Promise.all([listarIdosos(), listarTarefas()])
       .then(([rede, lista]) => {
-        setEu(rede.eu);
         setIdosos(rede.idosos);
         setIdosoId(rede.idosos[0]?.id || null);
         setTarefas(lista);
@@ -63,6 +67,18 @@ export default function App() {
       const criada = await criarTarefa(tarefa);
       setTarefas((lista) => [...lista, criada]);
       avisar('Tarefa criada: ' + criada.titulo);
+      return true;
+    } catch (e) {
+      avisar('Não foi possível salvar: ' + e.message, 'erro');
+      return false;
+    }
+  }
+
+  async function salvarEdicao(dados) {
+    try {
+      const salva = await editarTarefa(editando.id, dados);
+      trocar(salva);
+      avisar('Tarefa atualizada: ' + salva.titulo);
       return true;
     } catch (e) {
       avisar('Não foi possível salvar: ' + e.message, 'erro');
@@ -95,15 +111,18 @@ export default function App() {
     }
   }
 
-  const fecharForm = useCallback(() => setCriando(false), []);
+  const fecharForm = useCallback(() => { setCriando(false); setEditando(null); }, []);
 
   return (
     <Shell tela="tarefas">
       <PaginaTopo
+        ilustracao={ILUSTRACOES.tarefas}
         titulo="Tarefas"
-        subtitulo={idoso
-          ? 'Os cuidados de ' + idoso.apelido + ' divididos entre a família e os cuidadores.'
-          : 'Divida os cuidados entre a família e os cuidadores.'}
+        subtitulo={somenteVer
+          ? 'O que a sua família e os cuidadores estão fazendo por você.'
+          : idoso
+            ? 'Os cuidados de ' + idoso.apelido + ' divididos entre a família e os cuidadores.'
+            : 'Divida os cuidados entre a família e os cuidadores.'}
       >
         {podeCriar && (
           <button type="button" className="btn btn-primario botao-nova" onClick={() => setCriando(true)}>
@@ -154,11 +173,14 @@ export default function App() {
               membros={membros}
               carregando={carregando}
               podeMudar={podeMudar}
+              podeEditar={podeEditar}
               podeCriar={podeCriar}
+              somenteVer={somenteVer}
               aoMudarStatus={alterarStatus}
+              aoEditar={setEditando}
             />
             <aside className="tarefas-lado" aria-label="Compras e divisão">
-              <ListaCompras key={idosoId} tarefas={doIdoso} podeCriar={podeCriar} aoComprar={comprar} />
+              <ListaCompras key={idosoId} tarefas={doIdoso} podeCriar={podeCriar} podeComprar={pode('tarefas.compras')} aoComprar={comprar} />
               {/* a divisão conta a rede inteira, senão cada perfil vê só a sua parte */}
               <DivisaoCuidado membros={membros} tarefas={tarefas.filter((t) => t.idosoId === idosoId)} />
             </aside>
@@ -179,6 +201,18 @@ export default function App() {
           membros={membros}
           tarefas={doIdoso}
           aoSalvar={cadastrar}
+          aoFechar={fecharForm}
+        />
+      )}
+
+      {editando && podeEditar && (
+        <FormTarefa
+          key={editando.id}
+          idoso={idoso}
+          membros={membros}
+          tarefas={doIdoso}
+          editando={editando}
+          aoSalvar={salvarEdicao}
           aoFechar={fecharForm}
         />
       )}

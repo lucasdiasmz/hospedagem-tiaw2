@@ -181,6 +181,15 @@
   height: 1.5rem;
 }
 
+/* dia sem cuidados: o calendário 3D no lugar do selo */
+.agora-ilustracao {
+  flex: none;
+  width: 4.5rem;
+  height: 4.5rem;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 12px rgba(17, 60, 52, 0.18));
+}
+
 .agora--livre h2 {
   font-size: var(--t-lg);
 }
@@ -396,6 +405,31 @@
   margin-top: 2px;
   color: var(--tinta-2);
   font-size: var(--t-sm);
+}
+
+/* a foto da família ocupa o espaço livre do cartão, logo acima dos botões */
+.apoio-rede-foto {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  margin-top: var(--e-4);
+  border-radius: var(--r-md);
+  object-fit: cover;
+  object-position: 50% 40%;
+}
+
+@media (min-width: 64rem) {
+  .apoio-rede-foto {
+    flex: 1 1 8rem;
+    min-height: 8rem;
+    max-height: 16rem;
+    aspect-ratio: auto;
+    margin-top: auto;
+  }
+
+  .apoio-rede-foto + .apoio-rede-botoes {
+    margin-top: 0;
+  }
 }
 
 .apoio-rede-botoes {
