@@ -131,7 +131,7 @@
   min-height: 5rem;
   padding: var(--e-3);
   border-radius: var(--r-lg);
-  border: 1.5px solid var(--linha);
+  border: var(--borda) solid var(--linha);
   background: var(--superficie);
   text-align: left;
   transition: border-color 0.15s, transform 0.2s var(--ease);
@@ -215,7 +215,7 @@
   place-items: center;
   height: var(--toque);
   border-radius: var(--r-sm);
-  border: 1.5px solid var(--linha-forte);
+  border: var(--borda) solid var(--linha-forte);
   background: var(--superficie);
   font-size: var(--t-sm);
   font-weight: 700;
