@@ -1,27 +1,25 @@
-import { IconeInicio } from '@ds/Icones.jsx';
-import foto from '@ds/assets/ilustracoes/familia.webp';
+import foto from '@ds/assets/hero-cuidador.webp';
 import { LINKS } from '../conteudo.js';
-import { BotaoSeta, BotaoTocar, Selo, SeloFlutuante } from './pecas.jsx';
+import { BotaoSeta } from './pecas.jsx';
 
-export default function Sobre({ aoVerDemo }) {
+export default function Sobre() {
   return (
     <section id="sobre" className="sobre" aria-labelledby="titulo-sobre">
-      <div className="largura sobre-grade">
-        <div className="sobre-foto">
-          <img src={foto} width="1200" height="812" loading="lazy" alt="Duas mulheres no sofá de casa, rindo enquanto olham um tablet" />
-          <SeloFlutuante className="flutuante--sobre" Icone={IconeInicio} titulo="Feito na PUC Minas" texto="Engenharia de Software, 2026" />
-        </div>
-        <div className="sobre-texto">
-          <Selo>Sobre o AcessaMob</Selo>
-          <h2 id="titulo-sobre">Uma rede de apoio <span className="realce">para quem cuida</span></h2>
-          <p>
-            Cuidar de alguém costuma sobrar para uma pessoa só. O AcessaMob divide remédios, consultas e tarefas entre a
-            família e os cuidadores, e deixa registrado o que aconteceu no dia.
-          </p>
-          <div className="acoes">
-            <BotaoSeta href={LINKS.cuidador}>Sou cuidador(a)</BotaoSeta>
-            <BotaoTocar aoClicar={aoVerDemo} titulo="Conheça as telas" detalhe="Demonstração" />
+      <div className="largura">
+        <div className="sobre-caixa">
+          <div className="sobre-texto">
+            <h2 id="titulo-sobre">Cuidar costuma sobrar para uma pessoa só</h2>
+            <p>
+              O AcessaMob nasceu para dividir esse peso: remédios, consultas e tarefas entre a família e os cuidadores, com o dia
+              registrado. Os dados de saúde ficam só com quem foi convidado para a rede.
+            </p>
+            <p>
+              Faltou gente? Procure cuidadores por bairro, serviço e dia, veja o valor e o que outras famílias escreveram, e combine
+              direto pelo WhatsApp.
+            </p>
+            <BotaoSeta href={LINKS.cuidador} className="">Sou cuidador(a)</BotaoSeta>
           </div>
+          <img src={foto} width="960" height="1118" loading="lazy" alt="Cuidador sorrindo, de uniforme verde-claro, com as mãos no estetoscópio" />
         </div>
       </div>
     </section>
