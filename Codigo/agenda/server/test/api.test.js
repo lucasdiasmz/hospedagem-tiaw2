@@ -69,26 +69,30 @@ test('agenda do mês expande os eventos recorrentes e resume por tipo', async ()
   const { status, corpo } = await api('GET', '/idosos/ido-1/agenda/2026-10');
   assert.equal(status, 200);
 
-  /* Losartana todo dia de 27 a 31 (5), exame, consulta e visita no dia 27, consulta no 28, exame no 30 */
-  assert.equal(corpo.eventos.length, 10);
+  /* Losartana todo dia de 27 a 31 (5), exame, consulta e visita no dia 27, consulta no 28, exame no 30;
+     fora os remédios que só estão no cadastro (Metformina e Sinvastatina) */
+  const daAgenda = corpo.eventos.filter((e) => e.eventoId);
+  assert.equal(daAgenda.length, 10);
+  assert.deepEqual([...new Set(corpo.eventos.filter((e) => !e.eventoId).map((e) => e.titulo.split(' ')[0]))].sort(), ['Metformina', 'Sinvastatina']);
   assert.deepEqual(corpo.resumo, { consulta: 2, exame: 2, visita: 1, medicamento: 3 });
 
   const ordem = corpo.eventos.map((e) => e.data + e.horario);
   assert.deepEqual(ordem, [...ordem].sort());
 
-  const dia27 = corpo.eventos.filter((e) => e.data === '2026-10-27').map((e) => e.horario);
+  const dia27 = daAgenda.filter((e) => e.data === '2026-10-27').map((e) => e.horario);
   assert.deepEqual(dia27, ['08:00', '09:00', '10:30', '15:00']);
 
   const losartana = (data) => corpo.eventos.find((e) => e.chave === 'evt-1@' + data);
   assert.equal(losartana('2026-10-27').status, 'concluido', 'dia de início guarda o status do evento');
   assert.equal(losartana('2026-10-28').status, 'confirmado', 'repetições começam confirmadas');
-  assert.equal(corpo.eventos.find((e) => e.data === '2026-10-26'), undefined, 'nada antes da data de início');
+  assert.equal(daAgenda.find((e) => e.data === '2026-10-26'), undefined, 'nada antes da data de início');
 
   /* visita semanal às terças: 4 em novembro de 2026 */
   const nov = (await api('GET', '/idosos/ido-1/agenda/2026-11')).corpo;
   assert.deepEqual(nov.eventos.filter((e) => e.tipo === 'visita').map((e) => e.data),
     ['2026-11-03', '2026-11-10', '2026-11-17', '2026-11-24']);
-  assert.equal(nov.eventos.filter((e) => e.tipo === 'medicamento').length, 30);
+  assert.equal(nov.eventos.filter((e) => e.eventoId === 'evt-1').length, 30);
+  assert.equal(nov.eventos.filter((e) => e.tipo === 'medicamento').length, 90);
 
   assert.equal((await api('GET', '/idosos/ido-1/agenda/2026-13')).status, 400);
   assert.equal((await api('GET', '/idosos/ido-1/agenda/outubro')).status, 400);
@@ -102,6 +106,32 @@ test('remédio registrado como feito na tela inicial aparece concluído na agend
   const { eventos } = (await api('GET', '/idosos/ido-1/agenda/2026-10')).corpo;
   assert.equal(eventos.find((e) => e.chave === 'evt-1@2026-10-28').status, 'concluido');
   assert.equal(eventos.find((e) => e.chave === 'evt-1@2026-10-29').status, 'confirmado');
+});
+
+test('remédio da agenda segue o cadastro: horários, dias e pausa', async () => {
+  const losartana = async () => (await api('GET', '/idosos/ido-1/agenda/2026-11')).corpo.eventos.filter((e) => e.eventoId === 'evt-1');
+  await repo.atualizar('medicamentos', 'med-1', { horarios: ['09:00', '21:00'], diasSemana: ['seg'] });
+  const doDia2 = (await losartana()).filter((e) => e.data === '2026-11-02');
+  assert.deepEqual(doDia2.map((e) => e.horario), ['09:00', '21:00']);
+  assert.equal(new Set(doDia2.map((e) => e.chave)).size, 2);
+  assert.equal((await losartana()).some((e) => e.data === '2026-11-03'), false);
+
+  await repo.atualizar('medicamentos', 'med-1', { ativo: false });
+  assert.equal((await losartana()).length, 0);
+});
+
+test('concluir e reabrir na agenda grava e apaga o registro que o Início lê', async () => {
+  const { id } = (await api('POST', '/idosos/ido-1/eventos', NOVO)).corpo;
+  const registro = async () => (await repo.listar('registros', { idosoId: 'ido-1', itemId: id }))[0];
+  await api('PATCH', `/idosos/ido-1/eventos/${id}`, { status: 'concluido' });
+  assert.equal((await registro()).status, 'feito');
+  await api('PATCH', `/idosos/ido-1/eventos/${id}`, { status: 'confirmado' });
+  assert.equal(await registro(), undefined);
+
+  /* feito no Início aparece concluído na agenda, mesmo sem cadastro de origem */
+  await repo.salvarRegistro({ idosoId: 'ido-1', data: NOVO.data, tipo: 'consulta', itemId: id, horarioPrevisto: NOVO.horario }, { status: 'feito' });
+  const { eventos } = (await api('GET', '/idosos/ido-1/agenda/2026-11')).corpo;
+  assert.equal(eventos.find((e) => e.eventoId === id).status, 'concluido');
 });
 
 test('próximos compromissos ignoram rotina e cancelados', async () => {
