@@ -115,7 +115,7 @@
   .semana-eventos .chip.rotina {
     border-radius: var(--r-pilula);
     background: var(--superficie);
-    box-shadow: inset 0 0 0 1px var(--linha), inset 3px 0 0 var(--tipo);
+    box-shadow: inset 0 0 0 1px var(--linha);
   }
 
   /* largura do próprio texto: o visto de concluído fica ao lado, dentro do chip */

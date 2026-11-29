@@ -661,7 +661,7 @@ fieldset.campo {
   min-height: 2.75rem;
   padding: var(--e-2) var(--e-4);
   border-radius: var(--r-pilula);
-  border: 1.5px solid var(--linha-forte);
+  border: var(--borda) solid var(--linha-forte);
   font-weight: 600;
   cursor: pointer;
 }
@@ -704,7 +704,7 @@ fieldset.campo {
   place-items: center;
   height: var(--toque);
   border-radius: var(--r-sm);
-  border: 1.5px solid var(--linha-forte);
+  border: var(--borda) solid var(--linha-forte);
   font-weight: 600;
   cursor: pointer;
 }
