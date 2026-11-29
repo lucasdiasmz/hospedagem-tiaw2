@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import Acessibilidade from '@ds/Acessibilidade.jsx';
 import { TELAS } from '@ds/navegacao.js';
 import { buscarIdosos, guardarIdosoEscolhido, sair } from '@ds/sessao.js';
 import logo from '@ds/assets/logo-acessamob.png';
@@ -59,7 +58,6 @@ export default function Escolher() {
           <img src={logo} alt="" width="44" height="44" />
           <span className="bv-nome">AcessaMob</span>
         </a>
-        <div className="bv-acess"><Acessibilidade compacta /></div>
       </header>
 
       <main className="escolha-palco">

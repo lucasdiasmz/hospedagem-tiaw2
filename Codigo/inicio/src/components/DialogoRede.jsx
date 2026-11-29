@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import Dialogo from '@ds/Dialogo.jsx';
-import { IconeCheck, IconePerfis, IconeTelefone } from '@ds/Icones.jsx';
+import { IconePerfis, IconeTelefone } from '@ds/Icones.jsx';
 import { linkWhatsApp } from './Rede.jsx';
 
 const iniciais = (nome = '') => nome.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
 
 /* Quem está na rede de apoio, com ligar e WhatsApp a um toque.
    Quem cadastrou a pessoa (e a própria pessoa idosa) pode tirar alguém; qualquer um pode sair. */
-export default function DialogoRede({ aberto, aoFechar, idoso, rede, euId, perfil, aoConvidar, aoUsarCodigo, aoRemover }) {
+export default function DialogoRede({ aberto, aoFechar, idoso, rede, euId, perfil, aoConvidar, aoRemover }) {
   const [confirmar, setConfirmar] = useState(null);
   const [erro, setErro] = useState('');
   const eu = rede.find((m) => m.id === euId);
@@ -70,10 +70,11 @@ export default function DialogoRede({ aberto, aoFechar, idoso, rede, euId, perfi
         })}
       </ul>
       {erro && <p className="erro-form" role="alert">{erro}</p>}
-      <div className="dialogo-botoes">
-        <button type="button" className="btn" onClick={aoUsarCodigo}><IconeCheck />Tenho um código</button>
-        {aoConvidar && <button type="button" className="btn btn-primario" onClick={aoConvidar}><IconePerfis />Convidar alguém</button>}
-      </div>
+      {aoConvidar && (
+        <div className="dialogo-botoes">
+          <button type="button" className="btn btn-primario" onClick={aoConvidar}><IconePerfis />Convidar alguém</button>
+        </div>
+      )}
     </Dialogo>
   );
 }

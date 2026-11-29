@@ -19,7 +19,8 @@ const TELAS = {
 const ACOES = {
   idoso: [
     'medicamentos.registrar',
-    'inicio.concluir', 'inicio.ajuda', 'rede.convidar',
+    /* o idoso não convida: ele passa o código dele (tela Vincular) */
+    'inicio.concluir', 'inicio.ajuda',
     'cuidadores.solicitar', 'cuidadores.avaliar',
   ],
   cliente: [

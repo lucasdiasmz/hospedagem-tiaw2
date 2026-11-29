@@ -34,10 +34,6 @@ const DIAS = [
 ];
 
 const LIGACAO = {
-  idoso: [
-    { id: 'novo', rotulo: 'Começar do zero' },
-    { id: 'codigo', rotulo: 'Tenho um código da família' },
-  ],
   cliente: [
     { id: 'novo', rotulo: 'Cadastrar a pessoa' },
     { id: 'codigo', rotulo: 'Tenho o código do idoso' },
@@ -71,7 +67,8 @@ export default function Passo3({ perfil, primeiroNome, p, mudar, erros, tituloRe
       </p>
 
       <div className={'formulario' + (perfil === 'cuidador' ? ' bv-quatro' : '')}>
-        {perfil !== 'cuidador' && (
+        {/* o idoso não escolhe: ele é quem tem o código (tela Vincular) */}
+        {perfil === 'cliente' && (
           <Opcoes legenda="Como quer começar?" tipo="radio" nome="ligacao" opcoes={LIGACAO[perfil]}
             marcada={(id) => p.ligacao === id} aoMudar={(id) => mudar('ligacao', id)} />
         )}

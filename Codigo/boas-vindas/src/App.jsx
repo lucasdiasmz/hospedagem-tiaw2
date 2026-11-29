@@ -121,8 +121,8 @@ export default function App() {
         </a>
         <p className="bv-slogan">Mais cuidado, <span>todos os dias.</span></p>
         <div className="bv-foto" aria-hidden="true"><img src={foto} alt="" width="960" height="1118" /></div>
-        {/* antes a letra maior só aparecia no fim do cadastro */}
-        <div className="bv-acess"><Acessibilidade compacta /></div>
+        {/* letra maior e alto contraste: só em Criar conta (no resto do site, na lateral do Início) */}
+        {criando && !vincular && <div className="bv-acess"><Acessibilidade compacta /></div>}
       </header>
 
       <main className="bv-conteudo">

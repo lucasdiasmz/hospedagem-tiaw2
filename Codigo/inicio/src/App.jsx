@@ -3,7 +3,7 @@ import Shell from '@ds/Shell.jsx';
 import Dialogo from '@ds/Dialogo.jsx';
 import Toast from '@ds/Toast.jsx';
 import { AvisoEspera, Estado } from '@ds/Componentes.jsx';
-import { IconeCheck, IconePerfis, IconeTelefone } from '@ds/Icones.jsx';
+import { IconePerfis, IconeTelefone } from '@ds/Icones.jsx';
 import { useUsuario } from '@ds/preferencias.js';
 import { usePermissoes } from '@ds/permissoes.js';
 import Agora from './components/Agora.jsx';
@@ -186,11 +186,6 @@ export default function App() {
     setConviteAberto(true);
   }
 
-  function abrirCodigo() {
-    setRedeAberta(false);
-    setCodigoAberto(true);
-  }
-
   /* quem é o contato principal não precisa de um botão para ligar para si mesmo */
   const contato = [...(cuidados.idoso?.contatos || [])]
     .sort((a, b) => Number(!!b.principal) - Number(!!a.principal))
@@ -198,7 +193,6 @@ export default function App() {
 
   const atalhos = [
     { rotulo: 'Rede de apoio', Icone: IconePerfis, aoClicar: () => setRedeAberta(true) },
-    { rotulo: 'Usar código de convite', Icone: IconeCheck, aoClicar: () => setCodigoAberto(true) },
   ].filter(Boolean);
 
   if (!cuidados.carregando && !cuidados.erro && !cuidados.idoso) {
@@ -255,6 +249,7 @@ export default function App() {
           simples={simples}
           rede={rede}
           euId={cuidados.usuario?.id}
+          idosoLogado={perfil === 'idoso'}
           aoAbrirAjuda={() => setSosAberto(true)}
           aoAbrirNota={pode('inicio.anotar') ? () => setNotaAberta(true) : null}
           aoConvidar={pode('rede.convidar') ? () => setConviteAberto(true) : null}
@@ -281,7 +276,7 @@ export default function App() {
       <DialogoCodigo aberto={codigoAberto} aoFechar={() => setCodigoAberto(false)} inicial={codigoConvite} />
       <DialogoRede aberto={redeAberta} aoFechar={() => setRedeAberta(false)} idoso={cuidados.idoso} rede={rede}
         euId={cuidados.usuario?.id} perfil={perfil} aoRemover={removerDaRede}
-        aoConvidar={pode('rede.convidar') ? abrirConvite : null} aoUsarCodigo={abrirCodigo} />
+        aoConvidar={pode('rede.convidar') ? abrirConvite : null} />
 
       <DialogoNota aberto={notaAberta} aoFechar={() => setNotaAberta(false)} aoSalvar={salvarNota} />
 

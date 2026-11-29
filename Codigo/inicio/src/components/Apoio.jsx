@@ -1,4 +1,5 @@
-import { IconeLapis, IconePerfis, IconeSos, IconeTelefone } from '@ds/Icones.jsx';
+import { IconeEscudo, IconeLapis, IconePerfis, IconeSos, IconeTelefone } from '@ds/Icones.jsx';
+import { TELAS } from '@ds/navegacao.js';
 
 /* um atalho em linha: ícone, o que faz e um detalhe curto */
 function Atalho({ Icone, titulo, detalhe, classe = '', href, aoClicar }) {
@@ -20,16 +21,22 @@ function Atalho({ Icone, titulo, detalhe, classe = '', href, aoClicar }) {
 const iniciais = (nome = '') => nome.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
 
 /* "Você, Carla, Maria e mais 2." */
-function resumoRede(rede, euId) {
+function resumoRede(rede, euId, idosoLogado) {
   const outros = rede.filter((m) => m.id !== euId).map((m) => m.nome.split(' ')[0]);
-  if (!outros.length) return 'Só você por enquanto. Convide a família e quem ajuda no dia a dia.';
+  if (!outros.length) {
+    return idosoLogado
+      ? 'Ninguém vinculado ainda. Passe o seu código para a família ou o cuidador.'
+      : 'Só você por enquanto. Convide a família e quem ajuda no dia a dia.';
+  }
   if (outros.length === 1) return `Você e ${outros[0]}.`;
   if (outros.length === 2) return `Você, ${outros[0]} e ${outros[1]}.`;
   return `Você, ${outros[0]}, ${outros[1]} e mais ${outros.length - 2}.`;
 }
 
-export default function Apoio({ contato, simples, idoso, rede = [], euId, aoAbrirAjuda, aoAbrirNota, aoConvidar, aoVerRede }) {
+export default function Apoio({ contato, simples, idoso, rede = [], euId, idosoLogado = false, aoAbrirAjuda, aoAbrirNota, aoConvidar, aoVerRede }) {
   const nome = idoso?.nome?.split(' ')[0];
+  /* o idoso sem ninguém na rede vê o próprio código, para passar adiante */
+  const sozinho = !rede.some((m) => m.id !== euId);
 
   return (
     <aside className={'apoio' + (simples ? ' apoio--simples' : '')} aria-label="Ajuda e atalhos">
@@ -45,7 +52,7 @@ export default function Apoio({ contato, simples, idoso, rede = [], euId, aoAbri
 
       <section className="apoio-rede" aria-labelledby="rede-titulo">
         <h2 id="rede-titulo">Rede de apoio</h2>
-        <p>{resumoRede(rede, euId)}</p>
+        <p>{resumoRede(rede, euId, idosoLogado)}</p>
         {rede.length > 0 && (
           <ul className="apoio-rostos" aria-hidden="true">
             {rede.slice(0, 5).map((m) => <li key={m.id} className={'rede-avatar rede-avatar--' + m.tipo}>{iniciais(m.nome)}</li>)}
@@ -53,7 +60,9 @@ export default function Apoio({ contato, simples, idoso, rede = [], euId, aoAbri
           </ul>
         )}
         <div className="apoio-rede-botoes">
-          <button type="button" className="btn btn-suave" onClick={aoVerRede}>Ver rede</button>
+          {idosoLogado && sozinho
+            ? <a className="btn btn-suave" href={TELAS.vincular}><IconeEscudo />Mostrar meu código</a>
+            : <button type="button" className="btn btn-suave" onClick={aoVerRede}>Ver rede</button>}
           {aoConvidar && <button type="button" className="btn btn-suave" onClick={aoConvidar}><IconePerfis />Convidar</button>}
         </div>
       </section>

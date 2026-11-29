@@ -154,7 +154,7 @@ export default function Shell({ tela, permissao = tela, usuario: usuarioApi, ata
           })}
         </nav>
 
-        <Acessibilidade />
+        {tela === 'inicio' && <Acessibilidade />}
 
         <CartaoUsuario usuario={usuario} perfil={perfil} aoSair={encerrar} />
       </aside>
@@ -223,7 +223,7 @@ export default function Shell({ tela, permissao = tela, usuario: usuarioApi, ata
           </div>
         )}
 
-        <Acessibilidade />
+        {tela === 'inicio' && <Acessibilidade />}
 
         <CartaoUsuario usuario={usuario} perfil={perfil} aoSair={encerrar} />
       </Dialogo>
