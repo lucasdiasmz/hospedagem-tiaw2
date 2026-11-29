@@ -72,9 +72,9 @@
   --tipo-anotacao: #7a3b73;
   --tipo-anotacao-claro: #f4e8f2;
 
-  /* tipografia: Bricolage Grotesque nos títulos e números grandes; Atkinson Hyperlegible Next no texto,
+  /* tipografia: Signika nos títulos e números (desenhada para placas, lida de longe); Atkinson Hyperlegible Next no texto,
      desenhada para quem enxerga pouco (letras que não se confundem: I l 1, O 0, b d) */
-  --fonte-titulo: 'Bricolage Grotesque', 'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif;
+  --fonte-titulo: 'Signika', 'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif;
   --fonte: 'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
   --t-xs: 0.8125rem;
   --t-sm: 0.9375rem;
@@ -260,17 +260,16 @@ h2,
 h3,
 h4 {
   line-height: 1.15;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
   text-wrap: balance;
   font-family: var(--fonte-titulo);
-  font-optical-sizing: auto;
   font-weight: 700;
 }
 
-/* o título da tela é o mais forte de todos: Bricolage no peso máximo */
+/* o título da tela é o mais forte de todos */
 h1 {
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 p {

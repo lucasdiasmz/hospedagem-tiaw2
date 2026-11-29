@@ -45,7 +45,7 @@ Ids de `tela`: `inicio`, `agenda`, `medicamentos`, `tarefas`, `linha-do-tempo`, 
 ## Regras do visual
 
 - **Identidade:** logo, nome, slogan "Mais cuidado, todos os dias.", verde-mata `#16463d` na ação e
-  `#113c34` no item escolhido e nos cartões de destaque, menta `#e5ece9`, fontes Bricolage Grotesque (títulos e números) e Atkinson Hyperlegible Next (texto). Não mude sem combinar com o grupo.
+  `#113c34` no item escolhido e nos cartões de destaque, menta `#e5ece9`, fontes Signika (títulos e números) e Atkinson Hyperlegible Next (texto). Não mude sem combinar com o grupo.
 - **Mobile-first:** escreva o CSS para o celular e use `@media (min-width: ...)` para telas maiores
   (40rem tablet, 64rem computador). No computador, a largura se mede com `@container palco (...)`,
   que conta a letra maior; o layout fica preso à janela e só o que tem `.rolavel` rola por dentro.

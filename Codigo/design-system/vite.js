@@ -15,9 +15,9 @@ const codigo = fileURLToPath(new URL('..', import.meta.url));
 
 const DESCRICAO = 'Cuidados, remédios, agenda e rede de apoio da pessoa idosa em um só lugar.';
 
-/* Bricolage Grotesque nos títulos (eixo óptico: fica mais firme quanto maior) e Atkinson Hyperlegible Next no texto,
+/* Signika nos títulos e números (desenhada para placas, lida de longe) e Atkinson Hyperlegible Next no texto,
    feita pelo Braille Institute para quem enxerga pouco */
-const FONTES = 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400..700&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap';
+const FONTES = 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400..700&family=Signika:wght@500..700&display=swap';
 
 function cabecalhoComum() {
   const logo = readFileSync(new URL('./assets/logo-acessamob.png', import.meta.url));
