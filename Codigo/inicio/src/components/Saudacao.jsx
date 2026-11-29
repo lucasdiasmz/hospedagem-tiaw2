@@ -41,7 +41,7 @@ export default function Saudacao({ nome, idoso, idosos = [], aoEscolherIdoso, su
           </label>
         ) : idoso && <span className="saudacao-idoso">Cuidando de {primeiroNome(idoso.nome)}</span>}
       </p>
-      <h1>{nome ? saudacao + ', ' + primeiroNome(nome) : saudacao}</h1>
+      <h1>{nome ? <>{saudacao}, <span className="destaque">{primeiroNome(nome)}</span></> : saudacao}</h1>
       <p className="saudacao-sub" aria-live="polite">{subtitulo}</p>
     </header>
   );

@@ -44,8 +44,8 @@ equipamentos (RF010).
 ## Brand Commitments
 
 Nome AcessaMob, logo `logo-acessamob.png` (o abraço), slogan "Mais cuidado, todos os dias.",
-verde-mata `#16463d` / `#113c34`, menta `#e5ece9`, fontes Bricolage Grotesque (títulos e números) e
-Atkinson Hyperlegible Next (texto), que substituíram Plus Jakarta Sans e Inter em novembro de 2026. O verde
+verde-mata `#16463d` / `#113c34`, menta `#e5ece9`, fonte Satoshi (títulos, interface e texto) com
+Gelasio itálico nas palavras de destaque dos títulos, que substituíram as anteriores em novembro de 2026. O verde
 substituiu o azul `#1d63dc` em novembro de 2026; a logo manteve o desenho e mudou só de cor.
 
 ## Evidence on Hand
@@ -57,10 +57,10 @@ Personas, entrevistas e requisitos em `Documentacao/Secoes/`. Dados de exemplo e
 
 1. O que importa agora vem primeiro: o próximo cuidado, a próxima dose.
 2. Toda ação frequente cabe em um toque no celular, com alvo grande.
-3. Quem é cuidado também precisa conseguir usar: letra maior e alto contraste em todas as telas.
+3. Quem é cuidado também precisa conseguir usar: letra maior e modo escuro em todas as telas.
 4. Confiança se mostra com referências e avaliações, não com promessas.
 
 ## Accessibility & Inclusion
 
 Meta WCAG 2.1 AA (objetivo específico do projeto). Alvos de toque ≥ 48 px, texto base 17 px em
-`rem`, letra maior (+19%) e alto contraste globais, foco visível, `prefers-reduced-motion`.
+`rem`, letra maior (+19%) e modo escuro globais, foco visível, `prefers-reduced-motion`.

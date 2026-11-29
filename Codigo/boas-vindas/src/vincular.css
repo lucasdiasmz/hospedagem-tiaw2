@@ -135,7 +135,7 @@
   height: 2.5rem;
   border-radius: 50%;
   background: var(--superficie);
-  color: var(--mata-800);
+  color: var(--acao-escura);
   font-family: var(--fonte-titulo);
   font-weight: 800;
 }
@@ -166,7 +166,7 @@
   height: 2.5rem;
   border-radius: 50%;
   background: var(--superficie);
-  color: var(--mata-700);
+  color: var(--acao);
 }
 
 .vc-passo-icone svg {
@@ -266,11 +266,6 @@
   height: 2.25rem;
 }
 
-.alto-contraste .vc-passos,
-.alto-contraste .vc-pessoas li {
-  border: 1.5px solid currentColor;
-}
-
 /* =====================================================
    Escolha da pessoa cuidada (cuidador, logo depois de entrar)
    Tela inteira e centrada; cada pessoa é um retrato grande com o nome embaixo.
@@ -350,7 +345,7 @@
   font-family: var(--fonte-titulo);
   font-size: 3.25rem;
   font-weight: 800;
-  color: var(--mata-800);
+  color: var(--acao-escura);
   transition: transform 200ms ease, box-shadow 200ms ease;
 }
 
@@ -415,10 +410,6 @@
     height: 6.5rem;
     font-size: 2.5rem;
   }
-}
-
-.alto-contraste .escolha-retrato {
-  border: 2px solid currentColor;
 }
 
 /* idoso sem rede: atalho para conhecer cuidadores */

@@ -11,7 +11,7 @@ import { usePreferencias, useUsuario } from './preferencias.js';
 import { NOMES_PERFIL, PERFIS_COM_VINCULO, usePermissoes } from './permissoes.js';
 import { buscarVinculo, irParaEntrada, sair } from './sessao.js';
 import { Estado } from './Componentes.jsx';
-import logo from './assets/logo-acessamob.png';
+import Logo from './Logo.jsx';
 
 /* Estrutura comum de todas as telas (mobile-first):
    - celular e tablet: barra do topo com a marca, conteúdo e barra de abas embaixo com as
@@ -46,7 +46,7 @@ function primeiroNome(nome = '') {
 function Marca({ compacta = false }) {
   return (
     <a className={'marca' + (compacta ? ' marca--compacta' : '')} href={TELAS.inicio}>
-      <span className="marca-logo"><img src={logo} alt="" width="44" height="44" /></span>
+      <span className="marca-logo"><Logo /></span>
       <span>
         <span className="marca-nome">AcessaMob</span>
         {!compacta && <small className="marca-slogan">Mais cuidado, todos os dias.</small>}

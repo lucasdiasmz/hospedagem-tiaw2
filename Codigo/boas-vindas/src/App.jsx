@@ -3,7 +3,7 @@ import { IconeCheck, IconeCuidadores, IconeEscudo, IconePerfis, IconeVoltar, Set
 import { TELAS } from '@ds/navegacao.js';
 import { lerPreferencias } from '@ds/preferencias.js';
 import { cadastrar, destinoDepoisDeEntrar } from '@ds/sessao.js';
-import logo from '@ds/assets/logo-acessamob.png';
+import Logo from '@ds/Logo.jsx';
 import foto from '@ds/assets/hero-cuidador.webp';
 import { Campo, CampoSenha, Passos, focarErro } from './componentes.jsx';
 import Entrar from './Entrar.jsx';
@@ -115,7 +115,7 @@ export default function App() {
     <div className="boas-vindas">
       <header className="bv-marca">
         <a className="bv-logo" href={TELAS.site}>
-          <img src={logo} alt="" width="44" height="44" />
+          <Logo />
           <span className="bv-nome">AcessaMob</span>
         </a>
         <p className="bv-slogan">Mais cuidado, <span>todos os dias.</span></p>

@@ -8,7 +8,7 @@
 .saudacao h1 {
   margin-top: var(--e-1);
   font-size: var(--t-titulo);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
 }
 
 .saudacao-data {
@@ -94,12 +94,6 @@
   color: #3d2600;
 }
 
-.alto-contraste .agora--atrasado .agora-situacao,
-.alto-contraste .agora--agora .agora-situacao {
-  background: #fff;
-  color: #000;
-}
-
 .agora-oque {
   min-width: 0;
 }
@@ -160,10 +154,6 @@
   column-gap: var(--e-4);
   background: var(--tom-menta);
   color: var(--tinta);
-}
-
-.alto-contraste .agora--livre {
-  border: 1.5px solid currentColor;
 }
 
 .agora-selo {
@@ -306,10 +296,6 @@
   }
 }
 
-.alto-contraste .apoio-atalho {
-  border-color: currentColor;
-}
-
 /* idoso: atalhos maiores, lado a lado desde o celular */
 .apoio--simples .apoio-grupo {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
@@ -391,10 +377,6 @@
   background: none;
   color: var(--tinta-3);
   font-size: var(--t-sm);
-}
-
-.alto-contraste .apoio-rede {
-  border: 1.5px solid currentColor;
 }
 
 .apoio-rede h2 {
@@ -605,10 +587,6 @@
   border-top-color: transparent;
 }
 
-.alto-contraste .dia-item--proximo {
-  outline: 1.5px solid currentColor;
-}
-
 .dia-feito {
   display: grid;
   place-items: center;
@@ -629,13 +607,7 @@
   transition: border-color var(--m-sai), background var(--m-sai), color var(--m-sai);
 }
 
-.alto-contraste .dia-marcar {
-  border-color: var(--tinta);
-  color: var(--tinta);
-}
-
-.dia-marcar:hover,
-.alto-contraste .dia-marcar:hover {
+.dia-marcar:hover {
   border-color: var(--verde);
   background: var(--verde);
   color: #fff;
@@ -866,10 +838,6 @@
   color: var(--verde);
 }
 
-.alto-contraste .aviso {
-  border-color: currentColor;
-}
-
 /* com botões, eles descem para a linha de baixo quando falta largura */
 @container palco (max-width: 40rem) {
   .aviso:has(.aviso-acoes) {
@@ -930,7 +898,6 @@
 
 /* ===== Rede de apoio ===== */
 
-
 .rede-avatar {
   flex: none;
   display: grid;
@@ -952,10 +919,6 @@
 .rede-avatar--cuidador {
   background: var(--tom-menta);
   color: var(--acao);
-}
-
-.alto-contraste .rede-avatar {
-  border: 1.5px solid currentColor;
 }
 
 .rede-lista {
@@ -1009,10 +972,6 @@
 .rede-contato .rede-whats {
   background: #e3f6e8;
   color: #128c4b;
-}
-
-.alto-contraste .rede-contato .btn-icone {
-  border: 1.5px solid currentColor;
 }
 
 .rede-tirar {

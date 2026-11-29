@@ -10,13 +10,13 @@ o que é comum mora aqui, e cada tela guarda só o que é dela.
 |---|---|
 | `acessamob.css` | Tokens (cores, tipografia, espaços, cantos), base, estrutura da tela e componentes: `.btn`, `.card`, `.campo`, `.pilula`, `.segmentado`, `.tag`, `.estado`, `.dialogo`, `.toast`, `.fab`, régua do dia. Mobile-first. |
 | `Shell.jsx` | Estrutura de toda tela: barra do topo + abas de baixo no celular, menu lateral claro, em grupos, no computador (≥ 1024 px), folha "Mais" com as outras telas, atalhos e acessibilidade. |
-| `Acessibilidade.jsx` | "Letra maior" e "Alto contraste": linhas com chave no menu, botões nas boas-vindas (`compacta`). |
+| `Acessibilidade.jsx` | "Letra maior" e "Modo escuro": linhas com chave no menu, botões nas boas-vindas (`compacta`). |
 | `Componentes.jsx` | `PaginaTopo` (título da tela), `Estado` (carregando / vazio / erro) e `ReguaDoDia`. |
 | `Dialogo.jsx` | `<dialog>` nativo: folha que sobe no celular, centralizado no computador; Esc, foco preso, botão fechar. |
 | `Toast.jsx` | Aviso rápido de confirmação ou erro. |
 | `Icones.jsx` | Todos os ícones (grade 24, traço 1.8). |
 | `navegacao.js` | Endereços das telas e das APIs (antes havia 8 cópias iguais). |
-| `preferencias.js` | Letra maior, alto contraste e o perfil escolhido nas boas-vindas; valem em todas as telas. |
+| `preferencias.js` | Letra maior, modo escuro e o perfil escolhido nas boas-vindas; valem em todas as telas. |
 | `vite.js` | Liga uma tela a esta pasta (`@ds/...`) e põe as fontes, o ícone da aba e a descrição em todas. |
 | `assets/` | Logo para fundo claro (`logo-acessamob.png`) e escuro (`-claro.png`), e a foto da entrada. |
 
@@ -45,7 +45,7 @@ Ids de `tela`: `inicio`, `agenda`, `medicamentos`, `tarefas`, `linha-do-tempo`, 
 ## Regras do visual
 
 - **Identidade:** logo, nome, slogan "Mais cuidado, todos os dias.", verde-mata `#16463d` na ação e
-  `#113c34` no item escolhido e nos cartões de destaque, menta `#e5ece9`, fontes Bricolage Grotesque (títulos e números) e Atkinson Hyperlegible Next (texto). Não mude sem combinar com o grupo.
+  `#113c34` no item escolhido e nos cartões de destaque, menta `#e5ece9`, fonte Satoshi, com Gelasio itálico (`.destaque`) nas palavras de destaque dos títulos. Não mude sem combinar com o grupo.
 - **Mobile-first:** escreva o CSS para o celular e use `@media (min-width: ...)` para telas maiores
   (40rem tablet, 64rem computador). No computador, a largura se mede com `@container palco (...)`,
   que conta a letra maior; o layout fica preso à janela e só o que tem `.rolavel` rola por dentro.

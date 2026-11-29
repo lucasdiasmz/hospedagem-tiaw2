@@ -33,7 +33,7 @@
 
 .page-head h1 {
   font-size: var(--t-titulo);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
 }
 
 .subtitle {
@@ -331,7 +331,7 @@
   height: 8px;
   flex-shrink: 0;
   border-radius: 50%;
-  background: var(--acao);
+  background: var(--acao-fundo);
 }
 
 .badge-principal {

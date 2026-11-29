@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { TELAS } from '@ds/navegacao.js';
 import Retrato, { fotoDoIdoso } from '@ds/Retrato.jsx';
 import { buscarIdosos, guardarIdosoEscolhido, sair } from '@ds/sessao.js';
-import logo from '@ds/assets/logo-acessamob.png';
+import Logo from '@ds/Logo.jsx';
 
 /* Escolha de quem o cuidador vai cuidar agora, logo depois de entrar.
    Cada pessoa é um retrato grande; ao tocar, ela vira a pessoa escolhida em todas as telas. */
@@ -56,7 +56,7 @@ export default function Escolher() {
     <div className="escolha">
       <header className="escolha-topo">
         <a className="bv-logo" href={TELAS.site}>
-          <img src={logo} alt="" width="44" height="44" />
+          <Logo />
           <span className="bv-nome">AcessaMob</span>
         </a>
       </header>

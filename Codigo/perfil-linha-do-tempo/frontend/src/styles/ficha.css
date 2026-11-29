@@ -34,7 +34,7 @@
   height: 4.5rem;
   border-radius: 50%;
   background: var(--folha-clara);
-  color: var(--mata-800);
+  color: var(--acao-escura);
   font-family: var(--fonte-titulo);
   font-size: 1.5rem;
   font-weight: 800;
@@ -186,7 +186,7 @@
 }
 
 .escala-ponto--cheio {
-  background: var(--acao);
+  background: var(--acao-fundo);
 }
 
 .escala--clara .escala-ponto {
@@ -403,12 +403,12 @@
   width: 2.75rem;
   height: 2.75rem;
   border-radius: 50%;
-  background: var(--acao);
+  background: var(--acao-fundo);
   color: #ffffff;
 }
 
 .pessoa-ligar:hover {
-  background: var(--acao-forte);
+  background: var(--acao-fundo-forte);
 }
 
 /* dados pessoais: rótulo e valor lado a lado */
@@ -478,21 +478,6 @@
   .ficha-folhas {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
-}
-
-/* alto contraste: bordas visíveis em vez de linhas claras */
-.alto-contraste .folha,
-.alto-contraste .carteirinha {
-  border: 2px solid var(--tinta);
-}
-
-.alto-contraste .carteirinha-fatos,
-.alto-contraste .carteirinha-fatos .fato {
-  background: var(--mata-800);
-}
-
-.alto-contraste .fato--alerta {
-  background: var(--vermelho);
 }
 
 /* ---------- abas Ficha / Meus dados ---------- */

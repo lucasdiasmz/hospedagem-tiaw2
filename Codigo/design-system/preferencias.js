@@ -1,4 +1,4 @@
-/* Preferências de acessibilidade (letra maior e alto contraste) e o perfil escolhido nas
+/* Preferências de acessibilidade (letra maior e modo escuro) e o perfil escolhido nas
    boas-vindas. Antes valiam só na tela de boas-vindas e sumiam ao trocar de tela.
 
    Ficam num cookie (que o navegador compartilha entre as portas do localhost e no site único)
@@ -7,7 +7,7 @@
 import { useEffect, useState } from 'react';
 
 const CHAVE = 'acessamob_prefs';
-const PADRAO = { fonteMaior: false, altoContraste: false, perfil: null, nome: '' };
+const PADRAO = { fonteMaior: false, modoEscuro: false, perfil: null, nome: '' };
 const EVENTO = 'acessamob:prefs';
 
 function lerCookie() {
@@ -35,7 +35,9 @@ export function lerPreferencias() {
 function aplicar(prefs) {
   const raiz = document.documentElement;
   raiz.classList.toggle('fonte-maior', !!prefs.fonteMaior);
-  raiz.classList.toggle('alto-contraste', !!prefs.altoContraste);
+  raiz.classList.toggle('escuro', !!prefs.modoEscuro);
+  /* a barra do navegador no celular acompanha o tema */
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', prefs.modoEscuro ? '#0e1513' : '#f3f6f4');
 }
 
 export function salvarPreferencias(mudanca) {

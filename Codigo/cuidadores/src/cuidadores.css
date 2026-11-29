@@ -19,7 +19,7 @@
 }
 
 .btn-filtros .pilula-num {
-  background: var(--acao);
+  background: var(--acao-fundo);
   color: #fff;
 }
 
@@ -263,7 +263,7 @@
 
 .perfil-identidade h1 {
   font-size: var(--t-titulo);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
 }
 
 .perfil-nota {
@@ -411,7 +411,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--acao);
+  background: var(--acao-fundo);
 }
 
 .referencias {
@@ -840,7 +840,6 @@
   }
 }
 
-
 /* ---------- contato pelo WhatsApp ---------- */
 
 .tag--whatsapp {
@@ -1258,6 +1257,3 @@
   }
 }
 
-.alto-contraste .ficha-cuidador {
-  border: 2px solid var(--tinta);
-}

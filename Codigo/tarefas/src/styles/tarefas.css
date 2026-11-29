@@ -372,7 +372,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-
 .membros {
   display: flex;
   flex-direction: column;
@@ -424,11 +423,9 @@
   display: block;
   height: 100%;
   border-radius: var(--r-pilula);
-  background: var(--acao);
+  background: var(--acao-fundo);
   transition: width 0.6s var(--ease);
 }
-
-
 
 .membro-linha {
   display: flex;
@@ -562,7 +559,6 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
   gap: var(--e-2);
 }
-
 
 /* ===== Telas maiores ===== */
 @media (min-width: 40rem) {

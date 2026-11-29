@@ -15,9 +15,10 @@ const codigo = fileURLToPath(new URL('..', import.meta.url));
 
 const DESCRICAO = 'Cuidados, remédios, agenda e rede de apoio da pessoa idosa em um só lugar.';
 
-/* Bricolage Grotesque nos títulos (eixo óptico: fica mais firme quanto maior) e Atkinson Hyperlegible Next no texto,
-   feita pelo Braille Institute para quem enxerga pouco */
-const FONTES = 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400..700&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap';
+/* Satoshi (Fontshare, variável de 300 a 900) em tudo: títulos, interface e texto.
+   Gelasio itálico (Google Fonts, mesmas medidas da Georgia) só nas palavras de destaque dos títulos. */
+const SATOSHI = 'https://api.fontshare.com/v2/css?f[]=satoshi@1&display=swap';
+const DESTAQUE = 'https://fonts.googleapis.com/css2?family=Gelasio:ital,wght@1,400;1,500&display=swap';
 
 function cabecalhoComum() {
   const logo = readFileSync(new URL('./assets/logo-acessamob.png', import.meta.url));
@@ -33,9 +34,12 @@ function cabecalhoComum() {
     },
     transformIndexHtml() {
       return [
+        { tag: 'link', attrs: { rel: 'preconnect', href: 'https://api.fontshare.com' }, injectTo: 'head' },
+        { tag: 'link', attrs: { rel: 'preconnect', href: 'https://cdn.fontshare.com', crossorigin: '' }, injectTo: 'head' },
         { tag: 'link', attrs: { rel: 'preconnect', href: 'https://fonts.googleapis.com' }, injectTo: 'head' },
         { tag: 'link', attrs: { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' }, injectTo: 'head' },
-        { tag: 'link', attrs: { rel: 'stylesheet', href: FONTES }, injectTo: 'head' },
+        { tag: 'link', attrs: { rel: 'stylesheet', href: SATOSHI }, injectTo: 'head' },
+        { tag: 'link', attrs: { rel: 'stylesheet', href: DESTAQUE }, injectTo: 'head' },
         { tag: 'meta', attrs: { name: 'theme-color', content: '#f3f6f4' }, injectTo: 'head' },
         { tag: 'link', attrs: { rel: 'icon', type: 'image/png', href: base + 'favicon.png' }, injectTo: 'head' },
         { tag: 'meta', attrs: { name: 'description', content: DESCRICAO }, injectTo: 'head' },

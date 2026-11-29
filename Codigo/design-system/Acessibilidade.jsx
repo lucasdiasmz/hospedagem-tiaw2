@@ -1,12 +1,12 @@
-import { IconeContraste, IconeLetra } from './Icones.jsx';
+import { IconeLetra, IconeLua } from './Icones.jsx';
 import { usePreferencias } from './preferencias.js';
 
 const OPCOES = [
   { id: 'fonteMaior', rotulo: 'Letra maior', Icone: IconeLetra },
-  { id: 'altoContraste', rotulo: 'Alto contraste', Icone: IconeContraste },
+  { id: 'modoEscuro', rotulo: 'Modo escuro', Icone: IconeLua },
 ];
 
-/* Letra maior e alto contraste, sempre à vista: no menu são linhas com chave;
+/* Letra maior e modo escuro, sempre à vista: no menu são linhas com chave;
    nas boas-vindas ("compacta"), dois botões lado a lado */
 export default function Acessibilidade({ compacta = false }) {
   const [prefs, salvar] = usePreferencias();

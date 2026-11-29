@@ -86,7 +86,7 @@
 
 .bv-conteudo h1 {
   font-size: var(--t-titulo);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   outline: none;
 }
 
@@ -114,7 +114,7 @@
 }
 
 .passos li.atual {
-  background: var(--acao);
+  background: var(--acao-fundo);
 }
 
 /* escolha de perfil */
@@ -273,9 +273,7 @@
     border-radius: 28px;
   }
 
-  .alto-contraste .bv-marca {
-    border: 2px solid var(--linha-forte);
-  }
+  
 
   .bv-slogan {
     display: block;
@@ -290,11 +288,12 @@
   .bv-slogan span {
     color: #1c7a58;
     white-space: nowrap;
-  }
+    font-family: var(--fonte-destaque);
+  font-style: italic;
+  font-weight: 400;
+}
 
-  .alto-contraste .bv-slogan span {
-    color: var(--acao);
-  }
+  
 
   /* a pessoa sobre a forma orgânica, presa no pé do painel */
   .bv-foto {
@@ -476,6 +475,3 @@
   font-size: var(--t-sm);
 }
 
-.alto-contraste .bv-convite {
-  border: 1.5px solid currentColor;
-}

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { IconeBarras, IconeFechar } from '@ds/Icones.jsx';
 import { usePreferencias } from '@ds/preferencias.js';
-import logo from '@ds/assets/logo-acessamob.png';
+import Logo from '@ds/Logo.jsx';
 import { LINKS, MENU } from '../conteudo.js';
 import { BotaoSeta } from './pecas.jsx';
 
@@ -45,7 +45,7 @@ export default function Topo() {
     <header className={'barra' + (aberto ? ' barra--aberta' : '')}>
       <div className="largura barra-linha">
         <a className="barra-marca" href="#topo" aria-label="AcessaMob, ir para o começo">
-          <img src={logo} alt="" width="44" height="44" />
+          <Logo />
           <span>AcessaMob</span>
         </a>
 

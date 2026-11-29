@@ -159,12 +159,6 @@
   }
 }
 
-.alto-contraste .semana-aviso {
-  border: 1.5px solid currentColor;
-}
-
 @container palco (min-width: 64rem) {
-  .alto-contraste .semana-dia.selecionado {
-    box-shadow: inset 0 0 0 2px currentColor;
-  }
+  
 }

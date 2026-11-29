@@ -17,6 +17,11 @@
   --acao-escura: #113c34;
   --acao-clara: #cfe0d8;
   --acao-suave: #e5ece9;
+  /* fundo dos botões e faixas cheias de verde (letra branca por cima); --acao fica para texto, ícone e borda */
+  --acao-fundo: var(--acao);
+  --acao-fundo-forte: var(--acao-forte);
+  /* fundo escuro de avisos que flutuam (toast, "pular para o conteúdo") */
+  --superficie-inversa: var(--tinta);
   --folha: #6fae93;
   --folha-clara: #cfe3d8;
 
@@ -72,10 +77,11 @@
   --tipo-anotacao: #7a3b73;
   --tipo-anotacao-claro: #f4e8f2;
 
-  /* tipografia: Bricolage Grotesque nos títulos e números grandes; Atkinson Hyperlegible Next no texto,
-     desenhada para quem enxerga pouco (letras que não se confundem: I l 1, O 0, b d) */
-  --fonte-titulo: 'Bricolage Grotesque', 'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif;
-  --fonte: 'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+  /* tipografia: Satoshi em tudo (títulos 600, interface 500, texto corrido 400);
+     Gelasio itálico, com as medidas da Georgia, só nas palavras de destaque dos títulos (.destaque) */
+  --fonte-titulo: 'Satoshi', 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --fonte: 'Satoshi', 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --fonte-destaque: 'Gelasio', Georgia, 'Times New Roman', serif;
   --t-xs: 0.8125rem;
   --t-sm: 0.9375rem;
   --t-base: 1.0625rem;
@@ -128,40 +134,79 @@
 }
 
 /* Alto contraste: escolhido nas boas-vindas ou no menu de acessibilidade */
-:root.alto-contraste {
-  --tom-menta: #ffffff;
-  --tom-nevoa: #ffffff;
-  --tom-salvia: #ffffff;
-  --tom-areia: #ffffff;
-  --fundo: #ffffff;
-  --fundo-2: #ffffff;
-  --superficie-2: #ffffff;
-  --tinta: #000000;
-  --tinta-2: #0f1d19;
-  --tinta-3: #1c2b27;
-  --linha: #45544f;
-  --linha-forte: #0f1d19;
-  --acao: #06382d;
-  --acao-forte: #04261e;
-  --acao-escura: #04261e;
-  --acao-clara: #bfdccf;
-  --acao-suave: #e3f0ea;
-  --mata-900: #01150f;
-  --mata-800: #021c15;
-  --mata-700: #021c15;
-  --sobre-escuro: #ffffff;
-  --sobre-escuro-2: #e3f0ea;
-  --verde: #075c36;
-  --ambar: #6b3f00;
-  --vermelho: #9e1a13;
-  --sombra-2: 0 0 0 1.5px #0f1d19;
-  --foco: 0 0 0 2px #ffffff, 0 0 0 5px #000000;
-  --tipo-medicamento: #074f5b;
-  --tipo-consulta: #123c80;
-  --tipo-visita: #2f5610;
-  --tipo-exame: #6b3f00;
-  --tipo-tarefa: #1c2b27;
-  --tipo-anotacao: #55204f;
+:root.escuro {
+  color-scheme: dark;
+
+  --fundo: #0e1513;
+  --fundo-2: #121b18;
+  --superficie: #18221f;
+  --superficie-2: #1f2b27;
+  --superficie-inversa: #2b3a35;
+  --tinta: #e6eeea;
+  --tinta-2: #b4c3bc;
+  --tinta-3: #8fa199;
+  --linha: #2a3833;
+  --linha-forte: #3d4d47;
+
+  /* verde claro para texto, ícone e borda; os botões continuam verde-escuro com letra branca */
+  --acao: #86d1ae;
+  --acao-forte: #a6e0c5;
+  --acao-escura: #a6e0c5;
+  --acao-fundo: #1f6b54;
+  --acao-fundo-forte: #26806a;
+  --acao-clara: #2b4a3f;
+  --acao-suave: #1c2d27;
+  --folha-clara: #2b4a3f;
+  --selecao: #1f6b54;
+
+  --tom-menta: #15241f;
+  --tom-nevoa: #142022;
+  --tom-salvia: #19221a;
+  --tom-areia: #231f16;
+
+  --mel-claro: #3a2f17;
+  --verde: #4cc08a;
+  --verde-claro: #173426;
+  --ambar: #eab15c;
+  --ambar-claro: #2e2412;
+  --vermelho: #e0574d;
+  --vermelho-forte: #f07a70;
+  --vermelho-claro: #3a1c1a;
+
+  --tipo-medicamento: #5fc3d3;
+  --tipo-medicamento-claro: #12323a;
+  --tipo-consulta: #8fb0f0;
+  --tipo-consulta-claro: #1a2640;
+  --tipo-exame: #eab15c;
+  --tipo-exame-claro: #2e2412;
+  --tipo-visita: #a3cf6b;
+  --tipo-visita-claro: #1e2a14;
+  --tipo-tarefa: #a9b7b1;
+  --tipo-tarefa-claro: #222b28;
+  --tipo-anotacao: #d79ad0;
+  --tipo-anotacao-claro: #2f1d2d;
+
+  --sombra-2: 0 8px 24px -12px rgba(0, 0, 0, 0.6);
+  --sombra-3: 0 24px 48px -16px rgba(0, 0, 0, 0.7);
+  --foco: 0 0 0 2px var(--fundo), 0 0 0 4px var(--acao);
+}
+
+/* a logo troca de versão com o tema (Logo.jsx) */
+.logo-tema-escuro {
+  display: none;
+}
+
+.escuro .logo-tema-claro {
+  display: none;
+}
+
+.escuro .logo-tema-escuro {
+  display: block;
+}
+
+/* fotos e objetos 3D um pouco mais baixos no escuro, para não ofuscar */
+.escuro img:not(.logo-tema-escuro) {
+  filter: brightness(0.92);
 }
 
 /* Letra maior: textos e ícones são em rem, então basta aumentar a raiz. Os títulos, que já são
@@ -201,6 +246,7 @@ body {
   min-height: 100dvh;
   font-family: var(--fonte);
   font-size: var(--t-base);
+  font-weight: 500;
   line-height: 1.5;
   color: var(--tinta);
   background: var(--fundo);
@@ -259,21 +305,31 @@ h1,
 h2,
 h3,
 h4 {
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
   text-wrap: balance;
   font-family: var(--fonte-titulo);
-  font-optical-sizing: auto;
-  font-weight: 700;
+  font-weight: 600;
 }
 
-/* o título da tela é o mais forte de todos: Bricolage no peso máximo */
-h1 {
-  font-weight: 800;
-  letter-spacing: -0.03em;
+/* títulos grandes em bloco compacto: linha quase colada (1,08, para os acentos não encostarem) */
+h1,
+h2 {
+  line-height: 1.08;
+  letter-spacing: -0.02em;
 }
 
+/* palavra de destaque num título: itálico com serifa, no mesmo tamanho do título */
+.destaque {
+  font-family: var(--fonte-destaque);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* texto corrido em 400; a interface (botões, rótulos, listas) fica em 500, herdado do body */
 p {
+  font-weight: 400;
   text-wrap: pretty;
 }
 
@@ -345,7 +401,7 @@ time,
   z-index: 100;
   padding: var(--e-3) var(--e-4);
   border-radius: var(--r-sm);
-  background: var(--tinta);
+  background: var(--superficie-inversa);
   color: #fff;
   font-weight: 600;
   transform: translateY(-200%);
@@ -550,7 +606,7 @@ time,
   width: min(3rem, 70%);
   height: 3px;
   border-radius: 0 0 3px 3px;
-  background: var(--acao);
+  background: var(--acao-fundo);
   transform: translateX(-50%);
 }
 
@@ -700,19 +756,11 @@ time,
 }
 
 [aria-checked='true'] > .chave {
-  background: var(--acao);
+  background: var(--acao-fundo);
 }
 
 [aria-checked='true'] > .chave::after {
   transform: translateX(18px);
-}
-
-.alto-contraste .chave {
-  background: #45544f;
-}
-
-.alto-contraste [aria-checked='true'] > .chave {
-  background: #000;
 }
 
 .dialogo--menu .acess {
@@ -811,7 +859,7 @@ input[role='switch']::after {
 }
 
 input[role='switch']:checked {
-  background: var(--acao);
+  background: var(--acao-fundo);
 }
 
 input[role='switch']:checked::after {
@@ -1155,7 +1203,7 @@ input[role='switch']:focus-visible {
 
 .pagina-topo h1 {
   font-size: var(--t-titulo);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
 }
 
 /* link de volta para a tela anterior, acima do título */
@@ -1297,14 +1345,14 @@ input[role='switch']:focus-visible {
 }
 
 .btn-primario {
-  background: var(--acao);
-  border-color: var(--acao);
+  background: var(--acao-fundo);
+  border-color: var(--acao-fundo);
   color: #fff;
 }
 
 .btn-primario:hover {
-  background: var(--acao-forte);
-  border-color: var(--acao-forte);
+  background: var(--acao-fundo-forte);
+  border-color: var(--acao-fundo-forte);
 }
 
 /* secundário da página: contorno, para existir um botão cheio por tela */
@@ -1419,7 +1467,7 @@ input[role='switch']:focus-visible {
   height: 3.5rem;
   padding: 0 var(--e-5) 0 var(--e-4);
   border-radius: var(--r-pilula);
-  background: var(--acao);
+  background: var(--acao-fundo);
   color: #fff;
   font-weight: 600;
   box-shadow: 0 8px 24px -8px rgba(17, 60, 52, 0.45);
@@ -1953,7 +2001,7 @@ select.entrada {
   max-width: calc(100% - 2rem);
   padding: var(--e-3) var(--e-5) var(--e-3) var(--e-4);
   border-radius: var(--r-md);
-  background: var(--tinta);
+  background: var(--superficie-inversa);
   color: #fff;
   font-weight: 600;
   font-size: var(--t-sm);

@@ -45,18 +45,19 @@ O fundo é um tom mais escuro que a superfície, para os cartões brancos se des
 marca só o que merece o olho primeiro: o "Agora" da régua escura, as estrelas, o sol do dia e a seleção
 de texto. Nunca é botão nem aviso, e o texto sobre ele é verde-mata escuro.
 
-Alto contraste troca os tokens em `:root.alto-contraste`.
+Modo escuro (`:root.escuro`, chave "Modo escuro" no menu) troca os tokens: fundo `#0e1513`, superfície
+`#18221f`, texto `#e6eeea`. No escuro o `--acao` vira verde claro (`#86d1ae`) para texto, ícone e borda, e os
+botões e faixas cheias usam `--acao-fundo` (`#1f6b54`, letra branca). A logo troca para a versão menta (`Logo.jsx`).
 
 ## Tipografia
 
-**Bricolage Grotesque** (`--fonte-titulo`, eixo óptico automático, 500 a 800) nos títulos, horários,
-preços e contadores; **Atkinson Hyperlegible Next** (`--fonte`, 400 a 700) no texto, desenhada pelo
-Braille Institute para quem enxerga pouco (o zero é cortado e as letras parecidas se distinguem).
-Caveat só na frase manuscrita da página inicial. As fontes entram por `design-system/vite.js`.
-Escala em rem: 13 · 15 · **17 (base)** · 19 · 22 · 30 · 38 px. O título da tela (`h1`, `--t-titulo`)
-vai de 30 px no celular a 38 px no computador, em peso 800; os outros títulos em 700.
-Todo número que se compara (horário, dia, valor, contagem) usa `--fonte-titulo` com
-`font-variant-numeric: tabular-nums`; campos de digitar continuam em Atkinson. Letra maior: raiz a 118,75%;
+**Satoshi** (Fontshare, variável 300 a 900) em tudo: títulos em 600 com linha 1,08 (`h1`, `h2`) e 1,25
+(`h3`, `h4`), interface em 500 (herdado do `body`) e texto corrido (`p`) em 400. **Gelasio itálico**
+(`--fonte-destaque`, com as medidas da Georgia) só nas palavras de destaque dos títulos: classe `.destaque`
+no app (o nome na saudação do Início) e `.realce` na página inicial, além da frase escrita do hero.
+As fontes entram por `design-system/vite.js`. Escala em rem: 13 · 15 · **17 (base)** · 19 · 22 · 30 · 38 px.
+O título da tela (`h1`, `--t-titulo`) vai de 30 px no celular a 38 px no computador.
+Todo número que se compara (horário, dia, valor, contagem) usa `font-variant-numeric: tabular-nums`. Letra maior: raiz a 118,75%;
 textos e ícones crescem, espaços não, e os títulos crescem menos.
 
 ## Forma e espaço

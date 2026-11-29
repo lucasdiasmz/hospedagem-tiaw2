@@ -36,7 +36,7 @@ O visual é um só, em [`design-system/`](design-system/README.md): tokens, comp
 (`Shell.jsx`), ícones, diálogo, aviso e navegação. Cada tela importa de lá (`@ds/...`) e guarda no
 próprio CSS só o que é dela. É **mobile-first**: no celular, barra no topo e abas embaixo; no
 computador, o menu lateral claro com o logo. Identidade: logo e nome AcessaMob, slogan
-"Mais cuidado, todos os dias.", verde-mata `#16463d`, menta `#e5ece9`, fontes Bricolage Grotesque e Atkinson Hyperlegible Next.
+"Mais cuidado, todos os dias.", verde-mata `#16463d`, menta `#e5ece9`, fonte Satoshi, com Gelasio itálico nos destaques dos títulos.
 Ao criar uma tela nova, use `<Shell>` e os componentes do design system.
 
 ## Hospedagem
