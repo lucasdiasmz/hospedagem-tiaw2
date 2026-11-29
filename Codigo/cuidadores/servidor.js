@@ -45,8 +45,8 @@ async function lerDados() {
             banco.collection('usuarios').find({}, { projection: { _id: 1, id: 1, nome: 1, fotoEm: 1, telefone: 1 } }).toArray(),
             banco.collection('cuidadores').find({}).toArray(),
             banco.collection('avaliacoes').find({}).toArray(),
-            banco.collection('clientes').find({}, { projection: { _id: 1, id: 1, usuarioId: 1 } }).toArray(),
-            banco.collection('idosos').find({}, { projection: { _id: 1, id: 1, nome: 1, apelido: 1, clienteId: 1 } }).toArray()
+            banco.collection('clientes').find({}, { projection: { _id: 1, id: 1, usuarioId: 1, relacao: 1 } }).toArray(),
+            banco.collection('idosos').find({}, { projection: { _id: 1, id: 1, nome: 1, apelido: 1, clienteId: 1, fotoEm: 1 } }).toArray()
         ]);
 
         return {
@@ -349,6 +349,18 @@ function mudarConversa(id, alterar) {
     return tarefa;
 }
 
+/* foto de quem escreveu pela família: a do idoso (conta dele) ou a da conta do familiar.
+   { idosoId } ou { usuarioId } na coleção "fotos", e a versão (fotoEm) para o endereço da imagem */
+function fotoDaFamilia(conversa, dados) {
+    const usuario = dados.usuarios.find(u => u.id === conversa.familiaUsuarioId);
+    if (conversa.familiaPapel === 'idoso') {
+        const cliente = (dados.clientes || []).find(c => c.usuarioId === conversa.familiaUsuarioId && c.relacao === 'proprio');
+        const idoso = cliente && (dados.idosos || []).find(i => i.clienteId === cliente.id);
+        return idoso?.fotoEm ? { filtro: { idosoId: idoso.id }, fotoEm: idoso.fotoEm } : null;
+    }
+    return usuario?.fotoEm ? { filtro: { usuarioId: usuario.id }, fotoEm: usuario.fotoEm } : null;
+}
+
 function novaMensagem(de, texto) {
     return { id: 'msg-' + randomUUID(), de, texto, em: new Date().toISOString() };
 }
@@ -376,7 +388,12 @@ function vistaConversa(conversa, lado, dados) {
             nome: usuario?.nome || 'Cuidador(a)',
             fotoConta: usuario?.fotoEm ? { usuarioId: usuario.id, fotoEm: usuario.fotoEm } : null
         },
-        familia: { nome: conversa.familiaNome || 'Família', papel: conversa.familiaPapel || 'cliente' }
+        familia: {
+            nome: conversa.familiaNome || 'Família',
+            papel: conversa.familiaPapel || 'cliente',
+            /* versão da foto; a imagem sai de GET /api/conversas/:id/foto, só para os dois lados da conversa */
+            fotoEm: fotoDaFamilia(conversa, dados)?.fotoEm || null
+        }
     };
 }
 
@@ -448,6 +465,19 @@ async function tratarConversas(requisicao, resposta, url, metodo, quem) {
             };
         });
         await enviar(aberta ? 200 : 201, conversa);
+        return;
+    }
+
+    /* a foto de quem escreveu pela família: o cuidador ainda não está na rede do idoso, então a API do
+       Início não mostraria; aqui só quem participa da conversa recebe */
+    const rotaFoto = url.pathname.match(/^\/api\/conversas\/([a-zA-Z0-9-]+)\/foto$/);
+    if (rotaFoto && metodo === 'GET') {
+        const conversa = (await minhas()).find(c => c.id === rotaFoto[1]);
+        const foto = conversa && fotoDaFamilia(conversa, await lerDados());
+        const imagem = foto && banco && await banco.collection('fotos').findOne(foto.filtro);
+        if (!imagem) throw falha(404, 'Sem foto.');
+        resposta.writeHead(200, { 'Content-Type': imagem.tipo, 'Cache-Control': 'private, max-age=86400' });
+        resposta.end(Buffer.from(imagem.dados, 'base64'));
         return;
     }
 

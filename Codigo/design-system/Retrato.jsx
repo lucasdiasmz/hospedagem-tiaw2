@@ -8,6 +8,7 @@ import { pedir, salvarFotoDaConta, salvarFotoDoUsuario } from './sessao.js';
 /* foto: { id, fotoEm } de um idoso ou { usuarioId, fotoEm } de uma conta (familiar ou cuidador) */
 export function urlFoto(foto) {
   if (!foto?.fotoEm) return null;
+  if (foto.url) return foto.url + '?v=' + encodeURIComponent(foto.fotoEm);
   const v = '/foto?v=' + encodeURIComponent(foto.fotoEm);
   if (foto.usuarioId) return urlApi('inicio') + '/api/usuarios/' + foto.usuarioId + v;
   return foto.id ? urlApi('inicio') + '/api/idosos/' + foto.id + v : null;

@@ -88,6 +88,9 @@ const marcarLida = (id) => chamar('/' + id + '/lida', { metodo: 'POST' }).then(t
 export const primeiroNome = (nome = '') => nome.trim().split(/\s+/)[0] || '';
 const PAPEL_FAMILIA = { idoso: 'Idoso(a)', cliente: 'Familiar' };
 export const papelDaFamilia = (papel) => PAPEL_FAMILIA[papel] || 'Família';
+/* foto de quem escreveu pela família (o idoso ou o familiar), servida pela API de conversas */
+export const fotoDaFamilia = (c) => (c.familia?.fotoEm ? { url: URL_CONVERSAS + '/' + c.id + '/foto', fotoEm: c.familia.fotoEm } : null);
+
 /* o nome de quem está do outro lado */
 export const nomeDoOutro = (c) => (c.lado === 'familia' ? c.cuidador.nome : c.familia.nome);
 

@@ -9,7 +9,7 @@ import { IconeCheck, IconeFechar } from '@ds/Icones.jsx';
 import { TELAS } from '@ds/navegacao.js';
 import { usePermissoes } from '@ds/permissoes.js';
 import {
-    Conversa, DialogoConversa, Mensagens as ListaDeMensagens, nomeDoOutro, papelDaFamilia, primeiroNome, quando,
+    Conversa, DialogoConversa, Mensagens as ListaDeMensagens, fotoDaFamilia, nomeDoOutro, papelDaFamilia, primeiroNome, quando,
     recarregarConversas, responderConversa, useConversas
 } from '@ds/Conversas.jsx';
 
@@ -41,7 +41,7 @@ function Pedido({ conversa, aoResponder }) {
     return (
         <li className="pedido card">
             <header className="pedido-cabeca">
-                <Retrato className="avatar" nome={conversa.familia.nome} />
+                <Retrato className="avatar" nome={conversa.familia.nome} foto={fotoDaFamilia(conversa)} />
                 <div>
                     <h3>{conversa.familia.nome}</h3>
                     <p>{papelDaFamilia(conversa.familia.papel)}. Escreveu {quando(conversa.criadaEm)}.</p>
@@ -90,7 +90,7 @@ function LinhaConversa({ conversa, aoAbrir }) {
     return (
         <li>
             <button type="button" className={'conversa-linha' + (novidade ? ' conversa-linha--nova' : '')} onClick={() => aoAbrir(conversa.id)}>
-                <Retrato className="avatar" nome={nome} foto={conversa.lado === 'familia' ? conversa.cuidador.fotoConta : null} />
+                <Retrato className="avatar" nome={nome} foto={conversa.lado === 'familia' ? conversa.cuidador.fotoConta : fotoDaFamilia(conversa)} />
                 <span className="conversa-linha-texto">
                     <span className="conversa-linha-topo">
                         <strong>{nome}</strong>
