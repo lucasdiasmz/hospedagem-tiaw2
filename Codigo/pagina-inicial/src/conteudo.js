@@ -1,5 +1,10 @@
 /* Textos da página inicial, separados do layout */
+import { IconeAgenda, IconeConversa, IconeCuidadores, IconeEscudo, IconeLinhaDoTempo, IconePerfis, IconeTarefas, IconeToque } from '@ds/Icones.jsx';
 import { TELAS } from '@ds/navegacao.js';
+import objetoAgenda from '@ds/assets/ilustracoes/agenda.webp';
+import objetoCuidadores from '@ds/assets/ilustracoes/cuidadores.webp';
+import objetoRemedios from '@ds/assets/ilustracoes/remedios.webp';
+import objetoTarefas from '@ds/assets/ilustracoes/tarefas.webp';
 import telaAgenda from './imagens/tela-agenda.webp';
 import telaCuidadores from './imagens/tela-cuidadores.webp';
 import telaInicio from './imagens/tela-inicio.webp';
@@ -16,18 +21,17 @@ export const LINKS = {
 
 export const MENU = [
   { id: 'topo', rotulo: 'Início' },
-  { id: 'telas', rotulo: 'Por dentro' },
-  { id: 'pessoas', rotulo: 'Para quem' },
+  { id: 'recursos', rotulo: 'Recursos' },
   { id: 'sobre', rotulo: 'Sobre' },
+  { id: 'por-que', rotulo: 'Por que usar' },
 ];
 
-/* um dia de exemplo; a página marca o que já passou conforme a hora de quem abre */
-export const DIA = [
-  { hora: '08:00', cuidado: 'Losartana 50 mg', quem: 'Maria' },
-  { hora: '10:00', cuidado: 'Fisioterapia em casa', quem: 'Ana' },
-  { hora: '12:30', cuidado: 'Metformina com o almoço', quem: 'Carla' },
-  { hora: '16:00', cuidado: 'Buscar fraldas na farmácia', quem: 'Marcos' },
-  { hora: '21:00', cuidado: 'Sinvastatina 20 mg', quem: 'Carla' },
+/* cada cartão abre a demonstração na sua tela */
+export const RECURSOS = [
+  { id: 'remedios', titulo: 'Remédios', texto: 'A próxima dose aparece primeiro. Um toque registra.', imagem: objetoRemedios },
+  { id: 'agenda', titulo: 'Agenda', texto: 'Consultas, visitas e exames por semana ou por mês.', imagem: objetoAgenda },
+  { id: 'tarefas', titulo: 'Tarefas', texto: 'Quem faz o quê, até quando, e a lista de compras.', imagem: objetoTarefas },
+  { id: 'cuidadores', titulo: 'Cuidadores', texto: 'Perfil, preço e avaliações antes de chamar.', imagem: objetoCuidadores },
 ];
 
 /* telas reais do sistema, com dados de exemplo */
@@ -37,21 +41,20 @@ export const DEMONSTRACAO = [
   { id: 'agenda', titulo: 'Agenda', texto: 'Consultas, visitas e exames da semana ou do mês, ao lado dos remédios.', tela: telaAgenda },
   { id: 'tarefas', titulo: 'Tarefas', texto: 'A família divide as tarefas, acompanha o prazo e mantém a lista de compras.', tela: telaTarefas },
   { id: 'linha', titulo: 'Linha do tempo', texto: 'O que aconteceu no dia, com alertas e a passagem de plantão.', tela: telaLinha },
-  { id: 'cuidadores', titulo: 'Cuidadores', texto: 'Busca por serviço e dia, com valor por dia e avaliações de famílias.', tela: telaCuidadores },
+  { id: 'cuidadores', titulo: 'Cuidadores', texto: 'Busca por serviço e dia, com preço por dia e avaliações de famílias.', tela: telaCuidadores },
 ];
 
-/* o que cada perfil faz: o mesmo de design-system/permissoes.js */
-export const PESSOAS = [
-  {
-    id: 'idoso', titulo: 'Quem é cuidado',
-    texto: 'Vê o próximo cuidado em letra grande, marca o remédio com um toque e pede ajuda para a rede inteira.',
-  },
-  {
-    id: 'familia', titulo: 'A família',
-    texto: 'Cadastra remédios, marca consultas, divide as tarefas e acompanha de longe o que já foi feito.',
-  },
-  {
-    id: 'cuidador', titulo: 'O cuidador',
-    texto: 'Começa o plantão sabendo o que falta, registra doses e relatos e deixa tudo escrito para quem vem depois.',
-  },
+/* fatos do sistema, conferidos no código; sem número de clientes */
+export const NUMEROS = [
+  { valor: '3', rotulo: 'perfis de acesso', Icone: IconePerfis },
+  { valor: '7', rotulo: 'telas para a rotina', Icone: IconeTarefas },
+  { valor: '6', rotulo: 'tipos de registro na agenda', Icone: IconeAgenda },
+  { valor: '1', rotulo: 'toque para registrar a dose', Icone: IconeToque },
+];
+
+export const MOTIVOS = [
+  { titulo: 'Família unida', texto: 'Todos veem a mesma rotina e dividem o cuidado.', Icone: IconeCuidadores },
+  { titulo: 'Só quem você convida', texto: 'Os dados de saúde ficam com a sua rede.', Icone: IconeEscudo },
+  { titulo: 'Cuidador de confiança', texto: 'Avaliações de outras famílias e conversa direta pelo WhatsApp.', Icone: IconeConversa },
+  { titulo: 'Dia registrado', texto: 'Relatos e plantões em uma linha do tempo.', Icone: IconeLinhaDoTempo },
 ];
