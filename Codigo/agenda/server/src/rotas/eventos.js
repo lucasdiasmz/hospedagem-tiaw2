@@ -1,5 +1,7 @@
 import { Router } from 'express';
 import { exigirPapel } from '../../../../auth/express.js';
+import { registroDe } from '../servicos/agenda.js';
+import { agora } from '../servicos/tempo.js';
 import { atualizarRemedio, criarRemedio, pausarRemedio } from '../servicos/remedioDaAgenda.js';
 import {
   DIAS_SEMANA, ErroHttp, validarBooleano, validarCorpo, validarData, validarHora,
@@ -73,6 +75,22 @@ export function rotasEventos(repo) {
   /* o cuidador edita e apaga o que ele mesmo marcou */
   const doCuidador = (req, evento) => req.papel === 'cuidador' && evento.criadoPor === req.usuario.id;
 
+  /* concluir ou reabrir na agenda vale também no Início, que lê os registros do dia.
+     Só para o que não se repete: num repetido a situação é de cada dia. */
+  async function registrarNoDia(req, evento) {
+    const r = evento.recorrencia ? null : registroDe(evento, evento.data);
+    if (!r) return;
+    const chave = { idosoId: req.idoso.id, ...r };
+    if (evento.status === 'concluido') {
+      await repo.salvarRegistro(chave, { status: 'feito', horarioRegistro: agora().slice(11, 16), registradoPor: req.usuario.id });
+      return;
+    }
+    const [registro] = await repo.listar('registros', chave);
+    if (registro?.status !== 'feito') return;
+    if (registro.horarioAdiado) await repo.atualizar('registros', registro.id, { status: null, horarioRegistro: null, registradoPor: null });
+    else await repo.remover('registros', registro.id);
+  }
+
   /* compromisso criado pela agenda não tem cadastro de origem (origem: null) */
   r.post('/', exigirPapel(['cliente', 'cuidador']), async (req, res) => {
     const dados = validarCorpo(req.body || {}, regras(await repo.buscarCatalogos()));
@@ -97,6 +115,7 @@ export function rotasEventos(repo) {
     }
     const atualizado = await repo.atualizar('eventosAgenda', req.params.id, mudanca);
     await atualizarRemedio(repo, atualizado);
+    if (mudanca.status) await registrarNoDia(req, atualizado);
     res.json(atualizado);
   });
 
