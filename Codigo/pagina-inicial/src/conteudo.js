@@ -55,6 +55,6 @@ export const NUMEROS = [
 export const MOTIVOS = [
   { titulo: 'Família unida', texto: 'Todos veem a mesma rotina e dividem o cuidado.', Icone: IconeCuidadores },
   { titulo: 'Só quem você convida', texto: 'Os dados de saúde ficam com a sua rede.', Icone: IconeEscudo },
-  { titulo: 'Cuidador de confiança', texto: 'Avaliações de outras famílias e conversa direta pelo WhatsApp.', Icone: IconeConversa },
+  { titulo: 'Cuidador de confiança', texto: 'Avaliações de outras famílias e conversa direta com o cuidador, aqui mesmo.', Icone: IconeConversa },
   { titulo: 'Dia registrado', texto: 'Relatos e plantões em uma linha do tempo.', Icone: IconeLinhaDoTempo },
 ];

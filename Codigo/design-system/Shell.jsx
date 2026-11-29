@@ -127,6 +127,13 @@ export default function Shell({ tela, permissao = tela, usuario: usuarioApi, ata
   const semVinculo = EXIGE_PERFIL && !semPerfil && PERFIS_COM_VINCULO.includes(perfil) && prefs.vinculado !== true;
   /* livre: a tela abre mesmo sem vínculo (Cuidadores: o idoso sozinho conhece cuidadores antes de passar o código) */
   const travado = semVinculo && !livre;
+  /* o vínculo guardado pode ter ficado velho (o idoso tirou todos da rede, ou o cuidador foi removido):
+     confere uma vez ao abrir a tela; se acabou, o efeito abaixo leva para a tela Vincular */
+  const conferirVinculo = EXIGE_PERFIL && !semPerfil && PERFIS_COM_VINCULO.includes(perfil) && prefs.vinculado === true;
+  useEffect(() => {
+    if (conferirVinculo) buscarVinculo().catch(() => {});
+  }, [conferirVinculo]);
+
   useEffect(() => {
     if (!semVinculo) return;
     if (prefs.vinculado === false) {

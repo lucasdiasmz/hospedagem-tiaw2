@@ -531,15 +531,15 @@ export default function Perfil({ id }) {
                             </div>
                             {(perfil.whatsapp || podeMensagem || podeSolicitar || podeAvaliar) && (
                                 <div className="perfil-acoes">
+                                    {podeMensagem && (
+                                        <button type="button" className="btn btn-claro" onClick={() => setDialogo('mensagem')}>
+                                            <IconeConversa />Mandar mensagem
+                                        </button>
+                                    )}
                                     {perfil.whatsapp && papel !== 'cuidador' && (
                                         <a className="btn btn-whatsapp" href={linkWhatsapp(perfil.whatsapp, perfil.nome)} target="_blank" rel="noopener noreferrer">
                                             <IconeConversa />Conversar no WhatsApp
                                         </a>
-                                    )}
-                                    {podeMensagem && (
-                                        <button type="button" className={'btn ' + (perfil.whatsapp ? 'btn-contorno' : 'btn-claro')} onClick={() => setDialogo('mensagem')}>
-                                            <IconeConversa />Mandar mensagem
-                                        </button>
                                     )}
                                     {podeSolicitar && (
                                         <button type="button" className={'btn ' + (perfil.whatsapp ? 'btn-contorno' : 'btn-claro')} onClick={() => setDialogo('solicitar')}>
@@ -554,7 +554,7 @@ export default function Perfil({ id }) {
                                 </div>
                             )}
                         </div>
-                        {perfil.whatsapp && papel !== 'cuidador' && (
+                        {(perfil.whatsapp || podeMensagem) && papel !== 'cuidador' && (
                             <p className="aviso-combinar">
                                 Valores, horários e o que entra no atendimento você combina direto com {perfil.nome.split(' ')[0]}.
                                 O AcessaMob não participa da negociação.

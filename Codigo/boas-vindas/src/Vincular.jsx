@@ -119,7 +119,7 @@ function Idoso({ dados, tituloRef, conferir, conferindo }) {
             <span className="vc-cuidadores-icone" aria-hidden="true"><IconeCuidadores /></span>
             <span className="vc-cuidadores-texto">
               <strong>Ainda não tem um cuidador?</strong>
-              <span>Conheça os cuidadores do AcessaMob e converse com eles pelo WhatsApp. Quando combinarem, passe este código.</span>
+              <span>Conheça os cuidadores do AcessaMob e converse com eles por mensagem, aqui mesmo. Quando combinarem, passe este código.</span>
             </span>
             <SetaDireita />
           </a>
@@ -233,7 +233,7 @@ function Acompanhante({ dados, setDados, tituloRef }) {
           <span className="vc-cuidadores-icone" aria-hidden="true"><IconeCuidadores /></span>
           <span className="vc-cuidadores-texto">
             <strong>Ainda não atende ninguém pelo AcessaMob?</strong>
-            <span>Conte sobre o seu trabalho no seu perfil e ative o contato pelo WhatsApp. Idosos e famílias encontram você na lista de cuidadores.</span>
+            <span>Conte sobre o seu trabalho no seu perfil. Idosos e famílias encontram você na lista de cuidadores e mandam mensagem pelo AcessaMob.</span>
           </span>
           <SetaDireita />
         </a>

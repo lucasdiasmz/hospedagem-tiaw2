@@ -150,8 +150,8 @@ export default function Lista() {
                     <div>
                         <h2 id="aviso-sem-rede-titulo">Escolha um cuidador e converse com ele</h2>
                         <p>
-                            Abra o perfil e toque em <strong>Conversar no WhatsApp</strong> para combinar valores e horários.
-                            Quando vocês fecharem, passe o seu código para ele: assim ele entra na sua rede de apoio.
+                            Abra o perfil e toque em <strong>Mandar mensagem</strong> para conversar e combinar valores e horários.
+                            Quando vocês fecharem, passe o seu código para o cuidador: assim ele entra na sua rede de apoio.
                         </p>
                     </div>
                     <a className="btn" href={TELAS.vincular}>Ver meu código</a>

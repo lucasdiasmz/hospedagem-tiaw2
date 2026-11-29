@@ -5,7 +5,8 @@ import Toast from '@ds/Toast.jsx';
 import { AvisoEspera, Estado } from '@ds/Componentes.jsx';
 import { IconePerfis, IconeTelefone } from '@ds/Icones.jsx';
 import { useUsuario } from '@ds/preferencias.js';
-import { usePermissoes } from '@ds/permissoes.js';
+import { PERFIS_COM_VINCULO, usePermissoes } from '@ds/permissoes.js';
+import { buscarVinculo } from '@ds/sessao.js';
 import Agora from './components/Agora.jsx';
 import Apoio from './components/Apoio.jsx';
 import Avisos from './components/Avisos.jsx';
@@ -172,6 +173,11 @@ export default function App() {
 
   async function removerDaRede(membro) {
     await api(`/idosos/${cuidados.idoso.id}/rede/${membro.id}`, { metodo: 'DELETE' });
+    /* idoso sem ninguém na rede (ou cuidador sem ninguém para cuidar): o Shell leva para a tela Vincular */
+    if (PERFIS_COM_VINCULO.includes(perfil)) {
+      const { vinculado } = await buscarVinculo().catch(() => ({ vinculado: true }));
+      if (vinculado === false) return;
+    }
     if (membro.id === cuidados.usuario?.id) {
       setRedeAberta(false);
       avisar('Você saiu da rede de ' + cuidados.idoso.nome.split(' ')[0]);

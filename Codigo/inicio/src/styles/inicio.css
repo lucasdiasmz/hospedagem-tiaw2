@@ -390,30 +390,6 @@
 }
 
 /* a foto da família ocupa o espaço livre do cartão, logo acima dos botões */
-.apoio-rede-foto {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 9;
-  margin-top: var(--e-4);
-  border-radius: var(--r-md);
-  object-fit: cover;
-  object-position: 50% 40%;
-}
-
-@media (min-width: 64rem) {
-  .apoio-rede-foto {
-    flex: 1 1 8rem;
-    min-height: 8rem;
-    max-height: 16rem;
-    aspect-ratio: auto;
-    margin-top: auto;
-  }
-
-  .apoio-rede-foto + .apoio-rede-botoes {
-    margin-top: 0;
-  }
-}
-
 .apoio-rede-botoes {
   display: flex;
   flex-wrap: wrap;
