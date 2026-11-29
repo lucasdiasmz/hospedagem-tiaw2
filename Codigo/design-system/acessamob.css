@@ -449,6 +449,19 @@ time,
   text-transform: uppercase;
 }
 
+/* foto de perfil (Retrato.jsx): preenche o círculo de qualquer avatar */
+.retrato--foto {
+  overflow: hidden;
+  padding: 0;
+}
+
+.retrato--foto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 /* conteúdo */
 .conteudo {
   display: flex;

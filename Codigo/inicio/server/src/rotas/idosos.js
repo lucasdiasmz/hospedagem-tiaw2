@@ -7,6 +7,7 @@ import { montarDia } from '../servicos/dia.js';
 import { criarIdoso, regrasIdoso } from '../servicos/idoso.js';
 import { redeDetalhada, removerDaRede } from '../servicos/rede.js';
 import { idosoDoCodigo, ligarAoIdoso } from '../servicos/vinculo.js';
+import { apagarFoto, lerFoto, salvarFoto, validarFoto } from '../servicos/foto.js';
 import { agora, horaAgora } from '../servicos/tempo.js';
 import { ErroHttp, validarCorpo, validarData, validarHora, validarOpcao, validarTexto, validarTextoOpcional } from '../validacao.js';
 import { rotasCadastros } from './cadastros.js';
@@ -57,6 +58,24 @@ export function rotasIdosos(repo) {
 
   r.get('/:idosoId', (req, res) => {
     res.json(req.idoso);
+  });
+
+  /* foto de perfil: a imagem em si (o ?v=fotoEm no endereço deixa o navegador guardar em cache) */
+  r.get('/:idosoId/foto', async (req, res) => {
+    const foto = await lerFoto(repo, req.idoso);
+    if (!foto) throw new ErroHttp(404, 'Sem foto');
+    res.set('Cache-Control', 'private, max-age=31536000, immutable');
+    res.type(foto.tipo).send(Buffer.from(foto.dados, 'base64'));
+  });
+
+  /* o familiar e o próprio idoso trocam ou tiram a foto */
+  r.put('/:idosoId/foto', exigirPapel(['cliente', 'idoso']), async (req, res) => {
+    res.json(await salvarFoto(repo, req.idoso, validarFoto(req.body?.foto)));
+  });
+
+  r.delete('/:idosoId/foto', exigirPapel(['cliente', 'idoso']), async (req, res) => {
+    await apagarFoto(repo, req.idoso);
+    res.status(204).end();
   });
 
   r.get('/:idosoId/rede', async (req, res) => {

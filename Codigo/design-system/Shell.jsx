@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Acessibilidade from './Acessibilidade.jsx';
+import Retrato from './Retrato.jsx';
 import Dialogo from './Dialogo.jsx';
 import {
   IconeAgenda, IconeCuidadores, IconeInicio, IconeLinhaDoTempo,
@@ -70,11 +71,11 @@ function Atalho({ atalho, aoUsar }) {
   );
 }
 
-function CartaoUsuario({ usuario, perfil, aoSair }) {
+function CartaoUsuario({ usuario, perfil, foto, aoSair }) {
   if (!usuario?.nome) return null;
   return (
     <div className="usuario">
-      <span className="avatar" aria-hidden="true">{usuario.nome[0]}</span>
+      <Retrato className="avatar" nome={usuario.nome} foto={perfil === 'idoso' ? foto : null} letras={1} />
       <span className="usuario-texto">
         <strong>{usuario.nome}</strong>
         <small>{NOMES_PERFIL[perfil]}</small>
@@ -111,7 +112,9 @@ export default function Shell({ tela, permissao = tela, usuario: usuarioApi, ata
   }, [travado, prefs.vinculado]);
 
   const itens = ITENS.filter((i) => podeVer(i.id))
-    .map((i) => (i.id === 'vincular' ? { ...i, rotulo: ROTULO_VINCULAR[perfil] } : i));
+    .map((i) => (i.id === 'vincular' ? { ...i, rotulo: ROTULO_VINCULAR[perfil] } : i))
+    /* para o próprio idoso, o perfil é só "Perfil" */
+    .map((i) => (i.id === 'perfis' && perfil === 'idoso' ? { ...i, rotulo: 'Perfil' } : i));
   const abas = itens.filter((i) => i.aba);
   const atualNoMais = itens.some((i) => !i.aba && i.id === tela);
   const liberada = podeVer(permissao);
@@ -156,14 +159,16 @@ export default function Shell({ tela, permissao = tela, usuario: usuarioApi, ata
 
         {tela === 'inicio' && <Acessibilidade />}
 
-        <CartaoUsuario usuario={usuario} perfil={perfil} aoSair={encerrar} />
+        <CartaoUsuario usuario={usuario} perfil={perfil} foto={prefs.fotoIdoso} aoSair={encerrar} />
       </aside>
 
       {/* celular: barra do topo */}
       <header className="topo">
         <Marca compacta />
         <button type="button" className="topo-perfil" onClick={() => setMaisAberto(true)} aria-label="Abrir menu e acessibilidade">
-          {usuario?.nome ? <span className="avatar" aria-hidden="true">{usuario.nome[0]}</span> : <IconeMenu />}
+          {usuario?.nome
+            ? <Retrato className="avatar" nome={usuario.nome} foto={perfil === 'idoso' ? prefs.fotoIdoso : null} letras={1} />
+            : <IconeMenu />}
           {usuario?.nome && <span className="topo-nome">{primeiroNome(usuario.nome)}</span>}
         </button>
       </header>
@@ -225,7 +230,7 @@ export default function Shell({ tela, permissao = tela, usuario: usuarioApi, ata
 
         {tela === 'inicio' && <Acessibilidade />}
 
-        <CartaoUsuario usuario={usuario} perfil={perfil} aoSair={encerrar} />
+        <CartaoUsuario usuario={usuario} perfil={perfil} foto={prefs.fotoIdoso} aoSair={encerrar} />
       </Dialogo>
     </div>
   );

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { IconeAjuda, IconeCheck, IconeTelefone, SetaDireita } from '@ds/Icones.jsx';
 import { TELAS } from '@ds/navegacao.js';
+import Retrato, { fotoDoIdoso } from '@ds/Retrato.jsx';
 import { lerPreferencias } from '@ds/preferencias.js';
 import { buscarVinculo, guardarIdosoEscolhido, sair, usarCodigoDoIdoso } from '@ds/sessao.js';
 
@@ -26,7 +27,7 @@ function Pessoas({ titulo, pessoas }) {
       <ul>
         {pessoas.map((p) => (
           <li key={p.id}>
-            <span className="vc-inicial" aria-hidden="true">{p.nome[0]}</span>
+            <Retrato className="vc-inicial" nome={p.nome} foto={fotoDoIdoso(p)} letras={1} />
             <span>{p.nome}{p.papel && <small className="vc-papel">{p.papel}</small>}</span>
             <IconeCheck />
           </li>

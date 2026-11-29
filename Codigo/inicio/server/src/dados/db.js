@@ -27,6 +27,7 @@ export const PREFIXOS = {
   exames: 'exa',
   eventosAgenda: 'evt',
   convites: 'cvt',
+  fotos: 'fto',
 };
 
 export const COLECOES = Object.keys(PREFIXOS);

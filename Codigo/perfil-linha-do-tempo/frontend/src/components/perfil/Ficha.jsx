@@ -1,6 +1,8 @@
 /* Perfil do idoso como ficha de cuidado: a carteirinha com o que importa numa emergência,
    e duas folhas com o resto (saúde e mobilidade; dia a dia, pessoas e dados). Tudo numa página,
    sem abas: quem abre o perfil costuma procurar uma resposta rápida. */
+import { useRef, useState } from "react";
+import Retrato from "@ds/Retrato.jsx";
 import Icon from "../Icon.jsx";
 import {
   calcularIdade,
@@ -38,7 +40,46 @@ function Fato({ rotulo, alerta = false, children }) {
 
 /* ---------- carteirinha ---------- */
 
-export function Carteirinha({ idoso, onEditar }) {
+/* retrato da carteirinha; quem pode troca a foto por aqui */
+function RetratoCarteirinha({ idoso, foto, onFoto }) {
+  const entrada = useRef(null);
+  const [enviando, setEnviando] = useState(false);
+
+  async function trocar(arquivo) {
+    setEnviando(true);
+    await onFoto(arquivo);
+    setEnviando(false);
+  }
+
+  return (
+    <div className="carteirinha-foto">
+      <Retrato className="carteirinha-retrato" nome={idoso.nome} foto={foto} />
+      {onFoto && (
+        <div className="carteirinha-foto-acoes">
+          <button type="button" className="foto-botao" disabled={enviando} onClick={function () {
+            entrada.current.click();
+          }}>
+            {enviando ? "Enviando…" : foto ? "Trocar foto" : "Pôr foto"}
+          </button>
+          {foto && !enviando && (
+            <button type="button" className="foto-botao foto-botao--tirar" onClick={function () {
+              trocar(null);
+            }}>
+              Tirar
+            </button>
+          )}
+          <input ref={entrada} type="file" accept="image/*" hidden onChange={function (e) {
+            const arquivo = e.target.files[0];
+            e.target.value = "";
+            if (arquivo) trocar(arquivo);
+          }} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function Carteirinha({ idoso, foto, onFoto, onEditar }) {
   const idade = calcularIdade(idoso.dataNascimento);
   const contato = getContatoPrincipal(idoso);
   const alergias = idoso.alergias || [];
@@ -48,7 +89,7 @@ export function Carteirinha({ idoso, onEditar }) {
   return (
     <section className="carteirinha" aria-labelledby="nomeIdoso">
       <div className="carteirinha-topo">
-        <span className="carteirinha-retrato" aria-hidden="true">{getIniciais(idoso.nome)}</span>
+        <RetratoCarteirinha idoso={idoso} foto={foto} onFoto={onFoto} />
         <div className="carteirinha-nome">
           <h2 id="nomeIdoso">{idoso.nome}</h2>
           <p>

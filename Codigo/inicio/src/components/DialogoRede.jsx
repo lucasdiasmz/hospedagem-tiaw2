@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import Dialogo from '@ds/Dialogo.jsx';
 import { IconePerfis, IconeTelefone } from '@ds/Icones.jsx';
+import Retrato from '@ds/Retrato.jsx';
 import { linkWhatsApp } from './Rede.jsx';
 
-const iniciais = (nome = '') => nome.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
 
 /* Quem está na rede de apoio, com ligar e WhatsApp a um toque.
    Quem cadastrou a pessoa (e a própria pessoa idosa) pode tirar alguém; qualquer um pode sair. */
@@ -39,7 +39,7 @@ export default function DialogoRede({ aberto, aoFechar, idoso, rede, euId, perfi
           const podeTirar = !m.responsavel && (souEu || gerencia);
           return (
             <li key={m.id} className="rede-membro">
-              <span className={'rede-avatar rede-avatar--' + m.tipo} aria-hidden="true">{iniciais(m.nome)}</span>
+              <Retrato className={'rede-avatar rede-avatar--' + m.tipo} nome={m.nome} foto={m.foto} />
               <span className="rede-quem">
                 <strong>{m.nome}{souEu && ' (você)'}</strong>
                 <small>{m.papel}{m.responsavel && ' · cadastrou a conta'}{m.turno && ' · ' + m.turno}</small>

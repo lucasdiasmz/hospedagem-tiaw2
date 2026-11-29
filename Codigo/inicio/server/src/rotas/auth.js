@@ -7,6 +7,7 @@ import { agora } from '../servicos/tempo.js';
 import { buscarConvite, usarConvite } from '../servicos/convites.js';
 import { criarIdoso, regrasIdoso } from '../servicos/idoso.js';
 import { codigoDoIdoso, idosoDoCodigo, ligarAoIdoso } from '../servicos/vinculo.js';
+import { fotoDaConta } from '../servicos/foto.js';
 import {
   DIAS_SEMANA, ErroHttp, validarCorpo, validarHora, validarLista, validarOpcao, validarTexto, validarTextoOpcional,
 } from '../validacao.js';
@@ -76,7 +77,10 @@ export function rotasAuth(repo) {
     const cookie = cookieDeEntrada(usuario);
     const quem = await autenticar(repo, cookie);
     res.set('Set-Cookie', cookie);
-    res.json({ ...quem.usuario, papel: quem.papel, vinculado: await estaVinculado(repo, quem.usuario, quem.perfil) });
+    res.json({
+      ...quem.usuario, papel: quem.papel, vinculado: await estaVinculado(repo, quem.usuario, quem.perfil),
+      fotoIdoso: await fotoDaConta(repo, quem.usuario, quem.perfil, quem.papel),
+    });
   });
 
   /* corpo: { nome, email, senha, telefone?, papel, consentimento: true, convite?, idoso?, cuidador? }

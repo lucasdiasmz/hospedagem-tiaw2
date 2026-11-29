@@ -10,8 +10,17 @@ const URL_AUTH = urlApi('inicio') + '/api/auth';
 export function guardarUsuario(usuario) {
   salvarPreferencias({
     perfil: usuario.papel, nome: usuario.nome, usuarioId: usuario.id, vinculado: usuario.vinculado,
+    /* conta de idoso: { id, fotoEm } da foto dele, para o menu (Retrato.jsx) */
+    fotoIdoso: usuario.fotoIdoso || undefined,
     telefone: undefined, mobilidade: undefined, cuidador: undefined,
   });
+}
+
+/* depois de trocar a foto: se é a do idoso da própria conta, o menu mostra a nova */
+export function salvarFotoDaConta(idosoId, fotoEm) {
+  const atual = lerPreferencias().fotoIdoso;
+  const daConta = atual ? atual.id === idosoId : lerPreferencias().perfil === 'idoso';
+  if (daConta) salvarPreferencias({ fotoIdoso: { id: idosoId, fotoEm } });
 }
 
 /* quem ainda não tem idoso liberado vai primeiro para a tela Vincular (o idoso espera alguém usar o código dele;
@@ -82,7 +91,7 @@ export async function usarCodigoDoIdoso(codigo) {
 }
 
 function esquecerUsuario() {
-  guardarUsuario({ papel: null, nome: '', id: undefined, vinculado: undefined });
+  guardarUsuario({ papel: null, nome: '', id: undefined, vinculado: undefined, fotoIdoso: undefined });
   salvarPreferencias({ idosoId: undefined });
 }
 

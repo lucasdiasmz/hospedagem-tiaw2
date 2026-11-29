@@ -1,5 +1,6 @@
 /* =====================================================
    AcessaMob | Tarefas da rede de apoio (mobile-first)
+   Resumo, lista agrupada pelo prazo e, ao lado, compras e divisão
    Tokens e componentes comuns: Codigo/design-system/acessamob.css
    ===================================================== */
 
@@ -12,176 +13,292 @@
   display: none !important;
 }
 
-.grade {
+/* ===== Resumo: três números ===== */
+.resumo-tarefas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  border: 1px solid var(--linha);
+  border-radius: var(--r-lg);
+  background: var(--superficie);
+}
+
+.resumo-tarefas > div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+  padding: var(--e-3) var(--e-4);
+}
+
+.resumo-tarefas > div + div {
+  border-left: 1px solid var(--linha);
+}
+
+.resumo-tarefas dt {
+  color: var(--tinta-3);
+  font-size: var(--t-sm);
+}
+
+.resumo-tarefas dd {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: var(--t-xl, 1.75rem);
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.resumo-tarefas .resumo-alerta dd {
+  color: var(--vermelho);
+}
+
+/* ===== Colunas ===== */
+.tarefas-colunas {
+  display: grid;
+  align-items: start;
+  gap: var(--e-5);
+}
+
+.tarefas-lado {
+  display: grid;
+  gap: var(--e-4);
+}
+
+/* ===== Lista ===== */
+.lista-tarefas {
   display: flex;
   flex-direction: column;
   gap: var(--e-4);
 }
 
-/* um painel por vez */
-@media (max-width: 63.99rem) {
-  .grade--tarefas .compras,
-  .grade--tarefas .divisao,
-  .grade--tarefas .coluna-lateral,
-  .grade--compras .lista-tarefas,
-  .grade--compras .divisao,
-  .grade--divisao .lista-tarefas,
-  .grade--divisao .compras {
-    display: none;
-  }
-}
-
-.coluna-lateral {
-  display: flex;
-  flex-direction: column;
-  gap: var(--e-5);
-}
-
-/* ===== Lista de tarefas ===== */
-.lista-tarefas {
-  display: flex;
-  flex-direction: column;
-  gap: var(--e-3);
-}
-
-.abas-status {
-  gap: 6px;
-}
-
-.abas-status .pilula {
-  gap: 4px;
-  padding-inline: 10px;
-}
-
-@media (max-width: 39.99rem) {
-  .abas-status .pilula {
-    padding-inline: var(--e-2);
-    font-size: var(--t-xs);
-  }
-}
-
 .tarefas-esqueleto {
-  height: 16rem;
+  height: 14rem;
   border-radius: var(--r-lg);
 }
 
-.vazio {
-  padding: var(--e-6) var(--e-4);
+.tarefas-vazio {
+  padding: var(--e-5);
+  border: 1px dashed var(--linha-forte);
   border-radius: var(--r-lg);
-  border: 1.5px dashed var(--linha-forte);
-  color: var(--tinta-2);
   text-align: center;
 }
 
-.tarefas {
+.tarefas-vazio p {
+  margin-top: var(--e-1);
+  color: var(--tinta-3);
+}
+
+.tarefas-grupo h3 {
   display: flex;
-  flex-direction: column;
+  align-items: baseline;
   gap: var(--e-2);
+  margin-bottom: var(--e-2);
+  font-size: var(--t-base);
+}
+
+.tarefas-grupo h3 span {
+  color: var(--tinta-3);
+  font-family: var(--fonte);
+  font-weight: 500;
+}
+
+.tarefas-grupo--atrasadas h3 {
+  color: var(--vermelho);
+}
+
+.tarefas {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+  border: 1px solid var(--linha);
+  border-radius: var(--r-lg);
+  background: var(--superficie);
 }
 
 .tarefa {
-  flex: none;
-  overflow: hidden;
-  border-radius: var(--r-lg);
-  border: 1px solid var(--linha);
-  background: var(--superficie);
-  transition: border-color var(--m-sai);
-}
-
-.tarefa:hover {
-  border-color: var(--linha-forte);
-  transition-duration: var(--m-entra);
-}
-
-.tarefa-topo {
   display: flex;
   align-items: flex-start;
   gap: var(--e-3);
-  width: 100%;
   padding: var(--e-3) var(--e-4);
-  text-align: left;
-  border-radius: var(--r-lg);
 }
 
-.tarefa-icone {
-  flex-shrink: 0;
-  padding-top: 1px;
-  color: var(--acao);
+.tarefa + .tarefa {
+  border-top: 1px solid var(--linha);
 }
 
-.tarefa-icone svg {
-  width: 1.5rem;
-  height: 1.5rem;
+.tarefa--atrasada {
+  box-shadow: inset 4px 0 0 var(--vermelho);
 }
 
-.tarefa-texto {
+/* concluir com um toque: círculo que vira check */
+.tarefa-check {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-top: 2px;
+  padding: 0;
+  border: 2px solid var(--linha-forte);
+  border-radius: 50%;
+  background: var(--superficie);
+  color: transparent;
+  cursor: pointer;
+}
+
+.tarefa-check svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.tarefa-check:hover {
+  border-color: var(--verde);
+  color: var(--verde);
+}
+
+.tarefa-check[aria-pressed='true'] {
+  border-color: var(--verde);
+  background: var(--verde);
+  color: #ffffff;
+}
+
+.tarefa-principal {
   flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
   min-width: 0;
 }
 
-.tarefa-texto strong {
-  font-size: var(--t-md);
-  line-height: 1.3;
+.tarefa-corpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px var(--e-2);
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
-.tarefa-texto small {
-  color: var(--tinta-2);
+.tarefa-titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e-2);
+  font-size: var(--t-base);
+}
+
+.tarefa--feita .tarefa-titulo strong {
+  color: var(--tinta-3);
+  text-decoration: line-through;
+}
+
+.tarefa-selo {
+  padding: 0.1rem 0.55rem;
+  border-radius: var(--r-pilula);
+  background: var(--ambar-claro);
+  color: var(--ambar);
+  font-size: var(--t-xs);
+  font-weight: 700;
+}
+
+/* prazo, responsável e categoria numa linha, separados por espaço e uma barra fina */
+.tarefa-meta {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1;
+  column-gap: var(--e-3);
+  color: var(--tinta-3);
   font-size: var(--t-sm);
 }
 
-.chips-linha {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 2px 0;
+.tarefa-meta > span + span {
+  padding-left: var(--e-3);
+  border-left: 1px solid var(--linha-forte);
 }
 
-.seta {
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
+.tarefa-meta .meta-atraso {
+  color: var(--vermelho);
+  font-weight: 600;
+}
+
+.tarefa-corpo .seta {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
   color: var(--tinta-3);
-  transition: transform 0.25s var(--ease);
+  transition: transform 0.15s ease;
 }
 
-.seta.girada {
+.tarefa-corpo .seta.girada {
   transform: rotate(180deg);
 }
 
 .tarefa-detalhe {
-  display: flex;
-  flex-direction: column;
+  margin-top: var(--e-3);
+  padding-top: var(--e-3);
+  border-top: 1px dashed var(--linha);
+}
+
+.tarefa-detalhe dl {
+  display: grid;
   gap: var(--e-2);
-  padding: 0 var(--e-4) var(--e-4) calc(var(--e-4) + 1.5rem + var(--e-3));
-  color: var(--tinta-2);
+  margin: 0;
+}
+
+.tarefa-detalhe dl > div {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: var(--e-3);
+}
+
+.tarefa-detalhe dt {
+  color: var(--tinta-3);
   font-size: var(--t-sm);
 }
 
-.tarefa-detalhe b {
-  color: var(--tinta);
+.tarefa-detalhe dd {
+  margin: 0;
 }
 
 .tarefa-detalhe .acoes {
   display: flex;
   flex-wrap: wrap;
   gap: var(--e-2);
-  margin-top: var(--e-2);
+  margin-top: var(--e-3);
 }
 
-.tarefa.feita .tarefa-texto strong {
-  color: var(--tinta-3);
-  text-decoration: line-through;
-  text-decoration-thickness: 1.5px;
+/* concluídas: recolhidas no fim */
+.tarefas-feitas summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--e-2) 0;
+  list-style: none;
+  cursor: pointer;
 }
 
-.tarefa.feita .tarefa-icone {
-  color: var(--verde);
+.tarefas-feitas summary::-webkit-details-marker {
+  display: none;
 }
 
+.tarefas-feitas summary h3 {
+  margin: 0;
+}
+
+.tarefas-feitas[open] summary svg {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tarefa-corpo .seta {
+    transition: none;
+  }
+}
+
+/* ===== Lista de compras e quem está com cada tarefa ===== */
 /* ===== Lista de compras e divisão ===== */
 .compras h2,
 .divisao h2 {
@@ -253,12 +370,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.divisao-sub {
-  margin: var(--e-1) 0 var(--e-3);
-  line-height: 1.35;
-  color: var(--tinta-3);
-  font-size: var(--t-sm);
-}
 
 .membros {
   display: flex;
@@ -314,11 +425,14 @@
   transition: width 0.6s var(--ease);
 }
 
-.pct {
-  min-width: 3ch;
-  font-weight: 600;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
+
+
+.membro-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: var(--e-2);
 }
 
 /* ===== Formulário (dentro do diálogo) ===== */
@@ -446,6 +560,7 @@
   gap: var(--e-2);
 }
 
+
 /* ===== Telas maiores ===== */
 @media (min-width: 40rem) {
   .botao-nova {
@@ -475,94 +590,8 @@
   }
 }
 
-/* computador: tarefas à esquerda; compras e divisão ao lado */
-@media (min-width: 64rem) {
-  .grade {
-    flex: 1 1 auto;
-    min-height: 0;
-  }
-
-  .paineis .ver-tarefas {
-    display: none;
-  }
-
-  .grade--tarefas .paineis .ver-compras {
-    background: var(--selecao);
-    color: var(--sobre-selecao);
-  }
-}
-
-@container palco (min-width: 46rem) {
-  .grade {
-    display: grid;
-    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
-    gap: var(--e-3) var(--e-6);
-  }
-
-  .lista-tarefas {
-    grid-row: 1 / span 2;
-  }
-
-  .paineis {
-    grid-column: 2;
-  }
-
-  .coluna-lateral {
-    grid-column: 2;
-    min-height: 0;
-  }
-}
-
-@container palco (max-width: 74.99rem) {
-  .grade--tarefas .divisao,
-  .grade--compras .divisao,
-  .grade--divisao .compras {
-    display: none;
-  }
-}
-
-@container palco (min-width: 75rem) {
-  .grade {
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 2fr);
-    grid-template-rows: minmax(0, 1fr);
-  }
-
-  .lista-tarefas {
-    grid-row: 1;
-  }
-
-  .paineis {
-    display: none;
-  }
-
-  .coluna-lateral {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: minmax(0, 1fr);
-    align-items: start;
-  }
-}
-
-@media (min-width: 64rem) and (min-height: 35rem) {
-  .lista-tarefas,
-  .compras,
-  .divisao {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    max-height: 100%;
-  }
-
-  .lista-tarefas > *,
-  .compras > *,
-  .divisao > * {
-    flex: none;
-  }
-
-  .lista-tarefas > .rolavel,
-  .compras > .rolavel,
-  .divisao > .rolavel {
-    flex: 0 1 auto;
+@container palco (min-width: 60rem) {
+  .tarefas-colunas {
+    grid-template-columns: minmax(0, 1fr) minmax(17rem, 22rem);
   }
 }

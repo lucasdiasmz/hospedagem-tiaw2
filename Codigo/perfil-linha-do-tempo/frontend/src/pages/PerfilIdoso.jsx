@@ -7,18 +7,35 @@ import { EstadoCarregando, EstadoErro, EstadoVazio } from "../components/Estado.
 import { useIdosos } from "../hooks/useIdosos.js";
 import { atualizarIdoso } from "../services/api.js";
 import { usePermissoes } from "@ds/permissoes.js";
+import { buscarIdosos } from "@ds/sessao.js";
+import { reduzirFoto, trocarFoto } from "@ds/Retrato.jsx";
 import "../styles/ficha.css";
 
 function PerfilIdoso() {
   const { idosos, setIdosos, idosoAtual, setIdosoAtualId, carregando, erro, recarregar } = useIdosos();
   const [modalAberto, setModalAberto] = useState(false);
   /* só o familiar responsável edita o perfil; idoso e cuidador consultam */
-  const { pode } = usePermissoes();
+  const { pode, perfil } = usePermissoes();
+  const proprio = perfil === "idoso";
   const [toast, setToast] = useState(null);
+  /* versão da foto de cada idoso (id do banco principal → fotoEm), da API do início */
+  const [fotos, setFotos] = useState({});
 
   useEffect(function () {
-    document.title = "AcessaMob | Perfil do idoso";
+    buscarIdosos()
+      .then(function (lista) {
+        setFotos(Object.fromEntries(lista.map(function (i) {
+          return [i.id, i.fotoEm || null];
+        })));
+      })
+      .catch(function () {
+        /* sem a lista, ficam as iniciais */
+      });
   }, []);
+
+  useEffect(function () {
+    document.title = proprio ? "AcessaMob | Perfil" : "AcessaMob | Perfil do idoso";
+  }, [proprio]);
 
   const handleFecharModal = useCallback(function () {
     setModalAberto(false);
@@ -95,6 +112,25 @@ function PerfilIdoso() {
     setToast({ texto: "Perfil atualizado com sucesso!", id: Date.now() });
   }
 
+  const idPrincipal = idosoAtual.idosoId;
+  const fotoAtual = idPrincipal && fotos[idPrincipal] ? { id: idPrincipal, fotoEm: fotos[idPrincipal] } : null;
+  /* a foto é trocada pelo familiar responsável e pelo próprio idoso */
+  const podeFoto = Boolean(idPrincipal) && (pode("perfil.editar") || proprio);
+
+  /* arquivo: a foto escolhida, ou null para tirar a foto */
+  async function handleFoto(arquivo) {
+    try {
+      const dados = arquivo ? await reduzirFoto(arquivo) : null;
+      const { fotoEm } = await trocarFoto(idPrincipal, dados);
+      setFotos(function (atuais) {
+        return { ...atuais, [idPrincipal]: fotoEm };
+      });
+      setToast({ texto: arquivo ? "Foto atualizada." : "Foto removida.", id: Date.now() });
+    } catch (falha) {
+      setToast({ texto: falha.message, tipo: "erro", id: Date.now() });
+    }
+  }
+
   let modal = null;
   if (modalAberto) {
     modal = (
@@ -108,11 +144,13 @@ function PerfilIdoso() {
 
   return (
     <div className="pagina">
-      <PerfilHeader idosos={idosos} idosoAtual={idosoAtual} onTrocarIdoso={handleTrocarIdoso} />
+      <PerfilHeader idosos={idosos} idosoAtual={idosoAtual} onTrocarIdoso={handleTrocarIdoso} proprio={proprio} />
 
       <div className="ficha">
         <Carteirinha
           idoso={idosoAtual}
+          foto={fotoAtual}
+          onFoto={podeFoto ? handleFoto : null}
           onEditar={pode("perfil.editar") ? function () {
             setModalAberto(true);
           } : null}

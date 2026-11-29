@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { TELAS } from '@ds/navegacao.js';
+import Retrato, { fotoDoIdoso } from '@ds/Retrato.jsx';
 import { buscarIdosos, guardarIdosoEscolhido, sair } from '@ds/sessao.js';
 import logo from '@ds/assets/logo-acessamob.png';
 
@@ -86,7 +87,7 @@ export default function Escolher() {
               {idosos.map((idoso) => (
                 <li key={idoso.id}>
                   <button type="button" className="escolha-pessoa" onClick={() => escolher(idoso)}>
-                    <span className="escolha-retrato" aria-hidden="true">{idoso.nome[0]}</span>
+                    <Retrato className="escolha-retrato" nome={idoso.nome} foto={fotoDoIdoso(idoso)} letras={1} />
                     <span className="escolha-nome">{chamar(idoso)}</span>
                     <span className="escolha-detalhe">{idade(idoso.dataNascimento)}</span>
                   </button>

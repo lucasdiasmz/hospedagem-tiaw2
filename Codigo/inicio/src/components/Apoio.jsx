@@ -1,5 +1,6 @@
 import { IconeEscudo, IconeLapis, IconePerfis, IconeSos, IconeTelefone } from '@ds/Icones.jsx';
 import { TELAS } from '@ds/navegacao.js';
+import Retrato from '@ds/Retrato.jsx';
 
 /* um atalho em linha: ícone, o que faz e um detalhe curto */
 function Atalho({ Icone, titulo, detalhe, classe = '', href, aoClicar }) {
@@ -18,7 +19,6 @@ function Atalho({ Icone, titulo, detalhe, classe = '', href, aoClicar }) {
 }
 
 /* coluna de apoio: pedir ajuda, ligar para o contato principal, anotar e a rede de apoio */
-const iniciais = (nome = '') => nome.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
 
 /* "Você, Carla, Maria e mais 2." */
 function resumoRede(rede, euId, idosoLogado) {
@@ -55,7 +55,9 @@ export default function Apoio({ contato, simples, idoso, rede = [], euId, idosoL
         <p>{resumoRede(rede, euId, idosoLogado)}</p>
         {rede.length > 0 && (
           <ul className="apoio-rostos" aria-hidden="true">
-            {rede.slice(0, 5).map((m) => <li key={m.id} className={'rede-avatar rede-avatar--' + m.tipo}>{iniciais(m.nome)}</li>)}
+            {rede.slice(0, 5).map((m) => (
+              <li key={m.id}><Retrato className={'rede-avatar rede-avatar--' + m.tipo} nome={m.nome} foto={m.foto} /></li>
+            ))}
             {rede.length > 5 && <li className="rede-avatar">+{rede.length - 5}</li>}
           </ul>
         )}

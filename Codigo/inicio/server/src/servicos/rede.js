@@ -26,6 +26,10 @@ export async function redeDetalhada(repo, idoso) {
     if (v.clienteId) await incluir('clientes', v.clienteId, {});
     else await incluir('cuidadores', v.cuidadorId, v);
   }
+  /* o idoso com conta mostra a foto dele na rede */
+  for (const m of membros.values()) {
+    if (m.tipo === 'idoso') m.foto = idoso.fotoEm ? { id: idoso.id, fotoEm: idoso.fotoEm } : null;
+  }
   /* idoso primeiro, depois família, depois cuidadores */
   const ordem = { idoso: 0, familia: 1, cuidador: 2 };
   return [...membros.values()].sort((a, b) => ordem[a.tipo] - ordem[b.tipo] || Number(b.responsavel) - Number(a.responsavel));

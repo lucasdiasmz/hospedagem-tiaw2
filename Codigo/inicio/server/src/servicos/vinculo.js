@@ -47,7 +47,7 @@ export async function situacao(repo, quem) {
 
   /* familiar e cuidador: os idosos que já acompanham */
   const idosos = await idososDoUsuario(repo, usuario);
-  return { papel, vinculado, idosos: idosos.map((i) => ({ id: i.id, nome: i.nome, apelido: i.apelido || '' })) };
+  return { papel, vinculado, idosos: idosos.map((i) => ({ id: i.id, nome: i.nome, apelido: i.apelido || '', fotoEm: i.fotoEm || null })) };
 }
 
 /* o familiar ou o cuidador usa o código do idoso e entra na rede dele */

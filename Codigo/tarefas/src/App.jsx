@@ -9,16 +9,11 @@ import FormTarefa from './components/FormTarefa.jsx';
 import ListaCompras from './components/ListaCompras.jsx';
 import ListaTarefas from './components/ListaTarefas.jsx';
 import { criarTarefa, listarIdosos, listarTarefas, marcarComprados, mudarStatus } from './services/api.js';
-import { ABAS } from './utils/tarefas.js';
+import { NOME_STATUS, atrasada } from './utils/tarefas.js';
 import { usePermissoes } from '@ds/permissoes.js';
 
-/* no celular só um painel aparece por vez; no computador as tarefas ficam sempre à vista e, sem
-   largura para os três, as compras e a divisão se alternam ao lado */
-const PAINEIS = [
-  { id: 'tarefas', rotulo: 'Tarefas' },
-  { id: 'compras', rotulo: 'Compras' },
-  { id: 'divisao', rotulo: 'Divisão' },
-];
+/* Tarefas da rede: um resumo, a lista agrupada pelo prazo e, ao lado (embaixo no celular),
+   a lista de compras e quem está com cada tarefa. */
 
 export default function App() {
   const [tarefas, setTarefas] = useState([]);
@@ -27,10 +22,8 @@ export default function App() {
   const [idosos, setIdosos] = useState([]);
   const [eu, setEu] = useState(null);
   const [idosoId, setIdosoId] = useState(null);
-  const [aba, setAba] = useState('a_fazer');
   const [criando, setCriando] = useState(false);
   const [aviso, setAviso] = useState(null);
-  const [painel, setPainel] = useState('tarefas');
 
   const idoso = idosos.find((i) => i.id === idosoId);
   const membros = idoso?.membros || [];
@@ -39,6 +32,9 @@ export default function App() {
   const podeCriar = pode('tarefas.criar') && Boolean(idoso);
   const doIdoso = tarefas.filter((t) => t.idosoId === idosoId && (pode('tarefas.todas') || t.responsavelId === eu));
   const pendentes = doIdoso.filter((t) => t.status !== 'concluido').length;
+  const atrasadas = doIdoso.filter(atrasada).length;
+  const concluidas = doIdoso.length - pendentes;
+  const podeMudar = pode('tarefas.mudarStatus');
 
   useEffect(() => {
     Promise.all([listarIdosos(), listarTarefas()])
@@ -66,7 +62,6 @@ export default function App() {
     try {
       const criada = await criarTarefa(tarefa);
       setTarefas((lista) => [...lista, criada]);
-      setAba('a_fazer');
       avisar('Tarefa criada: ' + criada.titulo);
       return true;
     } catch (e) {
@@ -78,8 +73,7 @@ export default function App() {
   async function alterarStatus(tarefa, status) {
     try {
       trocar(await mudarStatus(tarefa.id, status));
-      const destino = ABAS.find((a) => a.status === status).rotulo;
-      avisar('“' + tarefa.titulo + '” foi para ' + destino);
+      avisar('“' + tarefa.titulo + '”: ' + NOME_STATUS[status]);
     } catch (e) {
       avisar('Não foi possível salvar: ' + e.message, 'erro');
     }
@@ -106,10 +100,10 @@ export default function App() {
   return (
     <Shell tela="tarefas">
       <PaginaTopo
-        titulo="Tarefas da rede"
-        subtitulo={!idoso
-          ? 'Divida os cuidados entre a família e os cuidadores, sem sobrecarregar ninguém.'
-          : (pendentes === 1 ? '1 tarefa em aberto' : pendentes + ' tarefas em aberto') + ' para ' + idoso.apelido + '.'}
+        titulo="Tarefas"
+        subtitulo={idoso
+          ? 'Os cuidados de ' + idoso.apelido + ' divididos entre a família e os cuidadores.'
+          : 'Divida os cuidados entre a família e os cuidadores.'}
       >
         {podeCriar && (
           <button type="button" className="btn btn-primario botao-nova" onClick={() => setCriando(true)}>
@@ -145,28 +139,32 @@ export default function App() {
         </Estado>
       )}
 
-      {(carregando || idoso) && <div className={'grade grade--' + painel}>
-        <div className="segmentado paineis" role="group" aria-label="Mostrar">
-          {PAINEIS.map((p) => (
-            <button key={p.id} type="button" className={'ver-' + p.id} aria-pressed={painel === p.id} onClick={() => setPainel(p.id)}>
-              {p.rotulo}
-            </button>
-          ))}
-        </div>
-        <ListaTarefas
-          tarefas={doIdoso}
-          membros={membros}
-          carregando={carregando}
-          aba={aba}
-          aoMudarAba={setAba}
-          aoMudarStatus={alterarStatus}
-        />
-        <div className="coluna-lateral">
-          <ListaCompras key={idosoId} tarefas={doIdoso} podeCriar={podeCriar} aoComprar={comprar} />
-          {/* a divisão conta a rede inteira, senão cada perfil vê uma porcentagem */}
-          <DivisaoCuidado membros={membros} tarefas={tarefas.filter((t) => t.idosoId === idosoId)} />
-        </div>
-      </div>}
+      {(carregando || idoso) && (
+        <>
+          {!carregando && (
+            <dl className="resumo-tarefas" aria-label="Resumo">
+              <div><dt>Em aberto</dt><dd>{pendentes}</dd></div>
+              <div className={atrasadas ? 'resumo-alerta' : ''}><dt>Atrasadas</dt><dd>{atrasadas}</dd></div>
+              <div><dt>Concluídas</dt><dd>{concluidas}</dd></div>
+            </dl>
+          )}
+          <div className="tarefas-colunas">
+            <ListaTarefas
+              tarefas={doIdoso}
+              membros={membros}
+              carregando={carregando}
+              podeMudar={podeMudar}
+              podeCriar={podeCriar}
+              aoMudarStatus={alterarStatus}
+            />
+            <aside className="tarefas-lado" aria-label="Compras e divisão">
+              <ListaCompras key={idosoId} tarefas={doIdoso} podeCriar={podeCriar} aoComprar={comprar} />
+              {/* a divisão conta a rede inteira, senão cada perfil vê só a sua parte */}
+              <DivisaoCuidado membros={membros} tarefas={tarefas.filter((t) => t.idosoId === idosoId)} />
+            </aside>
+          </div>
+        </>
+      )}
 
       {podeCriar && (
         <button type="button" className="fab" onClick={() => setCriando(true)}>

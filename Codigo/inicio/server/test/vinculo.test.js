@@ -112,3 +112,27 @@ test('código errado, e o idoso não usa código', async () => {
 test('sem sessão, a tela Vincular não responde', async () => {
   assert.equal((await api('GET', '/vinculo')).status, 401);
 });
+
+test('foto do idoso: o próprio idoso envia, a rede vê, e o cuidador não troca', async () => {
+  const i = await novoIdoso();
+  const c = await novoCuidador();
+  await api('POST', '/vinculo', { codigo: await codigoDe(i.cookie) }, c.cookie);
+  const [idoso] = (await api('GET', '/idosos', undefined, i.cookie)).corpo;
+  const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==';
+
+  assert.equal((await api('PUT', `/idosos/${idoso.id}/foto`, { foto: 'nao e foto' }, i.cookie)).status, 400);
+  assert.equal((await api('PUT', `/idosos/${idoso.id}/foto`, { foto: png }, c.cookie)).status, 403);
+  const salva = await api('PUT', `/idosos/${idoso.id}/foto`, { foto: png }, i.cookie);
+  assert.equal(salva.status, 200);
+  assert.ok(salva.corpo.fotoEm);
+
+  const res = await fetch(`${base}/idosos/${idoso.id}/foto?v=1`, { headers: { Cookie: c.cookie } });
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('content-type'), 'image/png');
+  assert.equal((await api('GET', '/usuarios/eu', undefined, i.cookie)).corpo.fotoIdoso.fotoEm, salva.corpo.fotoEm);
+  const rede = (await api('GET', `/idosos/${idoso.id}/rede`, undefined, c.cookie)).corpo;
+  assert.equal(rede.find((m) => m.tipo === 'idoso').foto.fotoEm, salva.corpo.fotoEm);
+
+  assert.equal((await api('DELETE', `/idosos/${idoso.id}/foto`, undefined, i.cookie)).status, 204);
+  assert.equal((await fetch(`${base}/idosos/${idoso.id}/foto`, { headers: { Cookie: c.cookie } })).status, 404);
+});
