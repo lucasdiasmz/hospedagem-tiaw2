@@ -2,7 +2,6 @@
    e responde); para o idoso e o familiar, "Mensagens" (as conversas com cuidadores). */
 import { useState } from 'react';
 import Shell from '@ds/Shell.jsx';
-import Dialogo from '@ds/Dialogo.jsx';
 import Toast from '@ds/Toast.jsx';
 import Retrato from '@ds/Retrato.jsx';
 import { Estado, PaginaTopo } from '@ds/Componentes.jsx';
@@ -10,7 +9,7 @@ import { IconeCheck, IconeFechar } from '@ds/Icones.jsx';
 import { TELAS } from '@ds/navegacao.js';
 import { usePermissoes } from '@ds/permissoes.js';
 import {
-    Conversa, Mensagens as ListaDeMensagens, nomeDoOutro, papelDaFamilia, primeiroNome, quando,
+    Conversa, DialogoConversa, Mensagens as ListaDeMensagens, nomeDoOutro, papelDaFamilia, primeiroNome, quando,
     recarregarConversas, responderConversa, useConversas
 } from '@ds/Conversas.jsx';
 
@@ -185,11 +184,11 @@ export default function Mensagens() {
                 </div>
             )}
 
-            <Dialogo aberto={Boolean(aberta)} aoFechar={() => setAbertaId(null)} className="dialogo--conversa"
+            <DialogoConversa aberto={Boolean(aberta)} aoFechar={() => setAbertaId(null)}
                 titulo={aberta ? 'Conversa com ' + nomeDoOutro(aberta) : 'Conversa'}
                 descricao={aberta && aberta.lado === 'cuidador' ? papelDaFamilia(aberta.familia.papel) : undefined}>
                 {aberta && <Conversa conversa={aberta} />}
-            </Dialogo>
+            </DialogoConversa>
 
             <Toast aviso={aviso} />
         </Shell>

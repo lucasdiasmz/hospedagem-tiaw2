@@ -2417,6 +2417,59 @@ select.entrada {
   font-size: var(--t-xs);
 }
 
+/* topo do diálogo: o que fica ao lado do X */
+.dialogo-topo-lado {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--e-2);
+}
+
+/* código do idoso no topo da conversa: toca para copiar */
+.codigo-conversa {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: var(--e-1) var(--e-3);
+  border: 1px solid var(--linha-forte);
+  border-radius: var(--r-sm);
+  background: var(--superficie-2);
+  color: var(--tinta);
+  font: inherit;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.codigo-conversa:hover {
+  border-color: var(--acao);
+}
+
+.codigo-conversa:focus-visible {
+  outline: none;
+  box-shadow: var(--foco);
+}
+
+.codigo-conversa small {
+  color: var(--tinta-3);
+  font-size: var(--t-xs);
+}
+
+.codigo-conversa strong {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--t-base);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+}
+
+.codigo-conversa svg {
+  width: 1rem;
+  height: 1rem;
+  color: var(--verde);
+}
+
 /* aba Mais no celular: há pedido ou mensagem nova lá dentro */
 .aba-ponto {
   position: absolute;
@@ -2512,6 +2565,36 @@ select.entrada {
 
 @media (prefers-reduced-motion: reduce) {
   .aviso-mensagem {
+    animation: none;
+  }
+}
+
+/* ---- Conteúdo chegando (todas as telas) ----
+   Ao abrir uma tela, e de novo quando os dados chegam do servidor, cada bloco do conteúdo sobe 6 px e aparece
+   numa sequência curta (60 ms entre um e outro), e o mesmo vale para os primeiros itens das listas.
+   Só opacidade e deslocamento: não mexe no layout. O que flutua (aviso, botão fixo, diálogo) fica de fora. */
+.conteudo > :where(:not(.toast, .fab, .aviso-mensagem, dialog, .pular)),
+.conteudo > .pagina > *,
+.conteudo :where(ul.rolavel, ol.rolavel, .rolavel > ul, .rolavel > ol, .ldt-eventos, .pedidos, .conversas-lista) > li {
+  animation: surgir 420ms var(--ease-chegada) both;
+}
+
+.conteudo > :nth-child(2), .conteudo > .pagina > :nth-child(2) { animation-delay: 60ms; }
+.conteudo > :nth-child(3), .conteudo > .pagina > :nth-child(3) { animation-delay: 120ms; }
+.conteudo > :nth-child(4), .conteudo > .pagina > :nth-child(4) { animation-delay: 180ms; }
+.conteudo > :nth-child(n + 5), .conteudo > .pagina > :nth-child(n + 5) { animation-delay: 240ms; }
+
+.conteudo :where(ul.rolavel, ol.rolavel, .rolavel > ul, .rolavel > ol, .ldt-eventos, .pedidos, .conversas-lista) > li:nth-child(2) { animation-delay: 40ms; }
+.conteudo :where(ul.rolavel, ol.rolavel, .rolavel > ul, .rolavel > ol, .ldt-eventos, .pedidos, .conversas-lista) > li:nth-child(3) { animation-delay: 80ms; }
+.conteudo :where(ul.rolavel, ol.rolavel, .rolavel > ul, .rolavel > ol, .ldt-eventos, .pedidos, .conversas-lista) > li:nth-child(4) { animation-delay: 120ms; }
+.conteudo :where(ul.rolavel, ol.rolavel, .rolavel > ul, .rolavel > ol, .ldt-eventos, .pedidos, .conversas-lista) > li:nth-child(5) { animation-delay: 160ms; }
+.conteudo :where(ul.rolavel, ol.rolavel, .rolavel > ul, .rolavel > ol, .ldt-eventos, .pedidos, .conversas-lista) > li:nth-child(6) { animation-delay: 200ms; }
+.conteudo :where(ul.rolavel, ol.rolavel, .rolavel > ul, .rolavel > ol, .ldt-eventos, .pedidos, .conversas-lista) > li:nth-child(n + 7) { animation-delay: 240ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .conteudo > *,
+  .conteudo > .pagina > *,
+  .conteudo :where(ul.rolavel, ol.rolavel, .rolavel > ul, .rolavel > ol, .ldt-eventos, .pedidos, .conversas-lista) > li {
     animation: none;
   }
 }

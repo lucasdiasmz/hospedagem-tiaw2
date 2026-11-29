@@ -4,6 +4,7 @@ import { criarLimite } from '../../../../auth/limite.js';
 import { exigirAcesso, idososDoUsuario, interessados } from '../servicos/acesso.js';
 import { buscarConvite, criarConvite, usarConvite } from '../servicos/convites.js';
 import { montarDia } from '../servicos/dia.js';
+import { montarHistorico } from '../servicos/historico.js';
 import { criarIdoso, regrasIdoso } from '../servicos/idoso.js';
 import { redeDetalhada, removerDaRede } from '../servicos/rede.js';
 import { idosoDoCodigo, ligarAoIdoso } from '../servicos/vinculo.js';
@@ -101,6 +102,12 @@ export function rotasIdosos(repo) {
   /* linha do tempo: { idosoId, data, itens, anotacoes } */
   r.get('/:idosoId/dias/:data', async (req, res) => {
     res.json(await montarDia(repo, req.idoso.id, req.params.data));
+  });
+
+  /* Linha do tempo (só leitura, para toda a rede e o próprio idoso): o que foi feito no dia e na semana */
+  r.get('/:idosoId/historico', async (req, res) => {
+    const data = req.query.data ? validarData(String(req.query.data)) : agora().slice(0, 10);
+    res.json(await montarHistorico(repo, req.idoso.id, data));
   });
 
   /* registra um item do dia.

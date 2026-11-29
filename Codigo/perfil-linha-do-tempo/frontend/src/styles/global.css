@@ -1292,3 +1292,208 @@
     flex: none;
   }
 }
+
+/* ---- Linha do tempo (só leitura): o que foi feito no dia ---- */
+.ldt-filtro {
+  margin-bottom: var(--e-4);
+}
+
+.ldt-relatos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-5);
+  animation: surgir 280ms var(--ease-chegada) both;
+}
+
+.ldt-periodo-titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  margin: 0 0 var(--e-2);
+  color: var(--tinta-3);
+  font-size: var(--t-sm);
+  font-weight: 600;
+}
+
+.ldt-periodo-titulo .icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.ldt-eventos {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* hora | marca na linha vertical | texto */
+.ldt-evento {
+  --cor: var(--tipo-tarefa);
+  --cor-clara: var(--tipo-tarefa-claro);
+  position: relative;
+  display: grid;
+  grid-template-columns: 3.25rem 2.5rem 1fr;
+  align-items: start;
+  gap: var(--e-2);
+  padding-bottom: var(--e-4);
+}
+
+/* o traço que liga um acontecimento ao próximo */
+.ldt-evento:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 2.5rem;
+  bottom: 0;
+  left: calc(3.25rem + var(--e-2) + 1.25rem - 1px);
+  width: 2px;
+  background: var(--linha);
+}
+
+.ldt-evento--medicamento { --cor: var(--tipo-medicamento); --cor-clara: var(--tipo-medicamento-claro); }
+.ldt-evento--consulta { --cor: var(--tipo-consulta); --cor-clara: var(--tipo-consulta-claro); }
+.ldt-evento--agendamento { --cor: var(--tipo-visita); --cor-clara: var(--tipo-visita-claro); }
+.ldt-evento--anotacao { --cor: var(--tipo-anotacao); --cor-clara: var(--tipo-anotacao-claro); }
+.ldt-evento--ajuda { --cor: var(--vermelho); --cor-clara: var(--vermelho-claro); }
+
+.ldt-hora {
+  padding-top: 0.55rem;
+  color: var(--tinta-2);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.ldt-marca {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--cor-clara);
+  color: var(--cor);
+}
+
+.ldt-marca .icon {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.ldt-evento-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding-top: 2px;
+}
+
+.ldt-evento-tipo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e-2);
+  margin: 0;
+  color: var(--cor);
+  font-size: var(--t-xs);
+  font-weight: 600;
+}
+
+.ldt-evento-texto strong {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.ldt-evento-texto small {
+  color: var(--tinta-3);
+  font-size: var(--t-sm);
+}
+
+.ldt-situacao {
+  padding: 1px 8px;
+  border-radius: var(--r-pilula);
+  font-size: var(--t-xs);
+  font-weight: 600;
+}
+
+.ldt-situacao--feito { background: var(--verde-claro); color: var(--verde); }
+.ldt-situacao--recusou { background: var(--ambar-claro); color: var(--ambar); }
+
+.ldt-resumo-frase {
+  margin: var(--e-3) 0 0;
+  padding-top: var(--e-3);
+  border-top: 1px solid var(--linha);
+  color: var(--tinta-2);
+  font-size: var(--t-sm);
+}
+
+/* últimos 7 dias: barras com a parte feita dos cuidados previstos; tocar abre o dia */
+.ldt-semana-dias {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--e-1);
+  margin: var(--e-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ldt-semana-dia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: var(--e-1) 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--tinta-3);
+  font: inherit;
+  cursor: pointer;
+}
+
+.ldt-semana-dia:hover {
+  background: var(--superficie-2);
+}
+
+.ldt-semana-dia:focus-visible {
+  outline: none;
+  box-shadow: var(--foco);
+}
+
+.ldt-semana-dia[aria-current="date"] {
+  background: var(--acao-suave);
+  color: var(--acao-escura);
+}
+
+.ldt-semana-barra {
+  display: flex;
+  align-items: flex-end;
+  width: 0.75rem;
+  height: 4rem;
+  overflow: hidden;
+  border-radius: var(--r-pilula);
+  background: var(--superficie-2);
+}
+
+.ldt-semana-barra span {
+  width: 100%;
+  border-radius: var(--r-pilula);
+  background: var(--folha);
+  transition: height 420ms var(--ease-chegada);
+}
+
+.ldt-semana-dia small {
+  font-size: var(--t-xs);
+}
+
+.ldt-semana-dia strong {
+  color: var(--tinta);
+  font-size: var(--t-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ldt-relatos { animation: none; }
+  .ldt-semana-barra span { transition: none; }
+}

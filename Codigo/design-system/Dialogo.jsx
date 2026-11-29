@@ -4,7 +4,8 @@ import { IconeFechar } from './Icones.jsx';
 /* <dialog> nativo controlado pela prop "aberto"; fecha com Esc, com o X ou tocando fora.
    No celular abre como folha que sobe da parte de baixo; no computador, centralizado.
    "titulo" vira o <h2> do cabeçalho; sem ele, o conteúdo traz o próprio título (tituloId). */
-export default function Dialogo({ aberto, aoFechar, titulo, tituloId, descricao, largo = false, className = '', children }) {
+/* extra: algo que fica no topo, ao lado do X (ex.: o código do idoso na janela de conversa) */
+export default function Dialogo({ aberto, aoFechar, titulo, tituloId, descricao, extra, largo = false, className = '', children }) {
   const ref = useRef(null);
   const idTitulo = tituloId || (titulo ? 'dlg-' + titulo.toLowerCase().replace(/[^a-z0-9]+/g, '-') : undefined);
 
@@ -31,9 +32,12 @@ export default function Dialogo({ aberto, aoFechar, titulo, tituloId, descricao,
               <h2 id={idTitulo}>{titulo}</h2>
               {descricao && <p>{descricao}</p>}
             </div>
-            <button type="button" className="btn-icone" aria-label="Fechar" onClick={aoFechar}>
-              <IconeFechar />
-            </button>
+            <div className="dialogo-topo-lado">
+              {aberto && extra}
+              <button type="button" className="btn-icone" aria-label="Fechar" onClick={aoFechar}>
+                <IconeFechar />
+              </button>
+            </div>
           </header>
         )}
         {aberto && children}

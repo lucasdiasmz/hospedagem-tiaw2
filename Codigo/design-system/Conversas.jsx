@@ -5,13 +5,13 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Dialogo from './Dialogo.jsx';
 import Retrato from './Retrato.jsx';
-import { IconeConversa, IconeFechar } from './Icones.jsx';
-import { LOCAL, SITE_UNICO, urlApi } from './navegacao.js';
-import { pedir } from './sessao.js';
+import { IconeCheck, IconeConversa, IconeFechar } from './Icones.jsx';
+import { urlApiDe } from './navegacao.js';
+import { buscarVinculo, pedir } from './sessao.js';
+import { usePermissoes } from './permissoes.js';
 
-/* No computador cada tela tem o seu servidor do Vite; /srv/cuidadores é repassado à API de cuidadores
-   em todas elas (design-system/vite.js), para o aviso funcionar em qualquer tela. */
-const URL_CONVERSAS = (LOCAL && !SITE_UNICO && !import.meta.env.VITE_API_URL ? '/srv/cuidadores' : urlApi('cuidadores')) + '/api/conversas';
+/* a API de cuidadores, chamada de qualquer tela (o aviso aparece em todas) */
+const URL_CONVERSAS = urlApiDe('cuidadores') + '/api/conversas';
 const INTERVALO = 30000;
 
 async function chamar(caminho = '', { metodo = 'GET', corpo } = {}) {
@@ -212,6 +212,50 @@ export function Conversa({ conversa }) {
   );
 }
 
+/* ---- código do idoso, sempre à vista na conversa (só para o próprio idoso, que decide quando passar) ---- */
+let codigoGuardado = null;
+
+function CodigoDoIdoso() {
+  const [codigo, setCodigo] = useState(codigoGuardado);
+  const [copiado, setCopiado] = useState(false);
+
+  useEffect(() => {
+    if (codigoGuardado) return;
+    buscarVinculo().then((d) => { codigoGuardado = d.codigo || null; setCodigo(codigoGuardado); }).catch(() => {});
+  }, []);
+
+  if (!codigo) return null;
+
+  async function copiar() {
+    try {
+      await navigator.clipboard.writeText(codigo);
+      setCopiado(true);
+      setTimeout(() => setCopiado(false), 2000);
+    } catch {
+      /* sem acesso à área de transferência: o código continua à vista para ditar */
+    }
+  }
+
+  return (
+    <button type="button" className="codigo-conversa" onClick={copiar}
+      aria-label={copiado ? 'Código copiado' : 'Seu código ' + codigo + '. Tocar para copiar'}>
+      <small>{copiado ? 'Copiado' : 'Seu código'}</small>
+      <strong>{copiado ? <IconeCheck /> : null}{codigo}</strong>
+    </button>
+  );
+}
+
+/* a janela de qualquer conversa; para o idoso, o código dele fica no topo, ao lado do X */
+export function DialogoConversa({ aberto, aoFechar, titulo, descricao, children }) {
+  const { perfil } = usePermissoes();
+  return (
+    <Dialogo aberto={aberto} aoFechar={aoFechar} className="dialogo--conversa" titulo={titulo} descricao={descricao}
+      extra={perfil === 'idoso' ? <CodigoDoIdoso /> : null}>
+      {children}
+    </Dialogo>
+  );
+}
+
 /* ---- aviso de mensagem nova (para o idoso e o familiar) ---- */
 const CHAVE_DEPOIS = 'acessamob_mensagens_depois';
 
@@ -280,10 +324,10 @@ export function AvisoMensagens() {
         </section>
       )}
 
-      <Dialogo aberto={Boolean(aberta)} aoFechar={() => setAbertaId(null)} className="dialogo--conversa"
+      <DialogoConversa aberto={Boolean(aberta)} aoFechar={() => setAbertaId(null)}
         titulo={aberta ? 'Conversa com ' + aberta.cuidador.nome : 'Conversa'}>
         {aberta && <Conversa conversa={aberta} />}
-      </Dialogo>
+      </DialogoConversa>
     </>
   );
 }

@@ -1,44 +1,172 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Icon from "../components/Icon.jsx";
-import Toast from "../components/Toast.jsx";
 import SeletorIdoso from "../components/SeletorIdoso.jsx";
 import { EstadoCarregando, EstadoErro, EstadoVazio } from "../components/Estado.jsx";
 import NavegadorData from "../components/linha-do-tempo/NavegadorData.jsx";
-import ResumoDia from "../components/linha-do-tempo/ResumoDia.jsx";
-import FiltroTipos from "../components/linha-do-tempo/FiltroTipos.jsx";
-import FiltroMembro from "../components/linha-do-tempo/FiltroMembro.jsx";
-import GrupoPeriodo from "../components/linha-do-tempo/GrupoPeriodo.jsx";
-import ResumoSemana from "../components/linha-do-tempo/ResumoSemana.jsx";
-import ModalPassagemPlantao from "../components/linha-do-tempo/ModalPassagemPlantao.jsx";
 import { useIdosos } from "../hooks/useIdosos.js";
-import { usePermissoes } from "@ds/permissoes.js";
-import { listarRelatos, buscarResumoSemana, marcarComoVisto } from "../services/api.js";
+import { usePreferencias } from "@ds/preferencias.js";
+import { buscarHistorico } from "../services/api.js";
 import { hojeNoFuso } from "../utils/datas.js";
-import { agruparPorPeriodo, getMembros, montarTextoPassagem } from "../utils/relatos.js";
 import { getNomeCurto } from "../utils/formatadores.js";
+
+/* Linha do tempo: só para ver. Todos da rede (idoso, familiar e cuidador) acompanham o que foi feito
+   com o idoso a cada dia: remédios, consultas e rotina marcados no Início, anotações, pedidos de ajuda
+   e tarefas da rede concluídas. Os dados vêm da API do Início (GET /api/idosos/:id/historico). */
+
+const TIPOS = {
+  medicamento: { rotulo: "Remédio", icone: "pill", grupo: "saude" },
+  consulta: { rotulo: "Consulta", icone: "stethoscope", grupo: "saude" },
+  agendamento: { rotulo: "Visita", icone: "calendar", grupo: "rotina" },
+  tarefa: { rotulo: "Rotina", icone: "check", grupo: "rotina" },
+  "tarefa-rede": { rotulo: "Tarefa da rede", icone: "clipboard", grupo: "rotina" },
+  anotacao: { rotulo: "Anotação", icone: "file-text", grupo: "anotacao" },
+  ajuda: { rotulo: "Pedido de ajuda", icone: "alert", grupo: "ajuda" }
+};
+
+const FILTROS = [
+  { id: "todos", rotulo: "Tudo" },
+  { id: "saude", rotulo: "Remédios e consultas" },
+  { id: "rotina", rotulo: "Rotina e tarefas" },
+  { id: "anotacao", rotulo: "Anotações" },
+  { id: "ajuda", rotulo: "Ajuda" }
+];
+
+const PERIODOS = [
+  { id: "madrugada", rotulo: "Madrugada", ate: "06:00", icone: "moon" },
+  { id: "manha", rotulo: "Manhã", ate: "12:00", icone: "sunrise" },
+  { id: "tarde", rotulo: "Tarde", ate: "18:00", icone: "sun" },
+  { id: "noite", rotulo: "Noite", ate: "24:00", icone: "moon" }
+];
+
+const SITUACAO = {
+  feito: { rotulo: "Feito", classe: "ldt-situacao--feito" },
+  recusou: { rotulo: "Não quis", classe: "ldt-situacao--recusou" },
+  aberto: { rotulo: "Em aberto", classe: "ldt-situacao--recusou" },
+  atendido: { rotulo: "Atendido", classe: "ldt-situacao--feito" }
+};
+
+const DIA_CURTO = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+
+function primeiroNome(nome) {
+  return String(nome || "").trim().split(/\s+/)[0];
+}
+
+function agrupar(eventos) {
+  return PERIODOS.map(function (periodo, n) {
+    const desde = n === 0 ? "00:00" : PERIODOS[n - 1].ate;
+    return {
+      ...periodo,
+      eventos: eventos.filter(function (e) {
+        return e.hora >= desde && e.hora < periodo.ate;
+      })
+    };
+  }).filter(function (g) {
+    return g.eventos.length > 0;
+  });
+}
+
+function Evento({ evento, euId }) {
+  const tipo = TIPOS[evento.tipo] || TIPOS.anotacao;
+  const situacao = SITUACAO[evento.situacao];
+  let quem = "";
+  if (evento.por) {
+    quem = evento.por.id === euId ? "você" : primeiroNome(evento.por.nome);
+  }
+  const atrasou = evento.previsto && evento.situacao === "feito" && evento.hora > evento.previsto;
+
+  return (
+    <li className={"ldt-evento ldt-evento--" + evento.tipo}>
+      <time className="ldt-hora">{evento.hora}</time>
+      <span className="ldt-marca" aria-hidden="true"><Icon name={tipo.icone} /></span>
+      <div className="ldt-evento-texto">
+        <p className="ldt-evento-tipo">
+          {tipo.rotulo}
+          {situacao && <span className={"ldt-situacao " + situacao.classe}>{situacao.rotulo}</span>}
+        </p>
+        <strong>{evento.titulo}</strong>
+        {(evento.detalhe || quem) && (
+          <small>
+            {evento.detalhe}
+            {evento.detalhe && quem ? ". " : ""}
+            {quem && (evento.tipo === "anotacao" ? "Escrito por " + quem : "Registrado por " + quem)}
+            {atrasou ? " (previsto para " + evento.previsto + ")" : ""}
+          </small>
+        )}
+      </div>
+    </li>
+  );
+}
+
+function ResumoDoDia({ resumo }) {
+  const itens = [
+    { rotulo: "Feitos", valor: resumo.feitos, classe: "" },
+    { rotulo: "Não quis", valor: resumo.recusados, classe: resumo.recusados ? "indicador-atencao" : "" },
+    { rotulo: "Sem registro", valor: resumo.semRegistro, classe: "" },
+    { rotulo: "Pedidos de ajuda", valor: resumo.ajuda, classe: resumo.ajuda ? "indicador-urgente" : "" }
+  ];
+  return (
+    <section className="card resumo-dia" aria-labelledby="resumo-dia-titulo">
+      <h2 id="resumo-dia-titulo" className="card-titulo">Resumo do dia</h2>
+      <div className="indicadores">
+        {itens.map(function (i) {
+          return (
+            <div key={i.rotulo} className={"indicador " + i.classe}>
+              <strong>{i.valor}</strong>
+              <small>{i.rotulo}</small>
+            </div>
+          );
+        })}
+      </div>
+      {resumo.previstos > 0 && (
+        <p className="ldt-resumo-frase">
+          {resumo.feitos} de {resumo.previstos} cuidados previstos foram marcados como feitos.
+        </p>
+      )}
+    </section>
+  );
+}
+
+/* os 7 dias até a data: a barra mostra a parte dos cuidados previstos que foi feita */
+function Semana({ semana, data, onEscolher }) {
+  return (
+    <section className="card ldt-semana" aria-labelledby="semana-titulo">
+      <h2 id="semana-titulo" className="card-titulo">Últimos 7 dias</h2>
+      <ol className="ldt-semana-dias">
+        {semana.map(function (d) {
+          const parte = d.previstos ? Math.min(1, d.feitos / d.previstos) : 0;
+          const dia = DIA_CURTO[new Date(d.data + "T12:00:00").getDay()];
+          return (
+            <li key={d.data}>
+              <button type="button" className="ldt-semana-dia" aria-current={d.data === data ? "date" : undefined}
+                aria-label={dia + " " + d.data.slice(8) + ": " + d.feitos + " de " + d.previstos + " cuidados feitos"}
+                onClick={function () { onEscolher(d.data); }}>
+                <span className="ldt-semana-barra" aria-hidden="true">
+                  <span style={{ height: Math.round(parte * 100) + "%" }} />
+                </span>
+                <small>{dia}</small>
+                <strong>{d.feitos}</strong>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
 
 function LinhaDoTempo() {
   const { idosos, idosoAtual, setIdosoAtualId, carregando, erro, recarregar } = useIdosos();
-  /* idoso só consulta; familiar e cuidador marcam como visto e fazem a passagem de plantão */
-  const { pode } = usePermissoes();
+  const [prefs] = usePreferencias();
   const hoje = hojeNoFuso();
 
   const [data, setData] = useState(hoje);
-  const [filtroTipo, setFiltroTipo] = useState("todos");
-  const [filtroMembro, setFiltroMembro] = useState("todos");
-  const [relatos, setRelatos] = useState([]);
-  const [resumo, setResumo] = useState(null);
-  const [carregandoRelatos, setCarregandoRelatos] = useState(true);
-  const [erroRelatos, setErroRelatos] = useState("");
+  const [filtro, setFiltro] = useState("todos");
+  const [historico, setHistorico] = useState(null);
+  const [carregandoDia, setCarregandoDia] = useState(true);
+  const [erroDia, setErroDia] = useState("");
   const [tentativa, setTentativa] = useState(0);
-  const [marcandoId, setMarcandoId] = useState(null);
-  const [modalAberto, setModalAberto] = useState(false);
-  const [toast, setToast] = useState(null);
 
-  let idosoId = null;
-  if (idosoAtual) {
-    idosoId = idosoAtual.id;
-  }
+  const idosoId = idosoAtual ? idosoAtual.idosoId : null;
 
   useEffect(function () {
     document.title = "AcessaMob | Linha do tempo";
@@ -46,45 +174,28 @@ function LinhaDoTempo() {
 
   useEffect(function () {
     if (!idosoId) {
-      return;
+      return undefined;
     }
-
     let ativo = true;
-    setCarregandoRelatos(true);
-    setErroRelatos("");
-
-    Promise.all([listarRelatos(idosoId, data), buscarResumoSemana(idosoId, data)])
-      .then(function (respostas) {
-        if (ativo) {
-          setRelatos(respostas[0].relatos);
-          setResumo(respostas[1]);
-        }
+    setCarregandoDia(true);
+    setErroDia("");
+    buscarHistorico(idosoId, data)
+      .then(function (dados) {
+        if (ativo) setHistorico(dados);
       })
-      .catch(function (erroBusca) {
+      .catch(function (falha) {
         if (ativo) {
-          setRelatos([]);
-          setResumo(null);
-          setErroRelatos(erroBusca.message);
+          setHistorico(null);
+          setErroDia(falha.message);
         }
       })
       .finally(function () {
-        if (ativo) {
-          setCarregandoRelatos(false);
-        }
+        if (ativo) setCarregandoDia(false);
       });
-
     return function () {
       ativo = false;
     };
   }, [idosoId, data, tentativa]);
-
-  const handleFecharModal = useCallback(function () {
-    setModalAberto(false);
-  }, []);
-
-  const handleFecharToast = useCallback(function () {
-    setToast(null);
-  }, []);
 
   if (carregando) {
     return (
@@ -105,141 +216,51 @@ function LinhaDoTempo() {
   if (!idosoAtual) {
     return (
       <div className="pagina">
-        <EstadoVazio
-          icone="users"
-          titulo="Nenhuma pessoa vinculada ainda"
-          texto="Cadastre a pessoa ou use um código de convite no Início."
-        />
+        <EstadoVazio icone="users" titulo="Nenhuma pessoa vinculada ainda" texto="Cadastre a pessoa ou use um código de convite no Início." />
       </div>
     );
   }
 
-  const membros = getMembros(relatos);
-
-  let membroEfetivo = filtroMembro;
-  const membroExiste = membros.some(function (membro) {
-    return membro.nome === filtroMembro;
-  });
-  if (filtroMembro !== "todos" && !membroExiste) {
-    membroEfetivo = "todos";
-  }
-
-  const relatosDoMembro = relatos.filter(function (relato) {
-    if (membroEfetivo === "todos") {
-      return true;
-    } else {
-      return relato.registradoPor.nome === membroEfetivo;
-    }
-  });
-
-  const relatosFiltrados = relatosDoMembro.filter(function (relato) {
-    if (filtroTipo === "todos") {
-      return true;
-    } else {
-      return relato.tipo === filtroTipo;
-    }
-  });
-
-  const grupos = agruparPorPeriodo(relatosFiltrados);
   const nomeIdoso = getNomeCurto(idosoAtual);
+  const eventos = historico ? historico.eventos : [];
+  const filtrados = eventos.filter(function (e) {
+    return filtro === "todos" || (TIPOS[e.tipo] && TIPOS[e.tipo].grupo === filtro);
+  });
 
-  function handleTrocarIdoso(id) {
-    setIdosoAtualId(id);
-    setFiltroMembro("todos");
-  }
-
-  function handleMudarData(novaData) {
-    setData(novaData);
-  }
-
-  function handleLimparFiltros() {
-    setFiltroTipo("todos");
-    setFiltroMembro("todos");
-  }
-
-  async function handleMarcarVisto(relato) {
-    setMarcandoId(relato.id);
-
-    try {
-      const atualizado = await marcarComoVisto(relato.id);
-      setRelatos(function (anteriores) {
-        return anteriores.map(function (item) {
-          if (item.id === atualizado.id) {
-            return atualizado;
-          } else {
-            return item;
-          }
-        });
-      });
-      setToast({ texto: "Relato marcado como visto", id: Date.now() });
-    } catch (erroMarcar) {
-      setToast({ texto: erroMarcar.message, id: Date.now() });
-    } finally {
-      setMarcandoId(null);
-    }
-  }
-
-  function handleCopiado(copiou) {
-    if (copiou) {
-      setToast({ texto: "Texto copiado! É só colar para o próximo plantão.", id: Date.now() });
-    } else {
-      setToast({ texto: "Não deu para copiar automaticamente. Selecione o texto e copie.", id: Date.now() });
-    }
-  }
-
-  let conteudo = null;
-  if (carregandoRelatos) {
-    conteudo = <EstadoCarregando texto="Buscando relatos..." />;
-  } else if (erroRelatos) {
+  let conteudo;
+  if (carregandoDia) {
+    conteudo = <EstadoCarregando texto="Buscando o que aconteceu..." />;
+  } else if (erroDia) {
     conteudo = (
-      <EstadoErro
-        titulo="Não foi possível carregar os relatos"
-        mensagem={erroRelatos}
-        onTentarDeNovo={function () {
-          setTentativa(tentativa + 1);
-        }}
-      />
+      <EstadoErro titulo="Não foi possível carregar este dia" mensagem={erroDia}
+        onTentarDeNovo={function () { setTentativa(tentativa + 1); }} />
     );
-  } else if (relatos.length === 0) {
+  } else if (eventos.length === 0) {
     conteudo = (
-      <EstadoVazio
-        icone="message"
-        titulo="Nenhum relato registrado neste dia"
-        texto="Quando alguém da rede de apoio registrar algo, aparece aqui."
-      />
+      <EstadoVazio icone="history" titulo="Nada registrado neste dia"
+        texto={"Quando alguém marcar um remédio, uma consulta ou uma anotação de " + nomeIdoso + ", aparece aqui."} />
     );
-  } else if (relatosFiltrados.length === 0) {
+  } else if (filtrados.length === 0) {
     conteudo = (
       <div className="estado">
-        <Icon name="message" />
-        <strong>Nenhum relato com esses filtros</strong>
-        <button type="button" className="btn" onClick={handleLimparFiltros}>
-          Limpar filtros
-        </button>
+        <Icon name="history" />
+        <strong>Nada deste tipo neste dia</strong>
+        <button type="button" className="btn" onClick={function () { setFiltro("todos"); }}>Ver tudo</button>
       </div>
     );
   } else {
-    conteudo = grupos.map(function (grupo) {
+    conteudo = agrupar(filtrados).map(function (grupo) {
       return (
-        <GrupoPeriodo
-          key={grupo.periodo.id}
-          grupo={grupo}
-          marcandoId={marcandoId}
-          onMarcarVisto={pode("linha.marcarVisto") ? handleMarcarVisto : null}
-        />
+        <section key={grupo.id} className="ldt-periodo" aria-label={grupo.rotulo}>
+          <h3 className="ldt-periodo-titulo"><Icon name={grupo.icone} />{grupo.rotulo}</h3>
+          <ol className="ldt-eventos">
+            {grupo.eventos.map(function (e) {
+              return <Evento key={e.id} evento={e} euId={prefs.usuarioId} />;
+            })}
+          </ol>
+        </section>
       );
     });
-  }
-
-  let modal = null;
-  if (modalAberto) {
-    modal = (
-      <ModalPassagemPlantao
-        texto={montarTextoPassagem({ idoso: idosoAtual, data: data, hoje: hoje, relatos: relatos, resumo: resumo })}
-        onFechar={handleFecharModal}
-        onCopiado={handleCopiado}
-      />
-    );
   }
 
   return (
@@ -247,42 +268,34 @@ function LinhaDoTempo() {
       <div className="page-head">
         <div>
           <h1>Linha do tempo</h1>
-          <p className="subtitle">O que a rede registrou sobre {nomeIdoso}.</p>
+          <p className="subtitle">O que foi feito com {nomeIdoso}, dia a dia.</p>
         </div>
-        <SeletorIdoso idosos={idosos} idosoAtualId={idosoAtual.id} onTrocar={handleTrocarIdoso} />
-        <NavegadorData data={data} hoje={hoje} onMudarData={handleMudarData} />
+        <SeletorIdoso idosos={idosos} idosoAtualId={idosoAtual.id} onTrocar={setIdosoAtualId} />
+        <NavegadorData data={data} hoje={hoje} onMudarData={setData} />
       </div>
 
       <div className="ldt-layout">
-        <section className="card ldt-main" aria-label="Relatos do dia">
-          <div className="ldt-filtros">
-            <FiltroTipos relatos={relatosDoMembro} filtroAtual={filtroTipo} onFiltrar={setFiltroTipo} />
-            <FiltroMembro membros={membros} filtroAtual={membroEfetivo} onFiltrar={setFiltroMembro} />
+        <section className="card ldt-main" aria-label="O que aconteceu no dia">
+          <div className="pilulas ldt-filtro" role="group" aria-label="Mostrar">
+            {FILTROS.map(function (f) {
+              return (
+                <button key={f.id} type="button" className="pilula" aria-pressed={filtro === f.id}
+                  onClick={function () { setFiltro(f.id); }}>
+                  {f.rotulo}
+                </button>
+              );
+            })}
           </div>
-          <div className="ldt-relatos rolavel">{conteudo}</div>
+          <div className="ldt-relatos rolavel" key={data + filtro}>{conteudo}</div>
         </section>
 
         <aside className="ldt-side">
           <div className="ldt-resumos rolavel">
-            <ResumoDia relatos={relatos} carregando={carregandoRelatos} />
-            <ResumoSemana resumo={resumo} carregando={carregandoRelatos} />
+            {historico && <ResumoDoDia resumo={historico.resumo} />}
+            {historico && <Semana semana={historico.semana} data={data} onEscolher={setData} />}
           </div>
-          {pode("linha.plantao") && <button
-            type="button"
-            className="btn btn-primario btn-bloco"
-            disabled={carregandoRelatos || erroRelatos !== ""}
-            onClick={function () {
-              setModalAberto(true);
-            }}
-          >
-            <Icon name="clipboard" />
-            Passagem de plantão
-          </button>}
         </aside>
       </div>
-
-      {modal}
-      <Toast toast={toast} onFechar={handleFecharToast} />
     </div>
   );
 }

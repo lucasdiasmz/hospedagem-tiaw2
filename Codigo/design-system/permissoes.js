@@ -32,7 +32,6 @@ const ACOES = {
     'medicamentos.registrar', 'medicamentos.cadastrar',
     'tarefas.criar', 'tarefas.editar', 'tarefas.mudarStatus', 'tarefas.compras',
     'inicio.concluir', 'inicio.anotar', 'inicio.ajuda', 'inicio.gestao',
-    'linha.marcarVisto', 'linha.plantao',
     'perfil.editar',
     'cuidadores.solicitar', 'cuidadores.avaliar', 'cuidadores.mensagem',
   ],
@@ -43,7 +42,6 @@ const ACOES = {
     'tarefas.criar', 'tarefas.editar', 'tarefas.mudarStatus', 'tarefas.compras',
     /* o cuidador não chama ajuda pela tela: ele é quem atende */
     'inicio.concluir', 'inicio.anotar',
-    'linha.marcarVisto', 'linha.plantao',
   ],
 };
 

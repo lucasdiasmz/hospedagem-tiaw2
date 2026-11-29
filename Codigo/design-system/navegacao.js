@@ -46,6 +46,14 @@ export function urlApi(nome, local = '') {
   return LOCAL ? local : 'https://acessamob-' + nome + '-api.onrender.com';
 }
 
+/* API de outra tela, chamada fora dela (o aviso de mensagens em todas as telas, a Linha do tempo lendo o Início).
+   No computador cada tela só repassa /api para a própria API; /srv/<nome> é repassado pelo design-system/vite.js,
+   como no site publicado. */
+export function urlApiDe(nome) {
+  if (LOCAL && !SITE_UNICO && !env.VITE_API_URL) return '/srv/' + nome;
+  return urlApi(nome);
+}
+
 /* Acorda o servidor das APIs (no Render gratuito ele dorme depois de 15 min parado e leva
    uns 30 s para acordar). A página inicial e as boas-vindas chamam isto ao abrir, para o
    servidor ir acordando enquanto a pessoa lê ou digita o login. Não espera nem trata a resposta. */

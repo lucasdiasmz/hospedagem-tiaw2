@@ -193,7 +193,7 @@ export default function Shell({ tela, permissao = tela, usuario: usuarioApi, ata
           })}
         </nav>
 
-        {tela === 'inicio' && <Acessibilidade />}
+        <Acessibilidade />
 
         <CartaoUsuario usuario={usuario} perfil={perfil} foto={perfil === 'idoso' ? prefs.fotoIdoso : prefs.fotoUsuario} aoSair={encerrar} />
       </aside>
@@ -266,7 +266,7 @@ export default function Shell({ tela, permissao = tela, usuario: usuarioApi, ata
           </div>
         )}
 
-        {tela === 'inicio' && <Acessibilidade />}
+        <Acessibilidade />
 
         <CartaoUsuario usuario={usuario} perfil={perfil} foto={perfil === 'idoso' ? prefs.fotoIdoso : prefs.fotoUsuario} aoSair={encerrar} />
       </Dialogo>

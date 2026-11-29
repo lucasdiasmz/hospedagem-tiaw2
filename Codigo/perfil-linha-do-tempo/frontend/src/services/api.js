@@ -1,4 +1,4 @@
-import { urlApi } from "@ds/navegacao.js";
+import { urlApi, urlApiDe } from "@ds/navegacao.js";
 import { pedir } from "@ds/sessao.js";
 
 /* local: o Vite repassa /api para o backend; publicado: a API no Render (src/navegacao.js) */
@@ -55,21 +55,17 @@ export function atualizarIdoso(id, dados) {
   });
 }
 
-export function listarRelatos(idosoId, data) {
-  return requisicao("/idosos/" + idosoId + "/relatos?data=" + data, { method: "GET" });
-}
-
-export function buscarResumoSemana(idosoId, data) {
-  return requisicao("/idosos/" + idosoId + "/relatos/resumo-semana?data=" + data, { method: "GET" });
-}
-
-export function criarRelato(idosoId, dados) {
-  return requisicao("/idosos/" + idosoId + "/relatos", {
-    method: "POST",
-    body: JSON.stringify(dados)
-  });
-}
-
-export function marcarComoVisto(relatoId) {
-  return requisicao("/relatos/" + relatoId + "/visto", { method: "PATCH" });
+/* Linha do tempo: o que foi feito no dia, lido da API do Início (id do idoso no banco principal) */
+export async function buscarHistorico(idosoId, data) {
+  let resposta;
+  try {
+    resposta = await pedir(urlApiDe("inicio") + "/api/idosos/" + encodeURIComponent(idosoId) + "/historico?data=" + data);
+  } catch (erro) {
+    throw new Error("Sem conexão com o servidor. Confira a internet e tente de novo.");
+  }
+  const dados = await resposta.json().catch(function () { return {}; });
+  if (!resposta.ok) {
+    throw new Error(dados.erro || dados.mensagem || "Não foi possível carregar este dia.");
+  }
+  return dados;
 }

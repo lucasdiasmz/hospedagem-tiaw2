@@ -10,7 +10,7 @@ import { TELAS } from '@ds/navegacao.js';
 import { usePermissoes } from '@ds/permissoes.js';
 import { usePreferencias } from '@ds/preferencias.js';
 import { DIAS, EXPERIENCIAS, SERVICOS, SERVICOS_DESCRICAO, dinheiro, nota } from './textos.js';
-import { CampoMensagem, Conversa, iniciarConversa, useConversas } from '@ds/Conversas.jsx';
+import { CampoMensagem, Conversa, DialogoConversa, iniciarConversa, useConversas } from '@ds/Conversas.jsx';
 
 const SECOES = [
     { id: 'sobre', rotulo: 'Sobre' },
@@ -585,11 +585,11 @@ export default function Perfil({ id }) {
                         <FormSolicitar perfil={perfil} aoEnviar={enviarSolicitacao} aoFechar={() => setDialogo(null)} />
                     </Dialogo>
 
-                    <Dialogo aberto={dialogo === 'mensagem'} aoFechar={() => setDialogo(null)} className="dialogo--conversa"
+                    <DialogoConversa aberto={dialogo === 'mensagem'} aoFechar={() => setDialogo(null)}
                         titulo={'Conversa com ' + perfil.nome}>
                         <MensagemParaCuidador perfil={perfil}
                             aoEnviar={() => setAviso({ id: Date.now(), msg: 'Mensagem enviada para ' + perfil.nome.split(' ')[0] + '.' })} />
-                    </Dialogo>
+                    </DialogoConversa>
 
                     <Dialogo aberto={dialogo === 'avaliar'} aoFechar={() => setDialogo(null)} titulo={'Avaliar ' + perfil.nome.split(' ')[0]}
                         descricao="Sua avaliação aparece no perfil para outras famílias.">
