@@ -1,9 +1,11 @@
 /* Aba "Meus dados" (idoso) / "Preencher dados" (familiar) do Perfil: sobre, recado para a equipe,
    contatos de emergência e dados pessoais. Salva no mesmo perfil que a família e o cuidador veem. */
 import { useState } from "react";
+import { TAMANHO_TELEFONE, formatarTelefone, telefoneValido } from "@ds/telefone.js";
 import Icon from "../Icon.jsx";
 
 const SEXOS = ["", "Feminino", "Masculino", "Outro"];
+const TIPOS_SANGUE = ["", "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 const contatoVazio = () => ({ nome: "", parentesco: "", telefone: "", principal: false });
 
 function inicial(idoso) {
@@ -11,17 +13,18 @@ function inicial(idoso) {
     sobre: idoso.sobre || "",
     observacoes: idoso.observacoes || "",
     sexo: idoso.sexo || "",
-    telefone: idoso.telefone || "",
+    telefone: formatarTelefone(idoso.telefone || ""),
+    tipoSanguineo: idoso.tipoSanguineo || "",
+    /* alergias como texto, separadas por vírgula */
+    alergias: (idoso.alergias || []).join(", "),
     endereco: idoso.endereco || "",
     planoSaude: idoso.planoSaude || "",
     contatos: (idoso.contatos || []).map(function (c) {
-      return { nome: c.nome, parentesco: c.parentesco || "", telefone: c.telefone, principal: Boolean(c.principal) };
+      return { nome: c.nome, parentesco: c.parentesco || "", telefone: formatarTelefone(c.telefone), principal: Boolean(c.principal) };
     })
   };
 }
 
-/* telefone com DDD: 10 ou 11 números */
-const telefoneOk = (t) => /^\d{10,11}$/.test(t.replace(/\D/g, ""));
 
 export default function FormDados({ idoso, proprio, onSalvar }) {
   const [f, setF] = useState(function () {
@@ -38,7 +41,8 @@ export default function FormDados({ idoso, proprio, onSalvar }) {
       ...f,
       contatos: f.contatos.map(function (c, n) {
         if (campo === "principal") return { ...c, principal: n === i };
-        return n === i ? { ...c, [campo]: valor } : c;
+        if (n !== i) return c;
+        return { ...c, [campo]: campo === "telefone" ? formatarTelefone(valor) : valor };
       })
     });
   }
@@ -51,15 +55,19 @@ export default function FormDados({ idoso, proprio, onSalvar }) {
     e.preventDefault();
     const contatos = f.contatos.filter((c) => c.nome.trim() || c.telefone.trim());
     if (contatos.some((c) => !c.nome.trim())) return setErro("Escreva o nome de cada contato de emergência.");
-    if (contatos.some((c) => !telefoneOk(c.telefone))) return setErro("Confira o telefone dos contatos, com DDD.");
-    if (f.telefone && !telefoneOk(f.telefone)) return setErro("Confira o telefone, com DDD.");
+    if (contatos.some((c) => !telefoneValido(c.telefone))) return setErro("Confira o telefone dos contatos, com DDD.");
+    if (!telefoneValido(f.telefone)) {
+      document.getElementById("dados-telefone")?.focus();
+      return setErro(proprio ? "Informe o seu telefone, com DDD." : "Informe o telefone, com DDD.");
+    }
+    const alergias = f.alergias.split(",").map((a) => a.trim()).filter(Boolean);
     /* sempre há um contato principal, se houver contatos */
     if (contatos.length && !contatos.some((c) => c.principal)) contatos[0].principal = true;
 
     setErro("");
     setSalvando(true);
     try {
-      await onSalvar({ ...f, contatos });
+      await onSalvar({ ...f, alergias, contatos });
     } catch (falha) {
       setErro(falha.message);
     } finally {
@@ -102,7 +110,7 @@ export default function FormDados({ idoso, proprio, onSalvar }) {
                   </label>
                   <label className="campo">
                     Telefone
-                    <input type="tel" inputMode="tel" maxLength="20" placeholder="(31) 99999-1234" value={c.telefone}
+                    <input type="tel" inputMode="numeric" maxLength={TAMANHO_TELEFONE} placeholder="(31) 99999-1234" value={c.telefone}
                       onChange={(e) => mudarContato(i, "telefone", e.target.value)} />
                   </label>
                   <div className="contato-acoes">
@@ -131,9 +139,22 @@ export default function FormDados({ idoso, proprio, onSalvar }) {
                 {SEXOS.map((s) => <option key={s} value={s}>{s || "Prefiro não informar"}</option>)}
               </select>
             </label>
+            <label className="campo campo-telefone">
+              <span>Telefone <span className="obrigatorio">(obrigatório)</span></span>
+              <input id="dados-telefone" type="tel" inputMode="numeric" autoComplete="tel-national" required
+                maxLength={TAMANHO_TELEFONE} placeholder="(31) 99999-1234" value={f.telefone}
+                onChange={(e) => setF({ ...f, telefone: formatarTelefone(e.target.value) })} />
+            </label>
             <label className="campo">
-              Telefone
-              <input type="tel" inputMode="tel" maxLength="20" placeholder="(31) 99999-1234" value={f.telefone} onChange={mudar("telefone")} />
+              Tipo sanguíneo
+              <select value={f.tipoSanguineo} onChange={mudar("tipoSanguineo")}>
+                {TIPOS_SANGUE.map((t) => <option key={t} value={t}>{t || "Não sei"}</option>)}
+              </select>
+            </label>
+            <label className="campo">
+              Alergias
+              <input type="text" maxLength="200" placeholder="Ex.: Dipirona, frutos do mar" value={f.alergias} onChange={mudar("alergias")} />
+              <small className="form-dados-ajuda">Separe por vírgula. Deixe em branco se não tiver.</small>
             </label>
             <label className="campo form-dados-largo">
               Endereço

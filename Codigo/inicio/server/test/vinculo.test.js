@@ -136,3 +136,29 @@ test('foto do idoso: o próprio idoso envia, a rede vê, e o cuidador não troca
   assert.equal((await api('DELETE', `/idosos/${idoso.id}/foto`, undefined, i.cookie)).status, 204);
   assert.equal((await fetch(`${base}/idosos/${idoso.id}/foto`, { headers: { Cookie: c.cookie } })).status, 404);
 });
+
+test('meu perfil: cuidador muda nome, telefone e foto; a rede vê a foto, um estranho não', async () => {
+  const i = await novoIdoso();
+  const c = await novoCuidador();
+  await api('POST', '/vinculo', { codigo: await codigoDe(i.cookie) }, c.cookie);
+  const estranho = await novoCuidador('estranho@exemplo.com');
+  const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==';
+
+  assert.equal((await api('PATCH', '/usuarios/eu', { telefone: '123' }, c.cookie)).status, 400);
+  const mudou = await api('PATCH', '/usuarios/eu', { nome: 'Caio Martins', telefone: '(31) 99999-1234' }, c.cookie);
+  assert.equal(mudou.status, 200);
+  assert.equal(mudou.corpo.nome, 'Caio Martins');
+  assert.equal(mudou.corpo.senhaHash, undefined);
+
+  const salva = await api('PUT', '/usuarios/eu/foto', { foto: png }, c.cookie);
+  assert.equal(salva.status, 200);
+  const eu = (await api('GET', '/usuarios/eu', undefined, c.cookie)).corpo;
+  assert.equal(eu.foto.fotoEm, salva.corpo.fotoEm);
+
+  const ver = (cookie) => fetch(`${base}/usuarios/${eu.id}/foto`, { headers: { Cookie: cookie } }).then((r) => r.status);
+  assert.equal(await ver(i.cookie), 200, 'o idoso da rede vê');
+  assert.equal(await ver(estranho.cookie), 404, 'quem é de fora não vê');
+  const [idoso] = (await api('GET', '/idosos', undefined, i.cookie)).corpo;
+  const rede = (await api('GET', `/idosos/${idoso.id}/rede`, undefined, i.cookie)).corpo;
+  assert.equal(rede.find((m) => m.id === eu.id).foto.fotoEm, salva.corpo.fotoEm);
+});

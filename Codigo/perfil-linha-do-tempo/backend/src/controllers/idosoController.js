@@ -8,7 +8,12 @@ const EDITAVEIS = [
 ];
 
 /* o que o próprio idoso preenche na aba "Meus dados" do Perfil */
-const DO_PROPRIO_IDOSO = ["sexo", "telefone", "endereco", "planoSaude", "contatos", "sobre", "observacoes"];
+const DO_PROPRIO_IDOSO = [
+  "sexo", "telefone", "tipoSanguineo", "alergias", "endereco", "planoSaude", "contatos", "sobre", "observacoes"
+];
+
+/* telefone com DDD: 10 ou 11 números */
+const telefoneValido = (t) => /^\d{10,11}$/.test(String(t).replace(/\D/g, ""));
 
 /* idoso de outra família responde 404, como se não existisse */
 export async function carregarIdoso(req, res, next, id) {
@@ -47,6 +52,16 @@ export async function buscarIdoso(req, res, next) {
 
 export async function atualizarIdoso(req, res, next) {
   try {
+    const corpo = req.body || {};
+    if (corpo.telefone !== undefined && corpo.telefone !== "" && !telefoneValido(corpo.telefone)) {
+      return res.status(400).json({ mensagem: "Confira o telefone, com DDD." });
+    }
+    if (req.papel === "idoso" && corpo.telefone !== undefined && !telefoneValido(corpo.telefone)) {
+      return res.status(400).json({ mensagem: "Informe o seu telefone, com DDD." });
+    }
+    if (Array.isArray(corpo.contatos) && corpo.contatos.some((c) => !telefoneValido(c?.telefone))) {
+      return res.status(400).json({ mensagem: "Confira o telefone dos contatos, com DDD." });
+    }
     const campos = req.papel === "idoso" ? DO_PROPRIO_IDOSO : EDITAVEIS;
     campos.forEach(function (campo) {
       if (req.body[campo] !== undefined) {

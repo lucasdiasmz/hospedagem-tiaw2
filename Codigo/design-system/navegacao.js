@@ -28,6 +28,8 @@ export const TELAS = {
   linhaDoTempo: env.VITE_URL_LINHA_DO_TEMPO || tela(5179, 'perfil', 'idoso', '/linha-do-tempo'),
   cuidadores: env.VITE_URL_CUIDADORES || tela(5178, 'cuidadores', 'cuidadores'),
   perfis: env.VITE_URL_PERFIS || tela(5179, 'perfil', 'idoso', '/perfil'),
+  /* Meu perfil: a conta do familiar e do cuidador (o idoso usa o Perfil dele) */
+  conta: env.VITE_URL_CONTA || tela(5179, 'perfil', 'idoso', '/conta'),
 };
 
 /* tela Vincular (idoso e cuidador ligados por código), dentro das boas-vindas */

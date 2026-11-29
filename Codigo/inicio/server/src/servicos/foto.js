@@ -42,3 +42,28 @@ export async function fotoDaConta(repo, usuario, perfil, papel) {
   const [idoso] = await idososLigados(repo, usuario, perfil);
   return idoso ? { id: idoso.id, fotoEm: idoso.fotoEm || null } : null;
 }
+
+/* ---------- foto da conta (familiar e cuidador) ---------- */
+
+export async function salvarFotoUsuario(repo, usuario, foto) {
+  const [atual] = await repo.listar('fotos', { usuarioId: usuario.id });
+  if (atual) await repo.atualizar('fotos', atual.id, foto);
+  else await repo.inserir('fotos', { usuarioId: usuario.id, ...foto });
+  const fotoEm = agora();
+  await repo.atualizar('usuarios', usuario.id, { fotoEm });
+  return { fotoEm };
+}
+
+export async function apagarFotoUsuario(repo, usuario) {
+  const [atual] = await repo.listar('fotos', { usuarioId: usuario.id });
+  if (atual) await repo.remover('fotos', atual.id);
+  await repo.atualizar('usuarios', usuario.id, { fotoEm: null });
+}
+
+export async function lerFotoUsuario(repo, usuarioId) {
+  const [foto] = await repo.listar('fotos', { usuarioId });
+  return foto || null;
+}
+
+/* { usuarioId, fotoEm } para a tela, ou null */
+export const fotoDoUsuario = (usuario) => (usuario?.fotoEm ? { usuarioId: usuario.id, fotoEm: usuario.fotoEm } : null);

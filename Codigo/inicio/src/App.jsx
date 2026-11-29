@@ -14,6 +14,7 @@ import DiaDeHoje from './components/DiaDeHoje.jsx';
 import DialogoNota from './components/DialogoNota.jsx';
 import { DialogoCodigo, DialogoConvite, SemIdoso } from './components/Rede.jsx';
 import Saudacao from './components/Saudacao.jsx';
+import AvisoDados from './components/AvisoDados.jsx';
 import { api } from './api.js';
 import { useAvisos } from './hooks/useAvisos.js';
 import { useCuidadosDoDia } from './hooks/useCuidadosDoDia.js';
@@ -271,6 +272,7 @@ export default function App() {
       )}
 
       <Toast aviso={aviso} />
+      {perfil === 'idoso' && pronto && <AvisoDados />}
 
       <DialogoConvite aberto={conviteAberto} aoFechar={() => setConviteAberto(false)} idoso={cuidados.idoso} />
       <DialogoCodigo aberto={codigoAberto} aoFechar={() => setCodigoAberto(false)} inicial={codigoConvite} />

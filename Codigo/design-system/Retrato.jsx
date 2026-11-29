@@ -3,11 +3,14 @@
    A imagem vem da API do início: GET /api/idosos/:id/foto?v=fotoEm (fica em cache no navegador). */
 import { useState } from 'react';
 import { urlApi } from './navegacao.js';
-import { pedir, salvarFotoDaConta } from './sessao.js';
+import { pedir, salvarFotoDaConta, salvarFotoDoUsuario } from './sessao.js';
 
+/* foto: { id, fotoEm } de um idoso ou { usuarioId, fotoEm } de uma conta (familiar ou cuidador) */
 export function urlFoto(foto) {
-  if (!foto?.id || !foto.fotoEm) return null;
-  return urlApi('inicio') + '/api/idosos/' + foto.id + '/foto?v=' + encodeURIComponent(foto.fotoEm);
+  if (!foto?.fotoEm) return null;
+  const v = '/foto?v=' + encodeURIComponent(foto.fotoEm);
+  if (foto.usuarioId) return urlApi('inicio') + '/api/usuarios/' + foto.usuarioId + v;
+  return foto.id ? urlApi('inicio') + '/api/idosos/' + foto.id + v : null;
 }
 
 /* foto do idoso a partir do documento dele ({ id, fotoEm, ... }) */
@@ -63,10 +66,10 @@ export function reduzirFoto(arquivo) {
   });
 }
 
-async function chamarFoto(idosoId, opcoes) {
+async function chamarFoto(caminho, opcoes) {
   let resposta;
   try {
-    resposta = await pedir(urlApi('inicio') + '/api/idosos/' + idosoId + '/foto', opcoes);
+    resposta = await pedir(urlApi('inicio') + caminho, opcoes);
   } catch {
     throw new Error('Sem conexão com o servidor. Confira a internet e tente de novo.');
   }
@@ -77,10 +80,19 @@ async function chamarFoto(idosoId, opcoes) {
 }
 
 /* envia (dataUrl) ou tira (null) a foto; devolve { fotoEm } e atualiza o menu se a foto é da própria conta */
+const enviar = (caminho, dataUrl) => (dataUrl
+  ? chamarFoto(caminho, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ foto: dataUrl }) })
+  : chamarFoto(caminho, { method: 'DELETE' }));
+
 export async function trocarFoto(idosoId, dataUrl) {
-  const corpo = dataUrl
-    ? await chamarFoto(idosoId, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ foto: dataUrl }) })
-    : await chamarFoto(idosoId, { method: 'DELETE' });
+  const corpo = await enviar('/api/idosos/' + idosoId + '/foto', dataUrl);
   salvarFotoDaConta(idosoId, corpo.fotoEm);
+  return corpo;
+}
+
+/* foto da própria conta (familiar e cuidador): tela Meu perfil */
+export async function trocarFotoDaConta(dataUrl) {
+  const corpo = await enviar('/api/usuarios/eu/foto', dataUrl);
+  salvarFotoDoUsuario(corpo.fotoEm);
   return corpo;
 }

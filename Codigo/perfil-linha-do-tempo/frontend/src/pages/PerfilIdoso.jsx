@@ -22,7 +22,10 @@ function PerfilIdoso() {
   /* versão da foto de cada idoso (id do banco principal → fotoEm), da API do início */
   const [fotos, setFotos] = useState({});
   /* "ficha" (o que todos veem) ou "dados" (preencher sobre, contatos e dados pessoais) */
-  const [aba, setAba] = useState("ficha");
+  const [aba, setAba] = useState(function () {
+    /* o aviso do Início ("complete seus dados") abre direto em ?aba=dados */
+    return new URLSearchParams(window.location.search).get("aba") === "dados" ? "dados" : "ficha";
+  });
 
   useEffect(function () {
     buscarIdosos()

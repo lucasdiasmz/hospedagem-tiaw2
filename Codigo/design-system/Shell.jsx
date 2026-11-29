@@ -71,15 +71,19 @@ function Atalho({ atalho, aoUsar }) {
   );
 }
 
+/* o cartão leva ao perfil de quem está logado: o idoso ao Perfil dele; familiar e cuidador ao Meu perfil */
 function CartaoUsuario({ usuario, perfil, foto, aoSair }) {
   if (!usuario?.nome) return null;
   return (
     <div className="usuario">
-      <Retrato className="avatar" nome={usuario.nome} foto={perfil === 'idoso' ? foto : null} letras={1} />
-      <span className="usuario-texto">
-        <strong>{usuario.nome}</strong>
-        <small>{NOMES_PERFIL[perfil]}</small>
-      </span>
+      <a className="usuario-link" href={perfil === 'idoso' ? TELAS.perfis : TELAS.conta}
+        aria-label={'Abrir o seu perfil: ' + usuario.nome}>
+        <Retrato className="avatar" nome={usuario.nome} foto={foto} letras={1} />
+        <span className="usuario-texto">
+          <strong>{usuario.nome}</strong>
+          <small>{NOMES_PERFIL[perfil]}</small>
+        </span>
+      </a>
       <button type="button" className="usuario-sair" aria-label="Sair da conta" onClick={aoSair}>
         <IconeSair />
         Sair
@@ -159,7 +163,7 @@ export default function Shell({ tela, permissao = tela, usuario: usuarioApi, ata
 
         {tela === 'inicio' && <Acessibilidade />}
 
-        <CartaoUsuario usuario={usuario} perfil={perfil} foto={prefs.fotoIdoso} aoSair={encerrar} />
+        <CartaoUsuario usuario={usuario} perfil={perfil} foto={perfil === 'idoso' ? prefs.fotoIdoso : prefs.fotoUsuario} aoSair={encerrar} />
       </aside>
 
       {/* celular: barra do topo */}
@@ -167,7 +171,7 @@ export default function Shell({ tela, permissao = tela, usuario: usuarioApi, ata
         <Marca compacta />
         <button type="button" className="topo-perfil" onClick={() => setMaisAberto(true)} aria-label="Abrir menu e acessibilidade">
           {usuario?.nome
-            ? <Retrato className="avatar" nome={usuario.nome} foto={perfil === 'idoso' ? prefs.fotoIdoso : null} letras={1} />
+            ? <Retrato className="avatar" nome={usuario.nome} foto={perfil === 'idoso' ? prefs.fotoIdoso : prefs.fotoUsuario} letras={1} />
             : <IconeMenu />}
           {usuario?.nome && <span className="topo-nome">{primeiroNome(usuario.nome)}</span>}
         </button>
@@ -230,7 +234,7 @@ export default function Shell({ tela, permissao = tela, usuario: usuarioApi, ata
 
         {tela === 'inicio' && <Acessibilidade />}
 
-        <CartaoUsuario usuario={usuario} perfil={perfil} foto={prefs.fotoIdoso} aoSair={encerrar} />
+        <CartaoUsuario usuario={usuario} perfil={perfil} foto={perfil === 'idoso' ? prefs.fotoIdoso : prefs.fotoUsuario} aoSair={encerrar} />
       </Dialogo>
     </div>
   );

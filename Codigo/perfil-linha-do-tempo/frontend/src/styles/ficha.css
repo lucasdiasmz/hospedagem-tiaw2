@@ -592,3 +592,37 @@
     grid-column: 1 / -1;
   }
 }
+
+/* telefone: largura do número com DDD, não da linha toda */
+.campo-telefone input {
+  max-width: 14rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.obrigatorio,
+.form-dados-ajuda {
+  color: var(--tinta-3);
+  font-size: var(--t-sm);
+  font-weight: 400;
+}
+
+/* ---------- Meu perfil (MinhaConta.jsx) ---------- */
+
+@container palco (min-width: 46rem) {
+  .carteirinha-fatos--dois {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.carteirinha-fatos--dois dd {
+  overflow-wrap: anywhere;
+}
+
+.conta-vincular {
+  align-self: flex-start;
+  margin-top: var(--e-3);
+}
+
+.pessoa-inicial.retrato--foto {
+  background: none;
+}

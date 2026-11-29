@@ -12,8 +12,16 @@ export function guardarUsuario(usuario) {
     perfil: usuario.papel, nome: usuario.nome, usuarioId: usuario.id, vinculado: usuario.vinculado,
     /* conta de idoso: { id, fotoEm } da foto dele, para o menu (Retrato.jsx) */
     fotoIdoso: usuario.fotoIdoso || undefined,
+    /* familiar e cuidador: { usuarioId, fotoEm } da foto da conta */
+    fotoUsuario: usuario.fotoEm ? { usuarioId: usuario.id, fotoEm: usuario.fotoEm } : undefined,
     telefone: undefined, mobilidade: undefined, cuidador: undefined,
   });
+}
+
+/* depois de trocar a foto da conta (familiar e cuidador), o menu mostra a nova */
+export function salvarFotoDoUsuario(fotoEm) {
+  const usuarioId = lerPreferencias().usuarioId;
+  salvarPreferencias({ fotoUsuario: fotoEm && usuarioId ? { usuarioId, fotoEm } : undefined });
 }
 
 /* depois de trocar a foto: se é a do idoso da própria conta, o menu mostra a nova */
@@ -91,7 +99,7 @@ export async function usarCodigoDoIdoso(codigo) {
 }
 
 function esquecerUsuario() {
-  guardarUsuario({ papel: null, nome: '', id: undefined, vinculado: undefined, fotoIdoso: undefined });
+  guardarUsuario({ papel: null, nome: '', id: undefined, vinculado: undefined, fotoIdoso: undefined, fotoEm: undefined });
   salvarPreferencias({ idosoId: undefined });
 }
 

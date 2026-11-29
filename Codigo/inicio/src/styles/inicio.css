@@ -316,9 +316,72 @@
 
 /* rede de apoio: assunto de quem organiza, fica discreto e por último */
 .apoio-rede {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
   padding: var(--e-4);
   border-radius: var(--r-lg);
   background: var(--superficie-2);
+}
+
+/* quem está na rede: foto, nome, papel e ligar */
+.apoio-membros {
+  display: grid;
+  gap: var(--e-2);
+  margin: var(--e-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.apoio-membros li {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+  padding: var(--e-2);
+  border-radius: var(--r-md);
+  background: var(--superficie);
+}
+
+.apoio-membro-texto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.apoio-membro-texto strong {
+  overflow: hidden;
+  font-size: var(--t-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.apoio-membro-texto small {
+  color: var(--tinta-3);
+  font-size: var(--t-xs);
+}
+
+.apoio-ligar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--acao-suave);
+  color: var(--acao);
+}
+
+.apoio-ligar svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.apoio-membros .apoio-mais {
+  justify-content: center;
+  background: none;
+  color: var(--tinta-3);
+  font-size: var(--t-sm);
 }
 
 .alto-contraste .apoio-rede {
@@ -339,7 +402,9 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--e-2);
-  margin-top: var(--e-3);
+  /* os botões ficam no pé do cartão, que ocupa a coluna até o fim */
+  margin-top: auto;
+  padding-top: var(--e-3);
 }
 
 .apoio-rede-botoes .btn {
@@ -610,20 +675,16 @@
     grid-column: 1;
   }
 
-  .conteudo > .saudacao,
   .conteudo > .sem-idoso,
   .conteudo > .estado {
     grid-column: 1 / -1;
   }
 
-  .conteudo > .aviso-espera {
-    grid-column: 1 / -1;
-    grid-row: 4;
-  }
-
+  /* o apoio começa no topo, na altura da saudação, e desce até o fim da página */
   .conteudo > .apoio {
     grid-column: 2;
-    grid-row: 2 / span 2;
+    grid-row: 1 / span 4;
+    align-self: stretch;
   }
 
   .apoio-grupo,
@@ -833,16 +894,7 @@
 }
 
 /* ===== Rede de apoio ===== */
-.apoio-rostos {
-  display: flex;
-  margin-top: var(--e-3);
-  padding-left: 6px;
-}
 
-.apoio-rostos .rede-avatar {
-  margin-left: -6px;
-  border: 2px solid var(--superficie-2);
-}
 
 .rede-avatar {
   flex: none;
@@ -945,21 +997,93 @@
   margin-top: var(--e-4);
 }
 
-/* avisos ocupam a largura toda; o apoio desce uma linha */
+/* com avisos, há uma linha a mais à esquerda; o apoio continua do topo até o fim */
 @container palco (min-width: 46rem) {
-  .conteudo > .avisos {
-    grid-column: 1 / -1;
-  }
-
   .conteudo:has(> .avisos) {
     grid-template-rows: auto auto auto minmax(0, 1fr);
   }
 
   .conteudo:has(> .avisos) > .apoio {
-    grid-row: 3 / span 2;
+    grid-row: 1 / span 5;
+  }
+}
+
+/* ===== Aviso "complete os seus dados" (AvisoDados.jsx): pequeno, no canto da tela ===== */
+.aviso-dados {
+  position: fixed;
+  right: var(--e-4);
+  bottom: calc(var(--abas-altura) + env(safe-area-inset-bottom) + var(--e-4));
+  z-index: 50;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e-3);
+  width: min(22rem, calc(100% - 2rem));
+  padding: var(--e-4);
+  border: 1px solid var(--linha);
+  border-left: 4px solid var(--ambar-vivo);
+  border-radius: var(--r-lg);
+  background: var(--superficie);
+  box-shadow: var(--sombra-3);
+}
+
+.aviso-dados-icone {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--ambar-claro);
+  color: var(--ambar);
+}
+
+.aviso-dados-icone svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.aviso-dados-texto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--e-1);
+  min-width: 0;
+}
+
+.aviso-dados-texto p {
+  color: var(--tinta-2);
+  font-size: var(--t-sm);
+  line-height: 1.4;
+}
+
+.aviso-dados-texto .btn {
+  margin-top: var(--e-2);
+  min-height: 2.5rem;
+  font-size: var(--t-sm);
+}
+
+.aviso-dados-fechar {
+  flex: none;
+  margin: calc(var(--e-2) * -1) calc(var(--e-2) * -1) 0 0;
+}
+
+@media (min-width: 64rem) {
+  .aviso-dados {
+    right: var(--e-6);
+    bottom: var(--e-6);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .aviso-dados {
+    animation: aviso-dados-entra 0.3s var(--ease, ease-out) both;
   }
 
-  .conteudo:has(> .avisos) > .aviso-espera {
-    grid-row: 5;
+  @keyframes aviso-dados-entra {
+    from {
+      opacity: 0;
+      transform: translateY(0.75rem);
+    }
   }
 }

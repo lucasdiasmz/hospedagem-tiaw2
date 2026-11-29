@@ -18,6 +18,7 @@ export async function redeDetalhada(repo, idoso) {
       papel: familia ? (perfil.relacao === 'proprio' ? 'Idoso(a)' : 'Familiar') : extra.funcao || 'Cuidador(a)',
       turno: extra.turno || '',
       responsavel: Boolean(extra.responsavel),
+      foto: usuario.fotoEm ? { usuarioId: usuario.id, fotoEm: usuario.fotoEm } : null,
     });
   }
 

@@ -10,9 +10,9 @@ export const PERFIL_PADRAO = 'idoso';
 
 /* telas que cada perfil acessa (ids usados no Shell) */
 const TELAS = {
-  idoso: ['inicio', 'agenda', 'medicamentos', 'linha-do-tempo', 'perfis', 'cuidadores', 'vincular'],
-  cliente: ['inicio', 'agenda', 'medicamentos', 'cadastro-medicamentos', 'tarefas', 'linha-do-tempo', 'perfis', 'cuidadores', 'vincular'],
-  cuidador: ['inicio', 'agenda', 'medicamentos', 'cadastro-medicamentos', 'tarefas', 'linha-do-tempo', 'perfis', 'vincular'],
+  idoso: ['inicio', 'agenda', 'medicamentos', 'linha-do-tempo', 'perfis', 'cuidadores', 'vincular', 'conta'],
+  cliente: ['inicio', 'agenda', 'medicamentos', 'cadastro-medicamentos', 'tarefas', 'linha-do-tempo', 'perfis', 'cuidadores', 'vincular', 'conta'],
+  cuidador: ['inicio', 'agenda', 'medicamentos', 'cadastro-medicamentos', 'tarefas', 'linha-do-tempo', 'perfis', 'vincular', 'conta'],
 };
 
 /* ações dentro das telas */

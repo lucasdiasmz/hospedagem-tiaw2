@@ -54,11 +54,22 @@ export default function Apoio({ contato, simples, idoso, rede = [], euId, idosoL
         <h2 id="rede-titulo">Rede de apoio</h2>
         <p>{resumoRede(rede, euId, idosoLogado)}</p>
         {rede.length > 0 && (
-          <ul className="apoio-rostos" aria-hidden="true">
-            {rede.slice(0, 5).map((m) => (
-              <li key={m.id}><Retrato className={'rede-avatar rede-avatar--' + m.tipo} nome={m.nome} foto={m.foto} /></li>
+          <ul className="apoio-membros">
+            {rede.slice(0, 6).map((m) => (
+              <li key={m.id}>
+                <Retrato className={'rede-avatar rede-avatar--' + m.tipo} nome={m.nome} foto={m.foto} />
+                <span className="apoio-membro-texto">
+                  <strong>{m.id === euId ? 'Você' : m.nome}</strong>
+                  <small>{m.papel}</small>
+                </span>
+                {m.id !== euId && m.telefone && (
+                  <a className="apoio-ligar" href={'tel:' + m.telefone.replace(/\D/g, '')} aria-label={'Ligar para ' + m.nome}>
+                    <IconeTelefone />
+                  </a>
+                )}
+              </li>
             ))}
-            {rede.length > 5 && <li className="rede-avatar">+{rede.length - 5}</li>}
+            {rede.length > 6 && <li className="apoio-mais">e mais {rede.length - 6} na rede</li>}
           </ul>
         )}
         <div className="apoio-rede-botoes">
