@@ -18,6 +18,12 @@
   .grade--lista .form {
     display: none;
   }
+
+  /* no celular, Novo e Cadastrados se revezam: quem aparece entra esmaecendo */
+  .grade .form,
+  .grade .lista {
+    animation: surgir 280ms var(--ease-chegada) both;
+  }
 }
 
 /* ===== Formulário ===== */

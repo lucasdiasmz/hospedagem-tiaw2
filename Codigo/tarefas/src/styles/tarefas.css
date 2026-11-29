@@ -117,6 +117,7 @@
 }
 
 .tarefa {
+  transition: background-color 240ms var(--ease), opacity 240ms var(--ease);
   display: flex;
   align-items: flex-start;
   gap: var(--e-3);

@@ -122,6 +122,8 @@
   --conteudo-max: 96rem;
 
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* chegada suave: desacelera no fim, sem quicar (troca de tela, abas, painéis) */
+  --ease-chegada: cubic-bezier(0.16, 1, 0.3, 1);
   color-scheme: light;
 }
 
@@ -1598,12 +1600,39 @@ select.entrada {
 
 /* controle segmentado (Semana / Mês, abas de status) */
 .segmentado {
+  position: relative;
+  isolation: isolate;
   display: flex;
   padding: 4px;
   gap: 4px;
   border-radius: var(--r-pilula);
   background: var(--superficie);
   border: 1px solid var(--linha);
+  --seg-n: 0;
+  --seg-i: 0;
+}
+
+/* de 2 a 4 opções (todas da mesma largura), o verde do escolhido é uma peça só que desliza até a opção nova;
+   com mais opções, cada botão pinta o próprio fundo, como antes */
+.segmentado:has(> :nth-child(2):last-child) { --seg-n: 2; }
+.segmentado:has(> :nth-child(3):last-child) { --seg-n: 3; }
+.segmentado:has(> :nth-child(4):last-child) { --seg-n: 4; }
+.segmentado:has(> :nth-child(2):is([aria-pressed='true'], [aria-selected='true'], [aria-current='page'])) { --seg-i: 1; }
+.segmentado:has(> :nth-child(3):is([aria-pressed='true'], [aria-selected='true'], [aria-current='page'])) { --seg-i: 2; }
+.segmentado:has(> :nth-child(4):is([aria-pressed='true'], [aria-selected='true'], [aria-current='page'])) { --seg-i: 3; }
+
+.segmentado:has(> :nth-child(2):last-child, > :nth-child(3):last-child, > :nth-child(4):last-child):has(> :is([aria-pressed='true'], [aria-selected='true'], [aria-current='page']))::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px - (var(--seg-n) - 1) * 4px) / var(--seg-n));
+  border-radius: var(--r-pilula);
+  background: var(--selecao);
+  transform: translateX(calc(var(--seg-i) * (100% + 4px)));
+  transition: transform 320ms var(--ease-chegada);
 }
 
 .segmentado > button,
@@ -1630,6 +1659,16 @@ select.entrada {
 .segmentado > [aria-current='page'] {
   background: var(--selecao);
   color: var(--sobre-selecao);
+}
+
+.segmentado > button,
+.segmentado > a {
+  transition: color var(--m-sai) var(--ease), background-color var(--m-sai) var(--ease);
+}
+
+/* com a peça deslizante, o botão escolhido fica transparente e só a letra muda de cor */
+.segmentado:has(> :nth-child(2):last-child, > :nth-child(3):last-child, > :nth-child(4):last-child) > :is([aria-pressed='true'], [aria-selected='true'], [aria-current='page']) {
+  background: transparent;
 }
 
 .segmentado > :not([aria-pressed='true'], [aria-selected='true']):hover {
@@ -2128,4 +2167,62 @@ select.entrada {
 
 .aviso-espera:empty {
   display: none;
+}
+
+/* ---------- Movimento entre telas ----------
+   Cada tela é uma página: o navegador esmaece de uma para a outra. O menu lateral, a barra do topo e as abas
+   ficam parados, e só o verde do item escolhido desliza até a tela nova. Navegador sem suporte troca na hora. */
+@view-transition {
+  navigation: auto;
+}
+
+.lateral { view-transition-name: lateral; }
+.topo { view-transition-name: topo; }
+.abas { view-transition-name: abas; }
+
+@media (min-width: 64rem) {
+  .lateral-item[aria-current='page'] { view-transition-name: item-atual; }
+}
+
+@media (max-width: 63.99rem) {
+  .aba[aria-current='page'] { view-transition-name: item-atual; }
+}
+
+::view-transition-old(root) {
+  animation: 160ms var(--ease) both tela-sai;
+}
+
+::view-transition-new(root) {
+  animation: 340ms var(--ease-chegada) 40ms both tela-entra;
+}
+
+::view-transition-group(item-atual) {
+  animation-duration: 380ms;
+  animation-timing-function: var(--ease-chegada);
+}
+
+@keyframes tela-sai {
+  to { opacity: 0; }
+}
+
+@keyframes tela-entra {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+/* conteúdo que troca dentro da tela (abas de um perfil, formulário e lista): entra esmaecendo e sobe 6 px */
+@keyframes surgir {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+/* com "reduzir movimento" ligado no aparelho, a tela, a aba e o painel trocam na hora */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+
+  .segmentado::before {
+    transition: none;
+  }
 }
