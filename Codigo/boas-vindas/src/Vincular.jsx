@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { IconeAjuda, IconeCheck, IconeTelefone, SetaDireita } from '@ds/Icones.jsx';
+import { IconeAjuda, IconeCheck, IconeCuidadores, IconeTelefone, SetaDireita } from '@ds/Icones.jsx';
 import { TELAS } from '@ds/navegacao.js';
 import Retrato, { fotoDoIdoso } from '@ds/Retrato.jsx';
 import { lerPreferencias } from '@ds/preferencias.js';
@@ -115,6 +115,14 @@ function Idoso({ dados, tituloRef, conferir, conferindo }) {
               {conferindo ? 'Conferindo…' : 'Conferir agora'}
             </button>
           </div>
+          <a className="vc-cuidadores" href={TELAS.cuidadores}>
+            <span className="vc-cuidadores-icone" aria-hidden="true"><IconeCuidadores /></span>
+            <span className="vc-cuidadores-texto">
+              <strong>Ainda não tem um cuidador?</strong>
+              <span>Conheça os cuidadores do AcessaMob e converse com eles pelo WhatsApp. Quando combinarem, passe este código.</span>
+            </span>
+            <SetaDireita />
+          </a>
           <p className="vc-ajuda"><IconeAjuda />Quem vai acompanhar você ainda não tem conta? Peça para criar a conta de familiar ou de cuidador no AcessaMob.</p>
         </>
       )}
@@ -219,6 +227,16 @@ function Acompanhante({ dados, setDados, tituloRef }) {
 
       {!dados.vinculado && !cuidador && (
         <p className="vc-ajuda"><IconeAjuda />A pessoa não tem conta no AcessaMob? <a href={TELAS.inicio}>Cadastre os dados dela você mesmo</a>.</p>
+      )}
+      {!dados.vinculado && cuidador && (
+        <a className="vc-cuidadores vc-cuidadores--depois" href={TELAS.conta}>
+          <span className="vc-cuidadores-icone" aria-hidden="true"><IconeCuidadores /></span>
+          <span className="vc-cuidadores-texto">
+            <strong>Ainda não atende ninguém pelo AcessaMob?</strong>
+            <span>Conte sobre o seu trabalho no seu perfil e ative o contato pelo WhatsApp. Idosos e famílias encontram você na lista de cuidadores.</span>
+          </span>
+          <SetaDireita />
+        </a>
       )}
       {!dados.vinculado && cuidador && (
         <p className="vc-ajuda"><IconeAjuda />O idoso ainda não tem conta? Ele ou alguém da família cria a conta e passa o código para você.</p>

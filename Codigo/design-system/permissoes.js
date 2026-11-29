@@ -12,7 +12,8 @@ export const PERFIL_PADRAO = 'idoso';
 const TELAS = {
   idoso: ['inicio', 'agenda', 'medicamentos', 'linha-do-tempo', 'perfis', 'cuidadores', 'vincular', 'conta'],
   cliente: ['inicio', 'agenda', 'medicamentos', 'cadastro-medicamentos', 'tarefas', 'linha-do-tempo', 'perfis', 'cuidadores', 'vincular', 'conta'],
-  cuidador: ['inicio', 'agenda', 'medicamentos', 'cadastro-medicamentos', 'tarefas', 'linha-do-tempo', 'perfis', 'vincular', 'conta'],
+  /* o cuidador vê a lista de cuidadores para conferir como o perfil dele aparece (sem pedir nem avaliar) */
+  cuidador: ['inicio', 'agenda', 'medicamentos', 'cadastro-medicamentos', 'tarefas', 'linha-do-tempo', 'perfis', 'cuidadores', 'vincular', 'conta'],
 };
 
 /* ações dentro das telas */

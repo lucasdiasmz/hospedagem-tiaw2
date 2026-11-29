@@ -12,7 +12,8 @@ function Telas() {
   const tela = pathname.startsWith("/linha-do-tempo") ? "linha-do-tempo" : pathname.startsWith("/conta") ? "conta" : "perfis";
 
   return (
-    <Shell tela={tela}>
+    /* Meu perfil abre mesmo sem vínculo: o cuidador novo descreve o trabalho antes de ter clientes */
+    <Shell tela={tela} livre={tela === "conta"}>
       <Routes>
         <Route path="/" element={<Navigate to="/perfil" replace />} />
         <Route path="/perfil" element={<PerfilIdoso />} />

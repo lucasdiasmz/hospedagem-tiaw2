@@ -600,6 +600,7 @@
 }
 
 .obrigatorio,
+.opcional,
 .form-dados-ajuda {
   color: var(--tinta-3);
   font-size: var(--t-sm);
@@ -625,4 +626,92 @@
 
 .pessoa-inicial.retrato--foto {
   background: none;
+}
+
+/* ---------- Meu trabalho (cuidador, MeuTrabalho.jsx) ---------- */
+
+.trabalho {
+  margin-top: var(--e-2);
+}
+
+.trabalho-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--e-3);
+}
+
+.trabalho-topo h2 {
+  font-size: var(--t-lg);
+}
+
+.trabalho-topo p {
+  max-width: 60ch;
+  margin-top: var(--e-1);
+  color: var(--tinta-2);
+}
+
+.trabalho-servicos {
+  display: grid;
+  gap: var(--e-2);
+}
+
+.trabalho-servico {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e-3);
+  padding: var(--e-3);
+  border: 1px solid var(--linha);
+  border-radius: var(--r-md);
+  background: var(--superficie);
+  cursor: pointer;
+}
+
+.trabalho-servico:has(input:checked) {
+  border-color: var(--acao);
+  background: var(--acao-suave);
+}
+
+.trabalho-servico input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 2px;
+  accent-color: var(--acao);
+}
+
+.trabalho-servico span {
+  display: grid;
+  gap: 2px;
+}
+
+.trabalho-servico small {
+  color: var(--tinta-3);
+  font-size: var(--t-sm);
+}
+
+.trabalho-dias {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.trabalho-dias legend {
+  margin-bottom: var(--e-2);
+  font-weight: 600;
+}
+
+.trabalho-alerta {
+  padding: var(--e-3) var(--e-4);
+  border-radius: var(--r-md);
+  background: var(--ambar-claro);
+  color: var(--ambar);
+  font-size: var(--t-sm);
+}
+
+@container palco (min-width: 46rem) {
+  .trabalho-servicos {
+    grid-template-columns: 1fr 1fr;
+  }
 }

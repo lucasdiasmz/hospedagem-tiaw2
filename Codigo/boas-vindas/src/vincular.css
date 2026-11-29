@@ -420,3 +420,51 @@
 .alto-contraste .escolha-retrato {
   border: 2px solid currentColor;
 }
+
+/* idoso sem rede: atalho para conhecer cuidadores */
+.vc-cuidadores {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--e-3);
+  padding: var(--e-4);
+  border: 1px solid var(--linha-forte);
+  border-radius: var(--r-lg);
+  background: var(--superficie);
+  color: var(--tinta);
+  text-decoration: none;
+}
+
+.vc-cuidadores:hover {
+  border-color: var(--acao);
+  background: var(--tom-menta);
+}
+
+.vc-cuidadores-icone {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--verde-claro);
+  color: var(--verde);
+}
+
+.vc-cuidadores-texto {
+  display: grid;
+  gap: 2px;
+}
+
+.vc-cuidadores-texto span {
+  color: var(--tinta-2);
+  font-size: var(--t-sm);
+  line-height: 1.45;
+}
+
+.vc-cuidadores > svg {
+  color: var(--acao);
+}
+
+.vc-cuidadores--depois {
+  margin-top: var(--e-5);
+}

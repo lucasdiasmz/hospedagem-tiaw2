@@ -3,9 +3,12 @@ import Shell from '@ds/Shell.jsx';
 import Dialogo from '@ds/Dialogo.jsx';
 import Toast from '@ds/Toast.jsx';
 import { Estado } from '@ds/Componentes.jsx';
-import { IconeAgenda, IconeCheck, IconeEscudo, IconeEstrela, IconeFechar, IconeLocal, IconeRelogio, IconeTelefone, IconeVoltar } from '@ds/Icones.jsx';
+import { IconeAgenda, IconeCheck, IconeConversa, IconeEscudo, IconeEstrela, IconeFechar, IconeLocal, IconeRelogio, IconeTelefone, IconeVoltar } from '@ds/Icones.jsx';
 import { avaliar, buscarPerfil, listarIdosos, solicitar } from './api.js';
 import Retrato from '@ds/Retrato.jsx';
+import { TELAS } from '@ds/navegacao.js';
+import { usePermissoes } from '@ds/permissoes.js';
+import { usePreferencias } from '@ds/preferencias.js';
 import { DIAS, EXPERIENCIAS, SERVICOS, dinheiro, nota } from './textos.js';
 
 const SECOES = [
@@ -178,7 +181,20 @@ function FormAvaliar({ aoEnviar, aoFechar }) {
     );
 }
 
+/* link do WhatsApp com a primeira mensagem pronta; o código do idoso NÃO vai junto:
+   ele só passa o código depois de combinar com o cuidador */
+function linkWhatsapp(numero, nomeCuidador) {
+    const texto = 'Olá, ' + nomeCuidador.split(' ')[0] + '! Vi o seu perfil no AcessaMob e gostaria de conversar sobre cuidados.';
+    return 'https://wa.me/' + numero + '?text=' + encodeURIComponent(texto);
+}
+
 export default function Perfil({ id }) {
+    const { perfil: papel, pode } = usePermissoes();
+    const [prefs] = usePreferencias();
+    /* o idoso sem ninguém na rede só conversa: pedir e avaliar dependem do vínculo */
+    const sozinho = papel === 'idoso' && prefs.vinculado !== true;
+    const podeSolicitar = pode('cuidadores.solicitar') && !sozinho;
+    const podeAvaliar = pode('cuidadores.avaliar') && !sozinho;
     const [perfil, setPerfil] = useState(null);
     const [carregando, setCarregando] = useState(true);
     const [erro, setErro] = useState('');
@@ -220,7 +236,7 @@ export default function Perfil({ id }) {
     const voltar = <a className="voltar" href="./"><IconeVoltar />Todos os cuidadores</a>;
 
     return (
-        <Shell tela="cuidadores">
+        <Shell tela="cuidadores" livre>
             {carregando && <>{voltar}<Estado tipo="carregando" titulo="Carregando perfil…" /></>}
 
             {!carregando && erro && (
@@ -267,16 +283,35 @@ export default function Perfil({ id }) {
                                     ? <><strong>{dinheiro(perfil.valorHora)}</strong><span>por hora</span></>
                                     : <span>Preço a combinar</span>}
                             </div>
-                            <div className="perfil-acoes">
-                                <button type="button" className="btn btn-claro" onClick={() => setDialogo('solicitar')}>
-                                    <IconeAgenda />Solicitar atendimento
-                                </button>
-                                <button type="button" className="btn btn-contorno" onClick={() => setDialogo('avaliar')}>
-                                    <IconeEstrela />Avaliar
-                                </button>
-                            </div>
+                            {(perfil.whatsapp || podeSolicitar || podeAvaliar) && (
+                                <div className="perfil-acoes">
+                                    {perfil.whatsapp && papel !== 'cuidador' && (
+                                        <a className="btn btn-whatsapp" href={linkWhatsapp(perfil.whatsapp, perfil.nome)} target="_blank" rel="noopener noreferrer">
+                                            <IconeConversa />Conversar no WhatsApp
+                                        </a>
+                                    )}
+                                    {podeSolicitar && (
+                                        <button type="button" className={'btn ' + (perfil.whatsapp ? 'btn-contorno' : 'btn-claro')} onClick={() => setDialogo('solicitar')}>
+                                            <IconeAgenda />Solicitar atendimento
+                                        </button>
+                                    )}
+                                    {podeAvaliar && (
+                                        <button type="button" className="btn btn-contorno" onClick={() => setDialogo('avaliar')}>
+                                            <IconeEstrela />Avaliar
+                                        </button>
+                                    )}
+                                </div>
+                            )}
                         </div>
+                        {perfil.whatsapp && papel !== 'cuidador' && (
+                            <p className="aviso-combinar">
+                                Valores, horários e o que entra no atendimento você combina direto com {perfil.nome.split(' ')[0]}.
+                                O AcessaMob não participa da negociação.
+                                {sozinho && <> Quando fecharem, passe <a href={TELAS.vincular}>o seu código</a> para {perfil.nome.split(' ')[0]} entrar na sua rede de apoio.</>}
+                            </p>
+                        )}
                     </header>
+
 
                     <div className="segmentado perfil-secoes" role="tablist" aria-label="Seções do perfil">
                         {SECOES.map(s => (
@@ -400,7 +435,7 @@ export default function Perfil({ id }) {
                                     </div>
                                 )}
                                 {perfil.avaliacoes.length === 0 ? (
-                                    <p>Este cuidador ainda não recebeu avaliações. Foi atendido por {perfil.nome.split(' ')[0]}? Conte como foi.</p>
+                                    <p>Este cuidador ainda não recebeu avaliações. {podeAvaliar && <>Foi atendido por {perfil.nome.split(' ')[0]}? Conte como foi.</>}</p>
                                 ) : (
                                     <ul className="avaliacoes">
                                         {perfil.avaliacoes.map(a => (
@@ -415,9 +450,11 @@ export default function Perfil({ id }) {
                                         ))}
                                     </ul>
                                 )}
-                                <button type="button" className="btn btn-suave" onClick={() => setDialogo('avaliar')}>
-                                    <IconeEstrela />Escrever avaliação
-                                </button>
+                                {podeAvaliar && (
+                                    <button type="button" className="btn btn-suave" onClick={() => setDialogo('avaliar')}>
+                                        <IconeEstrela />Escrever avaliação
+                                    </button>
+                                )}
                             </div>
                         )}
                     </section>

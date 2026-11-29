@@ -80,6 +80,10 @@ export const IconeRelogio = (p) => <Svg {...p}><circle cx="12" cy="12" r="8.5" /
 export const IconeTelefone = (p) => (
   <Svg {...p}><path d="M5 3.5h3.5l1.8 4.6-2.3 1.4a11 11 0 0 0 6.5 6.5l1.4-2.3 4.6 1.8V19a1.5 1.5 0 0 1-1.6 1.5C10.6 20 4 13.4 3.5 5.1A1.5 1.5 0 0 1 5 3.5z" /></Svg>
 );
+/* balão de conversa (contato pelo WhatsApp) */
+export const IconeConversa = (p) => (
+  <Svg {...p}><path d="M4 19.5 5.3 15.6A8 8 0 1 1 8.4 18.7z" /><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01" /></Svg>
+);
 export const IconeEscudo = (p) => (
   <Svg {...p}><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.2 7.5 9.5 4.4-1.3 7.5-4.9 7.5-9.5V6z" /><path d="m8.8 12 2.2 2.2 4.2-4.4" /></Svg>
 );

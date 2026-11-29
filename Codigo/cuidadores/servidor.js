@@ -15,6 +15,8 @@ import { carregarSegredo } from '../auth/sessao.js';
    POST /api/cuidadores/:id/avaliacoes      { nota 1–5, comentario }
    GET  /api/idosos                         idosos que podem receber atendimento
    POST /api/solicitacoes                   { cuidadorId, idosoId, servico, data, horaInicio, horaFim, mensagem }
+   GET  /api/cuidadores/eu                  o cuidador lê o que escreveu sobre o próprio trabalho
+   PUT  /api/cuidadores/eu                  ...e salva (Meu perfil, parte Meu trabalho)
    Sem MONGODB_URI usa o db.json desta pasta (e grava nele). */
 
 const arquivo = new URL('./db.json', import.meta.url);
@@ -39,7 +41,7 @@ function comId({ _id, ...resto }) {
 async function lerDados() {
     if (banco) {
         const [usuarios, cuidadores, avaliacoes, clientes, idosos] = await Promise.all([
-            banco.collection('usuarios').find({}, { projection: { _id: 1, id: 1, nome: 1, fotoEm: 1 } }).toArray(),
+            banco.collection('usuarios').find({}, { projection: { _id: 1, id: 1, nome: 1, fotoEm: 1, telefone: 1 } }).toArray(),
             banco.collection('cuidadores').find({}).toArray(),
             banco.collection('avaliacoes').find({}).toArray(),
             banco.collection('clientes').find({}, { projection: { _id: 1, id: 1, usuarioId: 1 } }).toArray(),
@@ -56,6 +58,17 @@ async function lerDados() {
     }
 
     return JSON.parse(await readFile(arquivo, 'utf8'));
+}
+
+/* WhatsApp do cuidador: só de quem aceitou receber contato (Meu trabalho) e tem celular cadastrado.
+   Devolve 55 + DDD + número, pronto para https://wa.me/ */
+const CELULAR = /^[1-9]{2}9\d{8}$/;
+const soNumeros = (telefone) => String(telefone || '').replace(/\D/g, '');
+
+function whatsappDe(cuidador, usuario) {
+    if (cuidador.contatoWhatsapp !== true) return null;
+    const numero = soNumeros(usuario.telefone);
+    return CELULAR.test(numero) ? '55' + numero : null;
 }
 
 function avaliacoesDe(cuidadorId, dados) {
@@ -93,6 +106,7 @@ function montarResumo(cuidador, dados) {
         foto: cuidador.foto || '',
         /* foto da conta (Meu perfil), servida pela API do início: { usuarioId, fotoEm } */
         fotoConta: usuario.fotoEm ? { usuarioId: usuario.id, fotoEm: usuario.fotoEm } : null,
+        whatsapp: whatsappDe(cuidador, usuario),
         experiencia: cuidador.experiencia || '',
         servicos: cuidador.servicos || [],
         bairro: cuidador.localizacao?.bairro || '',
@@ -164,6 +178,97 @@ function inserir(colecao, documento) {
     return tarefa;
 }
 
+/* atualiza campos de um documento (MongoDB ou db.json), uma gravação por vez */
+function atualizar(colecao, id, campos) {
+    const tarefa = fila.then(async () => {
+        if (banco) {
+            await banco.collection(colecao).updateOne({ $or: [{ _id: id }, { id }] }, { $set: campos });
+            return;
+        }
+        const dados = JSON.parse(await readFile(arquivo, 'utf8'));
+        dados[colecao] = (dados[colecao] || []).map(item => (item.id === id ? { ...item, ...campos } : item));
+        await writeFile(temporario, JSON.stringify(dados, null, 4) + '\n');
+        await rename(temporario, arquivo);
+    });
+    fila = tarefa.catch(() => {});
+    return tarefa;
+}
+
+/* Meu trabalho: o que o cuidador conta sobre o atendimento dele */
+const EXPERIENCIAS = ['0-1', '1-3', '3-5', '5-10', '10+'];
+const DIAS = ['seg', 'ter', 'qua', 'qui', 'sex', 'sab', 'dom'];
+
+function textoCurto(valor, maximo) {
+    return String(valor ?? '').trim().slice(0, maximo);
+}
+
+/* lista de frases curtas, sem repetidas e sem vazias */
+function listaCurta(valor, maximoItens, maximoTexto = 80) {
+    if (!Array.isArray(valor)) return [];
+    return [...new Set(valor.map(item => textoCurto(item, maximoTexto)).filter(Boolean))].slice(0, maximoItens);
+}
+
+function validarTrabalho(corpo) {
+    if (!corpo || typeof corpo !== 'object') return { erro: 'Requisição inválida.' };
+    const sobre = textoCurto(corpo.sobre, 1200);
+    if (sobre.length < 40) return { erro: 'Escreva uma apresentação com pelo menos 40 letras: como você trabalha e com quem.' };
+    if (!EXPERIENCIAS.includes(corpo.experiencia)) return { erro: 'Escolha quanto tempo de experiência você tem.' };
+    const servicos = SERVICOS.filter(s => Array.isArray(corpo.servicos) && corpo.servicos.includes(s));
+    if (!servicos.length) return { erro: 'Marque pelo menos um serviço que você oferece.' };
+    const dias = DIAS.filter(d => Array.isArray(corpo.dias) && corpo.dias.includes(d));
+    const inicio = corpo.inicio || '';
+    const fim = corpo.fim || '';
+    if ((inicio && !HORA.test(inicio)) || (fim && !HORA.test(fim))) return { erro: 'Confira o horário de atendimento.' };
+    let valorHora = null;
+    if (corpo.valorHora !== null && corpo.valorHora !== '' && corpo.valorHora !== undefined) {
+        valorHora = Math.round(Number(String(corpo.valorHora).replace(',', '.')) * 100) / 100;
+        if (!Number.isFinite(valorHora) || valorHora < 0 || valorHora > 1000) {
+            return { erro: 'Confira o valor por hora (até R$ 1.000) ou deixe em branco para combinar.' };
+        }
+    }
+    return {
+        campos: {
+            sobre,
+            experiencia: corpo.experiencia,
+            servicos,
+            especialidades: listaCurta(corpo.especialidades, 8, 50),
+            qualificacoes: listaCurta(corpo.qualificacoes, 10, 120),
+            fazNoAtendimento: listaCurta(corpo.fazNoAtendimento, 15),
+            naoFaz: listaCurta(corpo.naoFaz, 15),
+            diferenciais: listaCurta(corpo.diferenciais, 8),
+            localizacao: { cidade: textoCurto(corpo.cidade, 60), bairro: textoCurto(corpo.bairro, 60) },
+            disponibilidade: { descricao: textoCurto(corpo.descricao, 120), dias, inicio, fim },
+            valorHora,
+            contatoWhatsapp: corpo.contatoWhatsapp === true
+        }
+    };
+}
+
+/* o que o formulário Meu trabalho mostra */
+function trabalhoDe(cuidador, usuario) {
+    return {
+        id: cuidador.id,
+        sobre: cuidador.sobre || '',
+        experiencia: cuidador.experiencia || '',
+        servicos: cuidador.servicos || [],
+        especialidades: cuidador.especialidades || [],
+        qualificacoes: cuidador.qualificacoes || [],
+        fazNoAtendimento: cuidador.fazNoAtendimento || [],
+        naoFaz: cuidador.naoFaz || [],
+        diferenciais: cuidador.diferenciais || [],
+        cidade: cuidador.localizacao?.cidade || '',
+        bairro: cuidador.localizacao?.bairro || '',
+        dias: cuidador.disponibilidade?.dias || [],
+        inicio: cuidador.disponibilidade?.inicio || '',
+        fim: cuidador.disponibilidade?.fim || '',
+        descricao: cuidador.disponibilidade?.descricao || '',
+        valorHora: Number.isFinite(cuidador.valorHora) ? cuidador.valorHora : null,
+        contatoWhatsapp: cuidador.contatoWhatsapp === true,
+        /* para avisar quando o WhatsApp não aparece por falta de celular na conta */
+        temCelular: CELULAR.test(soNumeros(usuario?.telefone))
+    };
+}
+
 function validarAvaliacao(corpo) {
     const nota = Number(corpo?.nota);
     if (!Number.isInteger(nota) || nota < 1 || nota > 5) return 'Escolha de 1 a 5 estrelas.';
@@ -195,7 +300,7 @@ async function lerCorpo(requisicao) {
     let corpo = '';
     for await (const parte of requisicao) {
         corpo += parte;
-        if (Buffer.byteLength(corpo) > 8192) throw new Error('Corpo muito grande.');
+        if (Buffer.byteLength(corpo) > 16384) throw new Error('Corpo muito grande.');
     }
     return JSON.parse(corpo || '{}');
 }
@@ -238,6 +343,26 @@ async function iniciar({ embutido = false } = {}) {
             if (metodo === 'GET' && url.pathname === '/api/cuidadores') {
                 const dados = await lerDados();
                 responder(resposta, 200, dados.cuidadores.map(c => montarResumo(c, dados)).filter(Boolean));
+                return;
+            }
+
+            if (url.pathname === '/api/cuidadores/eu' && (metodo === 'GET' || metodo === 'PUT')) {
+                if (quem.papel !== 'cuidador' || !quem.perfil) {
+                    responder(resposta, 403, { mensagem: MSG_SEM_PERMISSAO });
+                    return;
+                }
+                if (metodo === 'PUT') {
+                    const { erro, campos } = validarTrabalho(await lerCorpo(requisicao).catch(() => null));
+                    if (erro) {
+                        responder(resposta, 400, { mensagem: erro });
+                        return;
+                    }
+                    await atualizar('cuidadores', quem.perfil.id, campos);
+                }
+                const dados = await lerDados();
+                const cuidador = dados.cuidadores.find(item => item.id === quem.perfil.id);
+                const usuario = dados.usuarios.find(item => item.id === quem.usuario.id);
+                responder(resposta, 200, trabalhoDe(cuidador, usuario));
                 return;
             }
 

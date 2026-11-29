@@ -10,6 +10,7 @@ import { TAMANHO_TELEFONE, formatarTelefone, telefoneValido } from "@ds/telefone
 import Toast from "../components/Toast.jsx";
 import { EstadoCarregando, EstadoErro } from "../components/Estado.jsx";
 import Icon from "../components/Icon.jsx";
+import MeuTrabalho from "../components/perfil/MeuTrabalho.jsx";
 import "../styles/ficha.css";
 
 const NOME_PAPEL = { cliente: "Familiar responsável", cuidador: "Cuidador(a)" };
@@ -98,7 +99,7 @@ export default function MinhaConta() {
       <div className="page-head">
         <div>
           <h1>Meu perfil</h1>
-          <p className="subtitle">Como a família e a equipe veem você no AcessaMob.</p>
+          <p className="subtitle">{conta.papel === "cuidador" ? "Seus dados e o seu trabalho, do jeito que idosos e famílias veem." : "Como a família e a equipe veem você no AcessaMob."}</p>
         </div>
       </div>
 
@@ -181,6 +182,11 @@ export default function MinhaConta() {
             </div>
           </section>
         </div>
+
+        {/* o cuidador detalha o trabalho para quem procura cuidadores; remonta quando o telefone muda (aviso do WhatsApp) */}
+        {conta.papel === "cuidador" && (
+          <MeuTrabalho key={conta.telefone || ""} aoSalvar={(texto) => setToast({ texto, id: Date.now() })} />
+        )}
       </div>
 
       <Toast toast={toast} onFechar={() => setToast(null)} />

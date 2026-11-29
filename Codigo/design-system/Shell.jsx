@@ -95,7 +95,7 @@ function CartaoUsuario({ usuario, perfil, foto, aoSair }) {
 /* com um endereço por tela o cookie do perfil não é compartilhado, e redirecionar daria volta sem fim */
 const EXIGE_PERFIL = SITE_UNICO || LOCAL;
 
-export default function Shell({ tela, permissao = tela, usuario: usuarioApi, atalhos = [], children }) {
+export default function Shell({ tela, permissao = tela, usuario: usuarioApi, atalhos = [], livre = false, children }) {
   const [maisAberto, setMaisAberto] = useState(false);
   const usuario = useUsuario(usuarioApi);
   const { perfil, podeVer } = usePermissoes();
@@ -108,14 +108,21 @@ export default function Shell({ tela, permissao = tela, usuario: usuarioApi, ata
 
   /* idoso e cuidador sem vínculo vão para a tela Vincular (o familiar não fica travado); sem a informação guardada
      (sessão antiga), pergunta ao servidor. Quem barra de verdade são as APIs. */
-  const travado = EXIGE_PERFIL && !semPerfil && PERFIS_COM_VINCULO.includes(perfil) && prefs.vinculado !== true;
+  const semVinculo = EXIGE_PERFIL && !semPerfil && PERFIS_COM_VINCULO.includes(perfil) && prefs.vinculado !== true;
+  /* livre: a tela abre mesmo sem vínculo (Cuidadores: o idoso sozinho conhece cuidadores antes de passar o código) */
+  const travado = semVinculo && !livre;
   useEffect(() => {
-    if (!travado) return;
-    if (prefs.vinculado === false) window.location.replace(TELAS.vincular);
-    else buscarVinculo().catch(() => window.location.replace(TELAS.vincular));
-  }, [travado, prefs.vinculado]);
+    if (!semVinculo) return;
+    if (prefs.vinculado === false) {
+      if (!livre) window.location.replace(TELAS.vincular);
+    } else {
+      buscarVinculo().catch(() => { if (!livre) window.location.replace(TELAS.vincular); });
+    }
+  }, [semVinculo, livre, prefs.vinculado]);
 
   const itens = ITENS.filter((i) => podeVer(i.id))
+    /* sem vínculo, o menu mostra só o que já abre: os cuidadores e o código */
+    .filter((i) => !semVinculo || i.id === 'cuidadores' || i.id === 'vincular')
     .map((i) => (i.id === 'vincular' ? { ...i, rotulo: ROTULO_VINCULAR[perfil] } : i))
     /* para o próprio idoso, o perfil é só "Perfil" */
     .map((i) => (i.id === 'perfis' && perfil === 'idoso' ? { ...i, rotulo: 'Perfil' } : i));

@@ -844,3 +844,72 @@
     grid-column: 1 / -1;
   }
 }
+
+/* ---------- contato pelo WhatsApp ---------- */
+
+.tag--whatsapp {
+  background: var(--verde-claro);
+  color: var(--verde);
+}
+
+/* verde do WhatsApp escurecido para o texto branco passar no contraste */
+.btn-whatsapp {
+  border-color: #1f8a4c;
+  background: #1f8a4c;
+  color: #fff;
+}
+
+.btn-whatsapp:hover {
+  border-color: #17703d;
+  background: #17703d;
+}
+
+.aviso-combinar {
+  margin: var(--e-3) 0 0;
+  padding: var(--e-3) var(--e-4);
+  border-left: 4px solid var(--verde);
+  border-radius: 0 12px 12px 0;
+  background: var(--verde-claro);
+  color: var(--tinta);
+  font-size: var(--t-sm);
+  line-height: 1.5;
+}
+
+/* o idoso ainda sem rede: como sair da lista com um cuidador */
+.aviso-sem-rede {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--e-3) var(--e-4);
+  align-items: start;
+  margin-bottom: var(--e-4);
+  padding: var(--e-4) var(--e-5);
+  border: 1px solid var(--linha);
+  border-radius: var(--r-lg);
+  background: var(--tom-menta);
+}
+
+.aviso-sem-rede-icone {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--superficie);
+  color: var(--verde);
+}
+
+.aviso-sem-rede h2 {
+  margin: 0 0 var(--e-1);
+  font-size: var(--t-md);
+}
+
+.aviso-sem-rede p {
+  margin: 0;
+  color: var(--tinta-2);
+  line-height: 1.5;
+}
+
+.aviso-sem-rede .btn {
+  grid-column: 2;
+  justify-self: start;
+}

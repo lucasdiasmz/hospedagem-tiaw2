@@ -2,7 +2,10 @@ import { useEffect, useState } from 'react';
 import Shell from '@ds/Shell.jsx';
 import Dialogo from '@ds/Dialogo.jsx';
 import { Estado, PaginaTopo } from '@ds/Componentes.jsx';
-import { IconeBusca, IconeEscudo, IconeEstrela, IconeFiltro, IconeLocal, SetaDireita } from '@ds/Icones.jsx';
+import { IconeBusca, IconeConversa, IconeEscudo, IconeEstrela, IconeFiltro, IconeLocal, SetaDireita } from '@ds/Icones.jsx';
+import { TELAS } from '@ds/navegacao.js';
+import { usePermissoes } from '@ds/permissoes.js';
+import { usePreferencias } from '@ds/preferencias.js';
 import { listarCuidadores } from './api.js';
 import Retrato from '@ds/Retrato.jsx';
 import { DIAS, DIAS_CURTOS, EXPERIENCIAS, ORDEM_EXPERIENCIA, SERVICOS, dinheiro, normalizar, nota } from './textos.js';
@@ -33,6 +36,11 @@ function CartaoCuidador({ c }) {
                         {c.registroProfissional && (
                             <span className="tag tag--verde" title="Informou registro em conselho profissional">
                                 <IconeEscudo />Registro profissional
+                            </span>
+                        )}
+                        {c.whatsapp && (
+                            <span className="tag tag--whatsapp" title="Aceita conversar pelo WhatsApp">
+                                <IconeConversa />WhatsApp
                             </span>
                         )}
                     </span>
@@ -70,6 +78,10 @@ function CartaoCuidador({ c }) {
 
 /* Busca e filtragem de cuidadores (RF003) */
 export default function Lista() {
+    const { perfil } = usePermissoes();
+    const [prefs] = usePreferencias();
+    /* o idoso que ainda não tem ninguém na rede: chegou aqui pela tela do código */
+    const sozinho = perfil === 'idoso' && prefs.vinculado !== true;
     const [lista, setLista] = useState([]);
     const [carregando, setCarregando] = useState(true);
     const [erro, setErro] = useState('');
@@ -110,7 +122,7 @@ export default function Lista() {
     }
 
     return (
-        <Shell tela="cuidadores">
+        <Shell tela="cuidadores" livre>
             <PaginaTopo titulo="Cuidadores" subtitulo="Encontre profissionais pela região, pelo serviço e pelos dias.">
                 <div className="busca-linha">
                     <div className="busca">
@@ -130,6 +142,20 @@ export default function Lista() {
                     </button>
                 </div>
             </PaginaTopo>
+
+            {sozinho && (
+                <aside className="aviso-sem-rede" aria-labelledby="aviso-sem-rede-titulo">
+                    <span className="aviso-sem-rede-icone" aria-hidden="true"><IconeConversa /></span>
+                    <div>
+                        <h2 id="aviso-sem-rede-titulo">Escolha um cuidador e converse com ele</h2>
+                        <p>
+                            Abra o perfil e toque em <strong>Conversar no WhatsApp</strong> para combinar valores e horários.
+                            Quando vocês fecharem, passe o seu código para ele: assim ele entra na sua rede de apoio.
+                        </p>
+                    </div>
+                    <a className="btn" href={TELAS.vincular}>Ver meu código</a>
+                </aside>
+            )}
 
             <div className="pilulas servicos-rapidos" role="group" aria-label="Serviço">
                 <button type="button" className="pilula" aria-pressed={!filtros.servico} onClick={() => mudar('servico', '')}>Todos</button>
