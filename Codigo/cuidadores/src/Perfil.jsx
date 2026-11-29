@@ -95,7 +95,7 @@ function FormSolicitar({ perfil, aoEnviar, aoFechar }) {
                 Data
                 <input type="date" min={new Date().toLocaleDateString('sv-SE')} value={pedido.data} onChange={mudar('data')} required />
                 {foraDosDias && (
-                    <small className="aviso-dia">{perfil.nome.split(' ')[0]} normalmente não atende às {DIAS[diaDaSemana].toLowerCase()}s. Você ainda pode pedir.</small>
+                    <small className="aviso-dia">{perfil.nome.split(' ')[0]} normalmente não atende {['sab', 'dom'].includes(diaDaSemana) ? 'aos' : 'às'} {DIAS[diaDaSemana].toLowerCase()}s. Você ainda pode pedir.</small>
                 )}
             </label>
 
