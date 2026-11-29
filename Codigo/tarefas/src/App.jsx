@@ -12,6 +12,7 @@ import ListaTarefas from './components/ListaTarefas.jsx';
 import { criarTarefa, editarTarefa, listarIdosos, listarTarefas, marcarComprados, mudarStatus } from './services/api.js';
 import { NOME_STATUS, atrasada } from './utils/tarefas.js';
 import { usePermissoes } from '@ds/permissoes.js';
+import { guardarIdosoEscolhido, lerIdosoEscolhido } from '@ds/sessao.js';
 
 /* Tarefas da rede: um resumo, a lista agrupada pelo prazo e, ao lado (embaixo no celular),
    a lista de compras e quem está com cada tarefa. */
@@ -45,7 +46,8 @@ export default function App() {
     Promise.all([listarIdosos(), listarTarefas()])
       .then(([rede, lista]) => {
         setIdosos(rede.idosos);
-        setIdosoId(rede.idosos[0]?.id || null);
+        /* a mesma pessoa escolhida nas outras telas (ou a primeira) */
+        setIdosoId((rede.idosos.find((i) => i.id === lerIdosoEscolhido()) || rede.idosos[0])?.id || null);
         setTarefas(lista);
         setErroApi('');
       })
@@ -136,7 +138,7 @@ export default function App() {
         <div className="pilulas seletor-idoso" role="radiogroup" aria-label="Tarefas de">
           {idosos.map((i) => (
             <button key={i.id} type="button" role="radio" className="pilula" aria-checked={i.id === idosoId}
-              onClick={() => setIdosoId(i.id)}>
+              onClick={() => { guardarIdosoEscolhido(i.id); setIdosoId(i.id); }}>
               {i.nome}
             </button>
           ))}

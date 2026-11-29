@@ -5,6 +5,7 @@ import Toast from '@ds/Toast.jsx';
 import { AvisoEspera, Estado, PaginaTopo } from '@ds/Componentes.jsx';
 import { IconeVoltar } from '@ds/Icones.jsx';
 import { TELAS } from '@ds/navegacao.js';
+import { guardarIdosoEscolhido, lerIdosoEscolhido } from '@ds/sessao.js';
 import FormMedicamento from './components/FormMedicamento.jsx';
 import ListaMedicamentos from './components/ListaMedicamentos.jsx';
 import { criarMedicamento, definirAtivo, editarMedicamento, listarIdosos, listarMedicamentos } from './services/api.js';
@@ -29,7 +30,8 @@ export default function App() {
     Promise.all([listarIdosos(), listarMedicamentos()])
       .then(([meus, lista]) => {
         setIdosos(meus);
-        setIdosoId(meus[0]?.id || null);
+        /* a mesma pessoa escolhida nas outras telas (ou a primeira) */
+        setIdosoId((meus.find((i) => i.id === lerIdosoEscolhido()) || meus[0])?.id || null);
         setMedicamentos(lista);
         setErroApi('');
       })
@@ -93,7 +95,7 @@ export default function App() {
         <div className="pilulas seletor-idoso" role="radiogroup" aria-label="Para quem é o medicamento">
           {idosos.map((i) => (
             <button key={i.id} type="button" role="radio" className="pilula" aria-checked={i.id === idosoId}
-              onClick={() => { setIdosoId(i.id); setEditando(null); }}>
+              onClick={() => { guardarIdosoEscolhido(i.id); setIdosoId(i.id); setEditando(null); }}>
               {i.nome}
             </button>
           ))}
