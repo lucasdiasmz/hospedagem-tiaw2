@@ -140,6 +140,15 @@ export function rotasIdosos(repo) {
     const chave = { idosoId: req.idoso.id, data, tipo: item.tipo, itemId, horarioPrevisto: item.horarioPrevisto };
     const registro = await repo.salvarRegistro(chave, mudanca);
 
+    /* concluído na agenda e desfeito (ou recusado) aqui: o compromisso volta a aberto lá também */
+    if (corpo.status !== undefined && corpo.status !== 'feito') {
+      const eventos = await repo.listar('eventosAgenda', { idosoId: req.idoso.id });
+      const evento = eventos.find((e) => e.id === itemId || e.origem?.id === itemId);
+      if (evento && !evento.recorrencia && evento.data === data && evento.status === 'concluido') {
+        await repo.atualizar('eventosAgenda', evento.id, { status: 'confirmado' });
+      }
+    }
+
     /* registro que ficou sem status e sem adiamento não guarda mais nada */
     if (!registro.status && !registro.horarioAdiado) await repo.remover('registros', registro.id);
 

@@ -78,6 +78,8 @@ function montarDoses(dados, idosoId, data) {
                     && registro.horarioPrevisto === horario;
             });
 
+            /* adiada no Início: vale o horário novo */
+            const adiado = registros.find(registro => registro.horarioAdiado)?.horarioAdiado;
             let status = 'Pendente';
 
             if (registros.some(registro => registro.status === 'feito')) {
@@ -92,7 +94,8 @@ function montarDoses(dados, idosoId, data) {
                 idosoId,
                 nome: medicamento.nome,
                 dosagem: medicamento.dosagem,
-                horario,
+                horario: adiado || horario,
+                horarioPrevisto: horario,
                 frequencia: typeof medicamento.frequencia === 'number'
                     ? medicamento.frequencia + (medicamento.frequencia === 1 ? ' vez ao dia' : ' vezes ao dia')
                     : medicamento.frequencia,
@@ -122,7 +125,7 @@ async function alterarRegistro(idDose, status, dataTela, usuario) {
     const horario = idDose.slice(separador + 1);
     const medicamento = dados.medicamentos.find(item => item.id === medicamentoId && item.ativo);
 
-    if (!medicamento || !medicamento.horarios.includes(horario)) {
+    if (!medicamento || !medicamento.horarios.includes(horario) || !valeNoDia(medicamento, data)) {
         return { codigo: 404, mensagem: 'Dose não encontrada.' };
     }
 
@@ -140,30 +143,38 @@ async function alterarRegistro(idDose, status, dataTela, usuario) {
         horarioPrevisto: horario
     };
     const statusRegistro = { Tomado: 'feito', Recusado: 'recusou' }[status];
-    const novoRegistro = statusRegistro && {
-        id: 'reg-' + randomUUID(),
-        ...base,
+    const campos = statusRegistro && {
         status: statusRegistro,
         horarioRegistro: horaAtual(),
         registradoPor: usuario.id
     };
 
     function daDose(registro) {
-        return Object.entries(base).every(([campo, valor]) => registro[campo] === valor)
-            && ['feito', 'recusou'].includes(registro.status);
+        return Object.entries(base).every(([campo, valor]) => registro[campo] === valor);
     }
 
+    /* o registro pode já existir só com o adiamento feito no Início (horarioAdiado): atualiza o mesmo
+       documento, que tem índice único por dose, e guarda o adiamento */
     if (usaMongo) {
-        await banco.collection('registros').deleteMany({ ...base, status: { $in: ['feito', 'recusou'] } });
-        if (novoRegistro) {
-            /* mesmo padrão do Codigo/inicio: o id fica no _id */
-            const { id, ...resto } = novoRegistro;
-            await banco.collection('registros').insertOne({ _id: id, ...resto });
+        const registros = banco.collection('registros');
+        if (campos) {
+            await registros.updateOne(
+                base,
+                { $set: campos, $setOnInsert: { _id: 'reg-' + randomUUID() } },
+                { upsert: true }
+            );
+        } else {
+            await registros.updateOne(base, { $unset: { status: '', horarioRegistro: '', registradoPor: '' } });
+            await registros.deleteOne({ ...base, horarioAdiado: { $in: [null, ''] } });
         }
     } else {
+        const atual = dados.registros.find(daDose);
         dados.registros = dados.registros.filter(registro => !daDose(registro));
-        if (novoRegistro) {
-            dados.registros.push(novoRegistro);
+        if (campos) {
+            dados.registros.push({ id: 'reg-' + randomUUID(), ...base, ...atual, ...campos });
+        } else if (atual?.horarioAdiado) {
+            const { status: _s, horarioRegistro: _h, registradoPor: _r, ...resto } = atual;
+            dados.registros.push(resto);
         }
 
         await writeFile(temporario, JSON.stringify(dados, null, 4) + '\n');

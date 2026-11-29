@@ -4,7 +4,8 @@ import Dialogo from '@ds/Dialogo.jsx';
 export default function Detalhes({ medicamento, aoFechar }) {
     const linhas = [
         ['Dosagem', medicamento?.dosagem],
-        ['Horário', medicamento?.horario],
+        ['Horário', medicamento?.horarioPrevisto && medicamento.horarioPrevisto !== medicamento.horario
+            ? medicamento.horario + ' (adiado das ' + medicamento.horarioPrevisto + ')' : medicamento?.horario],
         ['Frequência', medicamento?.frequencia],
         ['Forma', medicamento?.forma],
         ['Via de uso', medicamento?.via],

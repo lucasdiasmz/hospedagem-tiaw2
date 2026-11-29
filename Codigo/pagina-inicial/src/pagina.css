@@ -272,7 +272,7 @@ h2 {
 
 .barra-entrar {
   justify-content: center;
-  border: 1.5px solid var(--linha-forte);
+  border: var(--borda) solid var(--linha-forte);
   border-radius: var(--r-pilula);
   background: var(--superficie);
   font-weight: 600;
@@ -1124,7 +1124,7 @@ h2 {
 }
 
 .demo-botoes .btn-icone {
-  border: 1.5px solid var(--linha-forte);
+  border: var(--borda) solid var(--linha-forte);
 }
 
 @media (min-width: 48rem) {

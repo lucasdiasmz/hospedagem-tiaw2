@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { antecedencia, dataPorExtenso, descreverRecorrencia } from '../utils/datas.js';
 import Dialogo from '@ds/Dialogo.jsx';
+import { TELAS } from '@ds/navegacao.js';
 import { ICONES_TIPO, IconeFechar, IconeRelogio, IconeRepetir, IconeSino } from './Icones.jsx';
 
 /* Detalhes de um compromisso, com as ações possíveis.
@@ -14,7 +15,9 @@ export default function DialogoDetalhes({ evento, rotuloTipo, statusInfo, podeEd
 
   const e = evento;
   const status = e && statusInfo(e.status);
-  const podeMudarStatus = e && !e.recorrencia;
+  /* remédio que veio do cadastro: a dose se registra em Medicamentos */
+  const doCadastro = e && !e.eventoId;
+  const podeMudarStatus = e && !e.recorrencia && !doCadastro;
   /* sem permissão de editar, sobra no máximo o "concluído" (cuidador) */
   const editar = podeMudarStatus && podeEditar;
 
@@ -79,7 +82,8 @@ export default function DialogoDetalhes({ evento, rotuloTipo, statusInfo, podeEd
               {editar && e.status !== 'cancelado' && e.status !== 'concluido' && (
                 <button type="button" className="btn" onClick={() => aoMudarStatus(e, 'cancelado')}>Desmarcar</button>
               )}
-              {podeEditar && (
+              {doCadastro && <a className="btn btn-primario" href={TELAS.medicamentos}>Abrir em Medicamentos</a>}
+              {podeEditar && !doCadastro && (
                 <button type="button" className="btn btn-texto-perigo" onClick={() => setConfirmarExclusao(true)}>
                   Excluir
                 </button>

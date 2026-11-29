@@ -601,9 +601,9 @@
   width: var(--toque);
   height: var(--toque);
   border-radius: 50%;
-  border: 1.5px solid #83918b;
+  border: 1.5px solid var(--linha-campo);
   background: var(--superficie);
-  color: #83918b;
+  color: #6b7a74;
   transition: border-color var(--m-sai), background var(--m-sai), color var(--m-sai);
 }
 
@@ -885,7 +885,7 @@
 }
 
 .saudacao-idoso--escolha select {
-  min-height: 2.25rem;
+  min-height: 2.75rem;
   padding: 0 var(--e-2);
   border: 0;
   border-radius: var(--r-pilula);

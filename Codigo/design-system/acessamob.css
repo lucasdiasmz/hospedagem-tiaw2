@@ -39,8 +39,11 @@
   --tinta: #10221c;
   --tinta-2: #3b4c46;
   --tinta-3: #53635d;
-  --linha: #dce4e0;
-  --linha-forte: #b6c4bd;
+  /* linha: divisórias e cartões; forte: botões e filtros; campo: o que se preenche ou marca */
+  --linha: #e4eae7;
+  --linha-forte: #d0dad5;
+  --linha-campo: #b6c4bd;
+  --borda: 1px;
   --sobre-escuro: #e9f2ed;
   --sobre-escuro-2: #b7cdc3;
 
@@ -147,6 +150,7 @@
   --tinta-3: #8fa199;
   --linha: #2a3833;
   --linha-forte: #3d4d47;
+  --linha-campo: #4a5b55;
 
   /* verde claro para texto, ícone e borda; os botões continuam verde-escuro com letra branca */
   --acao: #86d1ae;
@@ -778,7 +782,7 @@ time,
 .acess--compacta .acess-botao {
   justify-content: center;
   padding: var(--e-2);
-  border: 1.5px solid var(--linha-forte);
+  border: var(--borda) solid var(--linha-forte);
   border-radius: var(--r-pilula);
   background: var(--superficie);
   color: var(--tinta);
@@ -841,7 +845,7 @@ input[role='switch'] {
   height: 2rem;
   flex-shrink: 0;
   border-radius: var(--r-pilula);
-  background: var(--linha-forte);
+  background: var(--linha-campo);
   cursor: pointer;
   transition: background 0.2s;
 }
@@ -1304,7 +1308,7 @@ input[role='switch']:focus-visible {
   min-height: var(--toque);
   padding: var(--e-2) var(--e-5);
   border-radius: var(--r-pilula);
-  border: 1.5px solid var(--linha-forte);
+  border: var(--borda) solid var(--linha-forte);
   background: var(--superficie);
   color: var(--tinta);
   font-weight: 600;
@@ -1515,7 +1519,7 @@ input[role='switch']:focus-visible {
   width: 100%;
   min-height: var(--toque);
   padding: var(--e-2) var(--e-3);
-  border: 1.5px solid var(--linha-forte);
+  border: var(--borda) solid var(--linha-campo);
   border-radius: var(--r-sm);
   background: var(--superficie);
   color: var(--tinta);
@@ -2218,7 +2222,7 @@ select.entrada {
 }
 
 .estrelas .vazia {
-  color: var(--linha-forte);
+  color: var(--linha-campo);
 }
 
 /* ---------- Utilitários ---------- */

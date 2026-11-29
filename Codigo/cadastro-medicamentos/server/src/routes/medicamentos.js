@@ -6,12 +6,17 @@ import Medicamento from '../models/Medicamento.js';
 
 const rotas = Router();
 
-/* só o familiar responsável cadastra e edita remédios */
 /* familiar e cuidador cadastram e editam os remédios; o idoso só vê */
 const familiarOuCuidador = exigirPapel(['cliente', 'cuidador']);
 
 function agoraIso() {
   return new Date().toLocaleString('sv-SE', { timeZone: 'America/Sao_Paulo' }).replace(' ', 'T');
+}
+
+/* remédios criados pela agenda ou pela carga inicial tinham só o _id: ganham o "id" usado aqui,
+   senão não dava para editar nem pausar */
+function completarIds() {
+  return Medicamento.collection.updateMany({ id: { $in: [null, ''] } }, [{ $set: { id: { $toString: '$_id' } } }]);
 }
 
 /* o medicamento da URL, se for de um idoso da pessoa; senão responde 404 e devolve null */
@@ -46,6 +51,7 @@ rotas.get('/', async (req, res, next) => {
     const permitidos = (await idososDoUsuario(repo, req.usuario)).map((i) => i.id);
     const pedido = req.query.idosoId && String(req.query.idosoId);
     if (pedido && !permitidos.includes(pedido)) return res.status(403).json({ erro: MSG_SEM_ACESSO });
+    await completarIds();
     res.json(await Medicamento.find({ idosoId: { $in: pedido ? [pedido] : permitidos } }).sort({ criadoEm: 1 }));
   } catch (e) {
     next(e);

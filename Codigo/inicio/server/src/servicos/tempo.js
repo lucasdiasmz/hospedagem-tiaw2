@@ -1,8 +1,9 @@
 import { DIAS_SEMANA } from '../validacao.js';
 
-/* "AAAA-MM-DDTHH:MM:SS" no fuso local, mesmo formato das datas do db.json */
+/* "AAAA-MM-DDTHH:MM:SS" no horário de Brasília, mesmo formato das datas do db.json
+   (o Render roda em UTC: sem o fuso, os registros saíam 3 horas adiantados) */
 export function agora() {
-  return new Date().toLocaleString('sv-SE').replace(' ', 'T');
+  return new Date().toLocaleString('sv-SE', { timeZone: 'America/Sao_Paulo' }).replace(' ', 'T');
 }
 
 export function horaAgora() {

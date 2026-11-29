@@ -8,7 +8,8 @@ const MOSTRAR_RESOLVIDO = 12 * 60 * 60 * 1000;
 /* respostas de solicitações aparecem para a família por 7 dias */
 const MOSTRAR_RESPOSTA = 7 * 24 * 60 * 60 * 1000;
 
-const recente = (iso, janela) => Boolean(iso) && Date.now() - new Date(iso).getTime() < janela;
+/* as datas guardadas são do horário de Brasília (tempo.js) */
+const recente = (iso, janela) => Boolean(iso) && Date.now() - new Date(iso + '-03:00').getTime() < janela;
 
 /* nome de um usuário pelo id, com cache por requisição */
 function nomes(repo) {

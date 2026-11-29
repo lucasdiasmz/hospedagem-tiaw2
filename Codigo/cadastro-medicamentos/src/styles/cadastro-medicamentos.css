@@ -360,7 +360,7 @@ fieldset.campo {
   min-width: 3.25rem;
   min-height: 2.75rem;
   padding: 0 var(--e-3);
-  border: 1.5px solid var(--linha-forte);
+  border: var(--borda) solid var(--linha-forte);
   border-radius: var(--r-pilula);
   background: var(--superficie);
   color: var(--tinta);

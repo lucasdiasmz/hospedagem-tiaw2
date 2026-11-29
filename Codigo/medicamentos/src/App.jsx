@@ -161,7 +161,7 @@ export default function App() {
 
     let subtitulo = 'Os remédios do dia, dose por dose.';
     if (!carregando && medicamentos.length > 0) {
-        subtitulo = tomados + ' de ' + medicamentos.length + ' doses registradas hoje' + (nomeIdoso ? ' para ' + nomeIdoso.split(' ')[0] : '') + '.';
+        subtitulo = tomados + ' de ' + medicamentos.length + (medicamentos.length === 1 ? ' dose registrada hoje' : ' doses registradas hoje') + (nomeIdoso ? ' para ' + nomeIdoso.split(' ')[0] : '') + '.';
     }
 
     const regua = comStatus.map((m) => ({
@@ -300,7 +300,7 @@ export default function App() {
                                                         <time className="dose-hora">{m.horario}</time>
                                                         <button type="button" className="dose-info" onClick={() => setSelecionado(m)} aria-label={'Detalhes de ' + m.nome + ' ' + m.dosagem}>
                                                             <strong>{m.nome}</strong>
-                                                            <span>{m.dosagem} · {m.frequencia}</span>
+                                                            <span>{m.dosagem} · {m.frequencia}{m.horarioPrevisto && m.horarioPrevisto !== m.horario && ' · adiado das ' + m.horarioPrevisto}</span>
                                                             <span className={TAG_STATUS[m.statusTela]}>
                                                                 {m.statusTela === 'Atrasado' && <IconeRelogio />}
                                                                 {m.statusTela}

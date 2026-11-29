@@ -429,8 +429,9 @@
 
 .tempo-cartao {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--e-3);
+  gap: 4px var(--e-3);
   min-height: 52px;
   padding: 6px var(--e-3);
   border-radius: var(--r-md);
@@ -459,7 +460,8 @@
 }
 
 .tempo-texto {
-  flex: 1;
+  /* sem espaço, a situação desce e o nome não quebra no meio */
+  flex: 1 1 6.5rem;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -659,7 +661,7 @@ fieldset.campo {
   min-height: 2.75rem;
   padding: var(--e-2) var(--e-4);
   border-radius: var(--r-pilula);
-  border: 1.5px solid var(--linha-forte);
+  border: var(--borda) solid var(--linha-forte);
   font-weight: 600;
   cursor: pointer;
 }
@@ -702,7 +704,7 @@ fieldset.campo {
   place-items: center;
   height: var(--toque);
   border-radius: var(--r-sm);
-  border: 1.5px solid var(--linha-forte);
+  border: var(--borda) solid var(--linha-forte);
   font-weight: 600;
   cursor: pointer;
 }
