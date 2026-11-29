@@ -300,37 +300,9 @@ h2 {
   min-height: 3.25rem;
 }
 
-.barra-ajustes {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--e-2);
-}
 
-.ajuste {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--e-2);
-  min-height: var(--toque);
-  padding: var(--e-1) var(--e-2);
-  border: 1.5px solid var(--linha-forte);
-  border-radius: var(--r-pilula);
-  background: var(--superficie);
-  font-size: var(--t-sm);
-  font-weight: 600;
-  line-height: 1.2;
-  transition: background 200ms, color 200ms, border-color 200ms;
-}
 
-.ajuste:hover {
-  border-color: var(--tinta-3);
-}
 
-.ajuste[aria-pressed='true'] {
-  border-color: var(--selecao);
-  background: var(--selecao);
-  color: var(--sobre-selecao);
-}
 
 @media (min-width: 64rem) {
   .barra-menu {
@@ -390,30 +362,8 @@ h2 {
     grid-template-columns: 1fr auto 1fr auto auto;
   }
 
-  .barra-ajustes {
-    grid-column: 3;
-    grid-row: 1;
-    display: flex;
-    justify-content: flex-end;
-    gap: 4px;
-  }
 
-  .ajuste {
-    width: 44px;
-    min-height: 44px;
-    padding: 0;
-    border-color: transparent;
-    background: transparent;
-  }
 
-  /* só o ícone; o nome continua para leitores de tela e no título */
-  .ajuste span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
 
   .barra-entrar {
     grid-column: 4;

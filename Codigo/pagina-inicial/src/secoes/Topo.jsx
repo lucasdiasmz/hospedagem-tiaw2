@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { IconeBarras, IconeContraste, IconeFechar, IconeLetra } from '@ds/Icones.jsx';
+import { IconeBarras, IconeFechar } from '@ds/Icones.jsx';
 import { usePreferencias } from '@ds/preferencias.js';
 import logo from '@ds/assets/logo-acessamob.png';
 import { LINKS, MENU } from '../conteudo.js';
@@ -25,14 +25,9 @@ function useSecaoAtual() {
   return atual;
 }
 
-const AJUSTES = [
-  { id: 'fonteMaior', rotulo: 'Letra maior', Icone: IconeLetra },
-  { id: 'altoContraste', rotulo: 'Alto contraste', Icone: IconeContraste },
-];
-
 export default function Topo() {
   const [aberto, setAberto] = useState(false);
-  const [prefs, salvar] = usePreferencias();
+  const [prefs] = usePreferencias();
   const atual = useSecaoAtual();
 
   useEffect(() => {
@@ -65,14 +60,6 @@ export default function Topo() {
               <a key={id} href={'#' + id} aria-current={id === atual ? 'true' : undefined} onClick={() => setAberto(false)}>{rotulo}</a>
             ))}
           </nav>
-          <div className="barra-ajustes" role="group" aria-label="Acessibilidade">
-            {AJUSTES.map(({ id, rotulo, Icone }) => (
-              <button key={id} type="button" className="ajuste" aria-pressed={Boolean(prefs[id])} title={rotulo} onClick={() => salvar({ [id]: !prefs[id] })}>
-                <Icone tamanho={22} />
-                <span>{rotulo}</span>
-              </button>
-            ))}
-          </div>
           {!prefs.perfil && <a className="barra-entrar" href={LINKS.entrar}>Entrar</a>}
           {acao}
         </div>

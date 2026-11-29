@@ -1,5 +1,5 @@
 /* Textos da página inicial, separados do layout */
-import { IconeContraste, IconeCuidadores, IconeEscudo, IconeLetra, IconeLinhaDoTempo, IconePerfis, IconeTarefas } from '@ds/Icones.jsx';
+import { IconeAgenda, IconeConversa, IconeCuidadores, IconeEscudo, IconeLinhaDoTempo, IconePerfis, IconeTarefas, IconeToque } from '@ds/Icones.jsx';
 import { TELAS } from '@ds/navegacao.js';
 import objetoAgenda from '@ds/assets/ilustracoes/agenda.webp';
 import objetoCuidadores from '@ds/assets/ilustracoes/cuidadores.webp';
@@ -48,13 +48,13 @@ export const DEMONSTRACAO = [
 export const NUMEROS = [
   { valor: '3', rotulo: 'perfis de acesso', Icone: IconePerfis },
   { valor: '7', rotulo: 'telas para a rotina', Icone: IconeTarefas },
-  { valor: '+19%', rotulo: 'no tamanho da letra', Icone: IconeLetra },
-  { valor: '4,5:1', rotulo: 'de contraste mínimo', Icone: IconeContraste },
+  { valor: '6', rotulo: 'tipos de registro na agenda', Icone: IconeAgenda },
+  { valor: '1', rotulo: 'toque para registrar a dose', Icone: IconeToque },
 ];
 
 export const MOTIVOS = [
   { titulo: 'Família unida', texto: 'Todos veem a mesma rotina e dividem o cuidado.', Icone: IconeCuidadores },
   { titulo: 'Só quem você convida', texto: 'Os dados de saúde ficam com a sua rede.', Icone: IconeEscudo },
-  { titulo: 'Leitura fácil', texto: 'Letra maior e alto contraste em todas as telas.', Icone: IconeLetra },
+  { titulo: 'Cuidador de confiança', texto: 'Avaliações de outras famílias e conversa direta pelo WhatsApp.', Icone: IconeConversa },
   { titulo: 'Dia registrado', texto: 'Relatos e plantões em uma linha do tempo.', Icone: IconeLinhaDoTempo },
 ];
