@@ -54,7 +54,7 @@ export default function DiaDeHoje({ entradas, agora, proximoId, carregando, nova
                       {nota ? NOMES_TIPO.nota : e.detalhe || NOMES_TIPO[e.tipo]}
                     </small>
                   </span>
-                  {nota ? aoRemoverNota && (
+                  {nota ? aoRemoverNota && !e.daAgenda && (
                     <button type="button" className="btn-icone" aria-label={'Remover anotação: ' + e.texto} onClick={() => aoRemoverNota(e.id)}>
                       <IconeFechar />
                     </button>

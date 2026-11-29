@@ -55,12 +55,12 @@ const APIS = {
   },
   async cadastro() {
     const { conectar, criarApp } = await import('../../cadastro-medicamentos/server/src/app.js');
-    await conectar(URI_PRINCIPAL);
+    console.log('cadastro: banco', (await conectar(URI_PRINCIPAL, PRINCIPAL)).connection.name);
     return criarApp();
   },
   async tarefas() {
     const { conectar, criarApp } = await import('../../tarefas/server/src/app.js');
-    await conectar(URI_PRINCIPAL);
+    console.log('tarefas: banco', (await conectar(URI_PRINCIPAL, PRINCIPAL)).connection.name);
     return criarApp();
   },
   async medicamentos() {
@@ -116,6 +116,10 @@ function encaminhar(pronta) {
       res.status(503).json({ erro: 'Esta parte do sistema não iniciou. Tente de novo em alguns minutos.' });
       return;
     }
+    /* No Express 5, req.query é um getter do protótipo. As APIs em Express 4 (tarefas, cadastro,
+       perfil) trocam o protótipo do req e perdiam o query (?idosoId=...). Fica como propriedade própria. */
+    const query = req.query;
+    Object.defineProperty(req, 'query', { value: query, writable: true, configurable: true, enumerable: true });
     tratador(req, res, next);
   };
 }

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { IconeCheck, IconeCuidadores, IconeEscudo, IconePerfis, IconeVoltar, SetaDireita } from '@ds/Icones.jsx';
 import { TELAS } from '@ds/navegacao.js';
-import Acessibilidade from '@ds/Acessibilidade.jsx';
 import { lerPreferencias } from '@ds/preferencias.js';
 import { cadastrar, destinoDepoisDeEntrar } from '@ds/sessao.js';
 import logo from '@ds/assets/logo-acessamob.png';
@@ -121,8 +120,6 @@ export default function App() {
         </a>
         <p className="bv-slogan">Mais cuidado, <span>todos os dias.</span></p>
         <div className="bv-foto" aria-hidden="true"><img src={foto} alt="" width="960" height="1118" /></div>
-        {/* letra maior e alto contraste: só em Criar conta (no resto do site, na lateral do Início) */}
-        {criando && !vincular && <div className="bv-acess"><Acessibilidade compacta /></div>}
       </header>
 
       <main className="bv-conteudo">

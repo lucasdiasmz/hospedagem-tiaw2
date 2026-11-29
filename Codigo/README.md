@@ -107,8 +107,8 @@ pelas boas-vindas é levado para elas antes de abrir qualquer tela.
 |---|---|---|---|
 | Início | simplificado (próximo cuidado, remédio, ajuda) | completo | completo |
 | Agenda | só ver | cria e edita | marca remédios e anotações (e edita o que marcou); conclui os outros |
-| Medicamentos do dia | registrar dose | tudo | registrar dose |
-| Cadastro de medicamentos | — | tudo | — |
+| Medicamentos do dia | registrar dose | tudo | registrar dose e cadastrar remédio |
+| Cadastro de medicamentos | — | tudo | cadastra e edita |
 | Tarefas | — | cria e distribui | só as tarefas dele |
 | Linha do tempo | só ver | tudo | marcar como visto e passagem de plantão |
 | Perfil do idoso | só ver | edita | só ver |

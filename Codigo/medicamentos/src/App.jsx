@@ -75,7 +75,7 @@ export default function App() {
     const [tentativa, setTentativa] = useState(0);
     const [adiantada, setAdiantada] = useState(null);
     const agora = horaAgora();
-    /* só o familiar cadastra remédio novo; todos registram as doses */
+    /* familiar e cuidador cadastram remédio novo; todos registram as doses */
     const { perfil, pode } = usePermissoes();
     /* o próprio idoso lê os botões em primeira pessoa */
     const rotuloTomou = perfil === 'idoso' ? 'Já tomei' : 'Tomou';

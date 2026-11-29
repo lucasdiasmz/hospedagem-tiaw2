@@ -39,7 +39,8 @@ export function criarApp() {
   return app;
 }
 
-/* conexão desta API (cada API tem a própria cópia do mongoose) */
-export function conectar(uri = process.env.MONGODB_URI) {
-  return mongoose.connect(uri);
+/* conexão desta API (cada API tem a própria cópia do mongoose). dbName: o banco principal com
+   nome explícito, para não depender de como o endereço do Atlas foi escrito */
+export function conectar(uri = process.env.MONGODB_URI, dbName = process.env.MONGODB_DB) {
+  return mongoose.connect(uri, dbName ? { dbName } : {});
 }

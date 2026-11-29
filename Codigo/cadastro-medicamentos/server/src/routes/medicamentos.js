@@ -7,7 +7,8 @@ import Medicamento from '../models/Medicamento.js';
 const rotas = Router();
 
 /* só o familiar responsável cadastra e edita remédios */
-const soFamiliar = exigirPapel(['cliente']);
+/* familiar e cuidador cadastram e editam os remédios; o idoso só vê */
+const familiarOuCuidador = exigirPapel(['cliente', 'cuidador']);
 
 function agoraIso() {
   return new Date().toLocaleString('sv-SE', { timeZone: 'America/Sao_Paulo' }).replace(' ', 'T');
@@ -52,7 +53,7 @@ rotas.get('/', async (req, res, next) => {
 });
 
 /* POST /medicamentos */
-rotas.post('/', soFamiliar, async (req, res, next) => {
+rotas.post('/', familiarOuCuidador, async (req, res, next) => {
   try {
     const { idosoId } = req.body;
     if (!(await temAcesso(repo, req.usuario, idosoId))) return res.status(403).json({ erro: MSG_SEM_ACESSO });
@@ -67,7 +68,7 @@ rotas.post('/', soFamiliar, async (req, res, next) => {
 });
 
 /* PATCH /medicamentos/:id  { "ativo": true|false } */
-rotas.patch('/:id', soFamiliar, async (req, res, next) => {
+rotas.patch('/:id', familiarOuCuidador, async (req, res, next) => {
   try {
     if (typeof req.body.ativo !== 'boolean') {
       return res.status(400).json({ erro: 'Informe "ativo" como true ou false.' });
@@ -81,7 +82,7 @@ rotas.patch('/:id', soFamiliar, async (req, res, next) => {
 });
 
 /* PUT /medicamentos/:id — edita os dados do medicamento (nome, dosagem, horários...) */
-rotas.put('/:id', soFamiliar, async (req, res, next) => {
+rotas.put('/:id', familiarOuCuidador, async (req, res, next) => {
   try {
     const mudanca = Object.fromEntries(EDITAVEIS.filter((c) => c in req.body).map((c) => [c, req.body[c]]));
     const med = await doUsuario(req, res);

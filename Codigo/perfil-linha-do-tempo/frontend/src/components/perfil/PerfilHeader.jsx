@@ -5,7 +5,7 @@ function PerfilHeader({ idosos, idosoAtual, onTrocarIdoso }) {
     <div className="page-head">
       <div>
         <h1>Perfil do idoso</h1>
-        <p className="subtitle">Tudo o que a equipe precisa saber sobre quem você cuida.</p>
+        <p className="subtitle">O que a família e a equipe precisam saber, numa página só.</p>
       </div>
       <SeletorIdoso idosos={idosos} idosoAtualId={idosoAtual.id} onTrocar={onTrocarIdoso} />
     </div>

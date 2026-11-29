@@ -238,3 +238,23 @@ test('validações', async () => {
   const res = await fetch(base + '/idosos/ido-1/chamados', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{' });
   assert.equal(res.status, 400);
 });
+
+test('o que é marcado direto na agenda aparece no dia do Início', async () => {
+  await repo.inserir('eventosAgenda', {
+    idosoId: 'ido-1', tipo: 'anotacao', data: '2026-10-27', horario: '21:10', titulo: 'Dormiu mal', subtitulo: 'Acordou às 3 h',
+    status: 'confirmado', recorrencia: null, origem: null, criadoPor: 'usr-1',
+  });
+  await repo.inserir('eventosAgenda', {
+    idosoId: 'ido-1', tipo: 'exame', data: '2026-10-20', horario: '07:30', titulo: 'Exame de sangue', subtitulo: '',
+    status: 'confirmado', recorrencia: { frequencia: 'semanal', diasSemana: ['ter'] }, origem: null,
+  });
+  const dia = (await api('GET', DIA)).corpo;
+  const nota = dia.anotacoes.find((n) => n.texto === 'Dormiu mal: Acordou às 3 h');
+  assert.equal(nota.hora, '21:10');
+  assert.equal(nota.daAgenda, true);
+  const exame = dia.itens.find((i) => i.titulo === 'Exame de sangue');
+  assert.equal(exame.tipo, 'consulta');
+  assert.equal((await api('PATCH', DIA + '/itens/' + exame.itemId, { status: 'feito' })).status, 200);
+  /* em outro dia, não aparece */
+  assert.equal((await api('GET', '/idosos/ido-1/dias/2026-10-28')).corpo.anotacoes.some((n) => n.daAgenda), false);
+});

@@ -1,0 +1,451 @@
+/* =====================================================
+   Perfil do idoso: ficha de cuidado (components/perfil/Ficha.jsx)
+   Carteirinha no topo (o que importa numa emergência) e duas folhas com seções.
+   Tokens: Codigo/design-system/acessamob.css
+   ===================================================== */
+
+.ficha {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-4);
+}
+
+/* ---------- carteirinha ---------- */
+
+.carteirinha {
+  overflow: hidden;
+  border-radius: var(--r-xl);
+  background: var(--mata-800);
+  color: var(--sobre-escuro);
+}
+
+.carteirinha-topo {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--e-4);
+  padding: var(--e-5);
+}
+
+.carteirinha-retrato {
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+  background: var(--folha-clara);
+  color: var(--mata-800);
+  font-family: var(--fonte-titulo);
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.carteirinha-nome h2 {
+  color: #ffffff;
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.carteirinha-nome p {
+  margin-top: var(--e-1);
+  color: var(--sobre-escuro-2);
+}
+
+.carteirinha-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: var(--e-2);
+}
+
+.carteirinha-acoes .btn {
+  flex: 1 1 12rem;
+}
+
+/* botão de contorno sobre o fundo escuro */
+.btn-escuro-contorno {
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  background: transparent;
+  color: #ffffff;
+}
+
+.btn-escuro-contorno:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* os quatro fatos: faixa de baixo, separados por linhas finas */
+.carteirinha-fatos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.fato {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-1);
+  padding: var(--e-3) var(--e-5);
+  background: var(--mata-800);
+}
+
+.fato dt {
+  color: var(--sobre-escuro-2);
+  font-size: var(--t-sm);
+}
+
+.fato dd {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  margin: 0;
+  color: #ffffff;
+  font-family: var(--fonte-titulo);
+  font-size: var(--t-md);
+  font-weight: 700;
+}
+
+/* alergia registrada: a célula inteira chama a atenção */
+.fato--alerta {
+  background: var(--vermelho);
+}
+
+.fato--alerta dt {
+  color: #ffffff;
+}
+
+/* lista longa de alergias quebra em linhas: o ícone fica no topo */
+.fato--alerta dd {
+  align-items: flex-start;
+}
+
+.fato--alerta dd .icon {
+  margin-top: 0.15em;
+}
+
+/* ---------- escala de mobilidade (3 pontos) ---------- */
+
+.escala {
+  display: inline-flex;
+  flex: none;
+  gap: 4px;
+}
+
+.escala-ponto {
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--acao);
+  border-radius: 50%;
+}
+
+.escala-ponto--cheio {
+  background: var(--acao);
+}
+
+.escala--clara .escala-ponto {
+  border-color: var(--folha-clara);
+}
+
+.escala--clara .escala-ponto--cheio {
+  background: var(--folha-clara);
+}
+
+/* ---------- folhas ---------- */
+
+.ficha-folhas {
+  display: grid;
+  align-items: start;
+  gap: var(--e-4);
+}
+
+.folha {
+  border: 1px solid var(--linha);
+  border-radius: var(--r-lg);
+  background: var(--superficie);
+}
+
+.folha-secao {
+  padding: var(--e-4) var(--e-5);
+}
+
+.folha-secao + .folha-secao {
+  border-top: 1px solid var(--linha);
+}
+
+.folha-secao h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  margin-bottom: var(--e-3);
+  font-size: var(--t-md);
+}
+
+.folha-secao h3 .icon {
+  color: var(--acao);
+}
+
+.folha-secao h3 span {
+  flex: 1;
+}
+
+.folha-secao h3 small {
+  color: var(--tinta-3);
+  font-family: var(--fonte);
+  font-size: var(--t-sm);
+  font-weight: 500;
+}
+
+.folha-vazio {
+  color: var(--tinta-3);
+}
+
+.folha-texto {
+  color: var(--tinta-2);
+  line-height: 1.55;
+  max-width: 62ch;
+}
+
+.folha-rotulo {
+  margin: var(--e-3) 0 var(--e-2);
+  color: var(--tinta-2);
+  font-size: var(--t-sm);
+  font-weight: 600;
+}
+
+.folha-recado {
+  margin-top: var(--e-3);
+  padding: var(--e-3) var(--e-4);
+  border-radius: var(--r-md);
+  background: var(--tom-areia);
+  color: var(--tinta);
+  line-height: 1.5;
+}
+
+/* horário à esquerda, como numa folha de plantão */
+.horarios {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.horarios li {
+  display: grid;
+  grid-template-columns: 3.75rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--e-3);
+  padding: var(--e-2) 0;
+}
+
+.horarios li + li {
+  border-top: 1px dashed var(--linha);
+}
+
+.horarios time {
+  color: var(--acao);
+  font-family: var(--fonte-titulo);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.horarios span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--e-2);
+}
+
+.horarios small {
+  color: var(--tinta-3);
+}
+
+.ficha-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ficha-chip {
+  padding: 0.35rem 0.8rem;
+  border-radius: var(--r-pilula);
+  background: var(--tom-menta);
+  color: var(--tinta);
+  font-weight: 600;
+}
+
+.ficha-chip--ajuda {
+  background: var(--ambar-claro);
+  color: var(--ambar);
+}
+
+.mobilidade-nivel {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+  margin-bottom: var(--e-2);
+  font-size: var(--t-md);
+}
+
+/* pessoas: contatos e equipe */
+.pessoas {
+  display: grid;
+  gap: var(--e-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pessoas li {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+}
+
+.pessoa-inicial {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--tom-areia);
+  color: var(--tinta);
+  font-size: var(--t-sm);
+  font-weight: 700;
+}
+
+.pessoa-inicial--equipe {
+  background: var(--tom-menta);
+}
+
+.pessoa-texto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pessoa-texto strong {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e-2);
+}
+
+.pessoa-texto em {
+  padding: 0.1rem 0.55rem;
+  border-radius: var(--r-pilula);
+  background: var(--verde-claro);
+  color: var(--verde);
+  font-size: var(--t-xs);
+  font-style: normal;
+  font-weight: 700;
+}
+
+.pessoa-texto small {
+  color: var(--tinta-3);
+}
+
+.pessoa-ligar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--acao);
+  color: #ffffff;
+}
+
+.pessoa-ligar:hover {
+  background: var(--acao-forte);
+}
+
+/* dados pessoais: rótulo e valor lado a lado */
+.dados {
+  display: grid;
+  margin: 0;
+}
+
+.dados > div {
+  display: grid;
+  grid-template-columns: minmax(7rem, 35%) minmax(0, 1fr);
+  gap: var(--e-3);
+  padding: var(--e-2) 0;
+}
+
+.dados > div + div {
+  border-top: 1px dashed var(--linha);
+}
+
+.dados dt {
+  color: var(--tinta-3);
+}
+
+.dados dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.dados .dados-vazio {
+  color: var(--tinta-3);
+  font-weight: 400;
+}
+
+/* ---------- telas maiores ---------- */
+
+@container palco (min-width: 46rem) {
+  .carteirinha-topo {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding: var(--e-6);
+  }
+
+  .carteirinha-retrato {
+    width: 5.5rem;
+    height: 5.5rem;
+    font-size: 1.85rem;
+  }
+
+  .carteirinha-acoes {
+    flex-direction: column;
+    grid-column: auto;
+  }
+
+  .carteirinha-acoes .btn {
+    flex: none;
+  }
+
+  .carteirinha-fatos {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .fato {
+    padding: var(--e-4) var(--e-6);
+  }
+}
+
+@container palco (min-width: 58rem) {
+  .ficha-folhas {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+/* alto contraste: bordas visíveis em vez de linhas claras */
+.alto-contraste .folha,
+.alto-contraste .carteirinha {
+  border: 2px solid var(--tinta);
+}
+
+.alto-contraste .carteirinha-fatos,
+.alto-contraste .carteirinha-fatos .fato {
+  background: var(--mata-800);
+}
+
+.alto-contraste .fato--alerta {
+  background: var(--vermelho);
+}

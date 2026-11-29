@@ -12,7 +12,7 @@ export const PERFIL_PADRAO = 'idoso';
 const TELAS = {
   idoso: ['inicio', 'agenda', 'medicamentos', 'linha-do-tempo', 'perfis', 'cuidadores', 'vincular'],
   cliente: ['inicio', 'agenda', 'medicamentos', 'cadastro-medicamentos', 'tarefas', 'linha-do-tempo', 'perfis', 'cuidadores', 'vincular'],
-  cuidador: ['inicio', 'agenda', 'medicamentos', 'tarefas', 'linha-do-tempo', 'perfis', 'vincular'],
+  cuidador: ['inicio', 'agenda', 'medicamentos', 'cadastro-medicamentos', 'tarefas', 'linha-do-tempo', 'perfis', 'vincular'],
 };
 
 /* ações dentro das telas */
@@ -36,7 +36,7 @@ const ACOES = {
   cuidador: [
     /* agenda.anotar: marca remédios e anotações e edita o que ele mesmo marcou */
     'agenda.concluir', 'agenda.anotar',
-    'medicamentos.registrar',
+    'medicamentos.registrar', 'medicamentos.cadastrar',
     'tarefas.mudarStatus', 'tarefas.compras',
     'inicio.concluir', 'inicio.anotar', 'inicio.ajuda',
     'linha.marcarVisto', 'linha.plantao',
