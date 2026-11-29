@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { FREQUENCIAS, horariosPadrao, validar } from '../utils/medicamentos.js';
+import { DIAS_SEMANA, FREQUENCIAS, TODOS_OS_DIAS, horariosPadrao, validar } from '../utils/medicamentos.js';
 
 const formasMedicamento = ['Comprimido', 'Cápsula', 'Gotas', 'Xarope', 'Injeção', 'Pomada', 'Outro'];
 const viasMedicamento = ['Oral', 'Sublingual', 'Tópica', 'Injetável', 'Inalatória'];
@@ -13,6 +13,7 @@ const VAZIO = {
   categoria: '',
   observacoes: '',
   horarios: horariosPadrao(1),
+  diasSemana: TODOS_OS_DIAS,
 };
 
 /* formulário de cadastro; com "editando" preenchido, vira o formulário de edição */
@@ -23,7 +24,9 @@ export default function FormMedicamento({ idoso, categorias, editando, aoSalvar,
 
   useEffect(() => {
     setErros({});
-    setMed(editando ? { ...VAZIO, ...editando, horarios: editando.horarios.slice() } : { ...VAZIO, horarios: horariosPadrao(1) });
+    setMed(editando
+      ? { ...VAZIO, ...editando, horarios: editando.horarios.slice(), diasSemana: editando.diasSemana?.length ? editando.diasSemana : TODOS_OS_DIAS }
+      : { ...VAZIO, horarios: horariosPadrao(1) });
   }, [editando]);
 
   function alterar(campo, valor) {
@@ -34,6 +37,13 @@ export default function FormMedicamento({ idoso, categorias, editando, aoSalvar,
   function alterarFrequencia(valor) {
     setMed((m) => ({ ...m, frequencia: valor, horarios: horariosPadrao(valor) }));
     setErros((e) => ({ ...e, horarios: undefined }));
+  }
+
+  /* liga e desliga um dia; "Todos os dias" marca os sete */
+  function alternarDia(dia) {
+    const dias = med.diasSemana.includes(dia) ? med.diasSemana.filter((d) => d !== dia) : [...med.diasSemana, dia];
+    alterar('diasSemana', TODOS_OS_DIAS.filter((d) => dias.includes(d)));
+    setErros((e) => ({ ...e, diasSemana: undefined }));
   }
 
   function alterarHorario(indice, valor) {
@@ -59,6 +69,7 @@ export default function FormMedicamento({ idoso, categorias, editando, aoSalvar,
       via: med.via,
       frequencia: med.frequencia,
       horarios: med.horarios.slice().sort(),
+      diasSemana: med.diasSemana,
       categoria: med.categoria.trim(),
       observacoes: med.observacoes.trim(),
     };
@@ -165,6 +176,23 @@ export default function FormMedicamento({ idoso, categorias, editando, aoSalvar,
             ))}
           </div>
           {erros.horarios && <span className="campo-erro">{erros.horarios}</span>}
+        </fieldset>
+
+        <fieldset className="campo campo-dias">
+          <legend>Em quais dias?</legend>
+          <div className="dias-semana">
+            <button type="button" className="dia-todos" aria-pressed={med.diasSemana.length === 7}
+              onClick={() => alterar('diasSemana', TODOS_OS_DIAS)}>
+              Todos os dias
+            </button>
+            {DIAS_SEMANA.map((d) => (
+              <button key={d.id} type="button" aria-pressed={med.diasSemana.includes(d.id)}
+                aria-label={d.nome} title={d.nome} onClick={() => alternarDia(d.id)}>
+                {d.curto}
+              </button>
+            ))}
+          </div>
+          {erros.diasSemana && <span className="campo-erro">{erros.diasSemana}</span>}
         </fieldset>
 
         <label className="campo campo-obs">

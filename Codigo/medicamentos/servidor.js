@@ -51,11 +51,21 @@ async function lerDados() {
     return JSON.parse(await readFile(arquivo, 'utf8'));
 }
 
+const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'];
+
+/* o remédio vale nesta data? (dias da semana e, se veio da agenda para um dia só, início e fim) */
+function valeNoDia(medicamento, data) {
+    if (medicamento.dataInicio && data < medicamento.dataInicio) return false;
+    if (medicamento.dataFim && data > medicamento.dataFim) return false;
+    const dias = medicamento.diasSemana;
+    return !dias?.length || dias.includes(DIAS[new Date(data + 'T12:00:00Z').getUTCDay()]);
+}
+
 function montarDoses(dados, idosoId, data) {
     const doses = [];
 
     for (const medicamento of dados.medicamentos) {
-        if (medicamento.idosoId !== idosoId || !medicamento.ativo) {
+        if (medicamento.idosoId !== idosoId || !medicamento.ativo || !valeNoDia(medicamento, data)) {
             continue;
         }
 

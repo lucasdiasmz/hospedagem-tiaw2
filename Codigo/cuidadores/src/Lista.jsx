@@ -4,7 +4,8 @@ import Dialogo from '@ds/Dialogo.jsx';
 import { Estado, PaginaTopo } from '@ds/Componentes.jsx';
 import { IconeBusca, IconeEscudo, IconeEstrela, IconeFiltro, IconeLocal, SetaDireita } from '@ds/Icones.jsx';
 import { listarCuidadores } from './api.js';
-import { DIAS, DIAS_CURTOS, EXPERIENCIAS, ORDEM_EXPERIENCIA, SERVICOS, dinheiro, iniciais, normalizar, nota } from './textos.js';
+import Retrato from '@ds/Retrato.jsx';
+import { DIAS, DIAS_CURTOS, EXPERIENCIAS, ORDEM_EXPERIENCIA, SERVICOS, dinheiro, normalizar, nota } from './textos.js';
 
 const ORDENS = [
     { id: 'avaliacao', rotulo: 'Melhor avaliados' },
@@ -25,7 +26,7 @@ function CartaoCuidador({ c }) {
     return (
         <li>
             <a className="cuidador" href={'./perfil.html?id=' + encodeURIComponent(c.id)}>
-                <span className="cuidador-foto" aria-hidden="true">{iniciais(c.nome)}</span>
+                <Retrato className="cuidador-foto" nome={c.nome} foto={c.fotoConta} />
                 <span className="cuidador-corpo">
                     <span className="cuidador-nome">
                         <strong>{c.nome}</strong>

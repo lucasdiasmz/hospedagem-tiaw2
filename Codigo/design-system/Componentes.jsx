@@ -64,14 +64,18 @@ function minutos(hora) {
    então a régua é decorativa para leitores de tela.
    itens: [{ id, hora: 'HH:MM', titulo, tipo, status: 'feito' | 'recusou' | 'atrasado' | null }] */
 export function ReguaDoDia({ itens = [], agora, claro = false }) {
-  const valores = itens.map((i) => minutos(i.hora));
+  const agoraMin = agora ? minutos(agora) : null;
+  /* a faixa inclui o agora: de madrugada ou à noite o indicador continua à vista */
+  const valores = [...itens.map((i) => minutos(i.hora)), ...(agoraMin !== null ? [agoraMin] : [])];
   const inicio = Math.min(6 * 60, ...valores.map((v) => Math.floor(v / 60) * 60));
   const fim = Math.max(22 * 60, ...valores.map((v) => Math.ceil((v + 1) / 60) * 60));
   const total = fim - inicio;
   const pos = (v) => ((v - inicio) / total) * 100 + '%';
   const marcas = [];
   for (let h = Math.ceil(inicio / 60); h * 60 <= fim; h += 3) marcas.push(h);
-  const agoraMin = agora ? minutos(agora) : null;
+  /* o rótulo do agora não sai da régua nas pontas */
+  const ladoAgora = agoraMin === null ? '' : (agoraMin - inicio) / total < 0.1 ? ' regua-agora--inicio'
+    : (agoraMin - inicio) / total > 0.9 ? ' regua-agora--fim' : '';
 
   return (
     <div className={'regua' + (claro ? ' regua--clara' : '')} aria-hidden="true">
@@ -88,7 +92,7 @@ export function ReguaDoDia({ itens = [], agora, claro = false }) {
           />
         ))}
         {agoraMin !== null && agoraMin >= inicio && agoraMin <= fim && (
-          <span className="regua-agora" style={{ left: pos(agoraMin) }}><span>{agora}</span></span>
+          <span className={'regua-agora' + ladoAgora} style={{ left: pos(agoraMin) }}><span>Agora {agora}</span></span>
         )}
       </div>
       <div className="regua-horas">

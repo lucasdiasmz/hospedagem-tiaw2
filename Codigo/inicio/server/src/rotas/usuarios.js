@@ -48,10 +48,11 @@ export function rotasUsuarios(repo) {
     res.status(204).end();
   });
 
-  /* a foto de alguém: só a própria ou de quem está na mesma rede de apoio */
+  /* a foto de alguém: a própria, a de um cuidador (perfil profissional, aparece na busca de
+     Cuidadores) ou a de quem está na mesma rede de apoio */
   r.get('/:usuarioId/foto', async (req, res) => {
     const alvo = req.params.usuarioId;
-    let pode = alvo === req.usuario.id;
+    let pode = alvo === req.usuario.id || (await repo.buscar('usuarios', alvo))?.tipo === 'cuidador';
     if (!pode) {
       for (const idoso of await idososDoUsuario(repo, req.usuario)) {
         if ((await membrosDaRede(repo, idoso)).some((m) => m.id === alvo)) {

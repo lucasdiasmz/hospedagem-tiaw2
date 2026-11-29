@@ -38,7 +38,7 @@ function erroDeValidacao(e, res, next) {
   return next(e);
 }
 
-const EDITAVEIS = ['nome', 'dosagem', 'forma', 'via', 'frequencia', 'horarios', 'categoria', 'observacoes'];
+const EDITAVEIS = ['nome', 'dosagem', 'forma', 'via', 'frequencia', 'horarios', 'diasSemana', 'categoria', 'observacoes'];
 
 /* GET /medicamentos?idosoId=ido-1 (sem idosoId: os de todos os idosos da pessoa) */
 rotas.get('/', async (req, res, next) => {

@@ -157,7 +157,15 @@ test('meu perfil: cuidador muda nome, telefone e foto; a rede vê a foto, um est
 
   const ver = (cookie) => fetch(`${base}/usuarios/${eu.id}/foto`, { headers: { Cookie: cookie } }).then((r) => r.status);
   assert.equal(await ver(i.cookie), 200, 'o idoso da rede vê');
-  assert.equal(await ver(estranho.cookie), 404, 'quem é de fora não vê');
+  assert.equal(await ver(estranho.cookie), 200, 'a foto do cuidador aparece na busca de Cuidadores');
+
+  /* a foto de um familiar só a rede vê */
+  const f = await novoFamiliar('familia2@exemplo.com', { convite: await codigoDe(i.cookie) });
+  await api('PUT', '/usuarios/eu/foto', { foto: png }, f.cookie);
+  const fid = (await api('GET', '/usuarios/eu', undefined, f.cookie)).corpo.id;
+  const verFamiliar = (cookie) => fetch(`${base}/usuarios/${fid}/foto`, { headers: { Cookie: cookie } }).then((r) => r.status);
+  assert.equal(await verFamiliar(c.cookie), 200, 'o cuidador da mesma rede vê');
+  assert.equal(await verFamiliar(estranho.cookie), 404, 'quem é de fora não vê');
   const [idoso] = (await api('GET', '/idosos', undefined, i.cookie)).corpo;
   const rede = (await api('GET', `/idosos/${idoso.id}/rede`, undefined, i.cookie)).corpo;
   assert.equal(rede.find((m) => m.id === eu.id).foto.fotoEm, salva.corpo.fotoEm);

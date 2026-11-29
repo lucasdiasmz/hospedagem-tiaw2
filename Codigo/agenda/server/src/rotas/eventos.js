@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { exigirPapel } from '../../../../auth/express.js';
+import { atualizarRemedio, criarRemedio, pausarRemedio } from '../servicos/remedioDaAgenda.js';
 import {
   DIAS_SEMANA, ErroHttp, validarBooleano, validarCorpo, validarData, validarHora,
   validarLista, validarOpcao, validarTexto, validarTextoOpcional,
@@ -76,8 +77,10 @@ export function rotasEventos(repo) {
   r.post('/', exigirPapel(['cliente', 'cuidador']), async (req, res) => {
     const dados = validarCorpo(req.body || {}, regras(await repo.buscarCatalogos()));
     conferirTipoDoCuidador(req, dados.tipo);
+    /* "Medicamento" na agenda vira um remédio em Medicamentos (servicos/remedioDaAgenda.js) */
+    const remedio = dados.tipo === 'medicamento' ? await criarRemedio(repo, req.idoso.id, dados, req.usuario.id) : null;
     const evento = await repo.inserir('eventosAgenda', {
-      idosoId: req.idoso.id, ...dados, origem: null, criadoPor: req.usuario.id,
+      idosoId: req.idoso.id, ...dados, origem: remedio ? { colecao: 'medicamentos', id: remedio.id } : null, criadoPor: req.usuario.id,
     });
     res.status(201).json(evento);
   });
@@ -92,7 +95,9 @@ export function rotasEventos(repo) {
         throw new ErroHttp(403, 'Só o familiar pode editar o compromisso');
       }
     }
-    res.json(await repo.atualizar('eventosAgenda', req.params.id, mudanca));
+    const atualizado = await repo.atualizar('eventosAgenda', req.params.id, mudanca);
+    await atualizarRemedio(repo, atualizado);
+    res.json(atualizado);
   });
 
   r.delete('/:id', exigirPapel(['cliente', 'cuidador']), async (req, res) => {
@@ -101,6 +106,7 @@ export function rotasEventos(repo) {
       throw new ErroHttp(403, 'O cuidador só apaga o que ele mesmo marcou');
     }
     await repo.remover('eventosAgenda', req.params.id);
+    await pausarRemedio(repo, evento);
     res.status(204).end();
   });
 

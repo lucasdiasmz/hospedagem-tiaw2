@@ -39,7 +39,7 @@ function comId({ _id, ...resto }) {
 async function lerDados() {
     if (banco) {
         const [usuarios, cuidadores, avaliacoes, clientes, idosos] = await Promise.all([
-            banco.collection('usuarios').find({}, { projection: { _id: 1, id: 1, nome: 1 } }).toArray(),
+            banco.collection('usuarios').find({}, { projection: { _id: 1, id: 1, nome: 1, fotoEm: 1 } }).toArray(),
             banco.collection('cuidadores').find({}).toArray(),
             banco.collection('avaliacoes').find({}).toArray(),
             banco.collection('clientes').find({}, { projection: { _id: 1, id: 1, usuarioId: 1 } }).toArray(),
@@ -91,6 +91,8 @@ function montarResumo(cuidador, dados) {
         id: cuidador.id,
         nome: usuario.nome,
         foto: cuidador.foto || '',
+        /* foto da conta (Meu perfil), servida pela API do início: { usuarioId, fotoEm } */
+        fotoConta: usuario.fotoEm ? { usuarioId: usuario.id, fotoEm: usuario.fotoEm } : null,
         experiencia: cuidador.experiencia || '',
         servicos: cuidador.servicos || [],
         bairro: cuidador.localizacao?.bairro || '',

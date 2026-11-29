@@ -38,7 +38,8 @@ const ACOES = {
     'agenda.concluir', 'agenda.anotar',
     'medicamentos.registrar', 'medicamentos.cadastrar',
     'tarefas.mudarStatus', 'tarefas.compras',
-    'inicio.concluir', 'inicio.anotar', 'inicio.ajuda',
+    /* o cuidador não chama ajuda pela tela: ele é quem atende */
+    'inicio.concluir', 'inicio.anotar',
     'linha.marcarVisto', 'linha.plantao',
   ],
 };

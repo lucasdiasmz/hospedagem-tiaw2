@@ -1,4 +1,5 @@
 import { IconeLapis } from '@ds/Icones.jsx';
+import { descreverDias } from '../utils/medicamentos.js';
 
 function Item({ m, editandoId, aoEditar, aoAlternar }) {
   return (
@@ -9,6 +10,7 @@ function Item({ m, editandoId, aoEditar, aoAlternar }) {
       <div className="item-texto">
         <strong>{m.nome} <span className="dose">{m.dosagem}</span></strong>
         <small>{m.forma} · {m.via}{m.categoria && ' · ' + m.categoria}</small>
+        <small className="dias">{descreverDias(m.diasSemana)}</small>
         {m.observacoes && <small className="obs">{m.observacoes}</small>}
       </div>
       <div className="item-acoes">

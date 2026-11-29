@@ -251,7 +251,7 @@ export default function App() {
           rede={rede}
           euId={cuidados.usuario?.id}
           idosoLogado={perfil === 'idoso'}
-          aoAbrirAjuda={() => setSosAberto(true)}
+          aoAbrirAjuda={pode('inicio.ajuda') ? () => setSosAberto(true) : null}
           aoAbrirNota={pode('inicio.anotar') ? () => setNotaAberta(true) : null}
           aoConvidar={pode('rede.convidar') ? () => setConviteAberto(true) : null}
           aoVerRede={() => setRedeAberta(true)}

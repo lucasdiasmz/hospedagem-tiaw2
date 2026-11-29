@@ -2009,6 +2009,39 @@ select.entrada {
   color: #fff;
 }
 
+/* perto das pontas, o rótulo "Agora" encosta para dentro da régua */
+.regua-agora--inicio span {
+  left: 0;
+  transform: translate(-4px, -2px);
+}
+
+.regua-agora--fim span {
+  right: 0;
+  left: auto;
+  transform: translate(4px, -2px);
+}
+
+/* o agora pulsa de leve, para o olho achar onde o dia está */
+@media (prefers-reduced-motion: no-preference) {
+  .regua-agora::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 50%;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--regua-agora);
+    transform: translate(-50%, 0);
+    animation: regua-agora-pulso 2.4s ease-out infinite;
+  }
+
+  @keyframes regua-agora-pulso {
+    0% { opacity: 0.5; transform: translate(-50%, 0) scale(0.6); }
+    100% { opacity: 0; transform: translate(-50%, 0) scale(2.2); }
+  }
+}
+
 .regua-horas {
   position: relative;
   height: 1.25rem;

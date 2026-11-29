@@ -5,7 +5,8 @@ import Toast from '@ds/Toast.jsx';
 import { Estado } from '@ds/Componentes.jsx';
 import { IconeAgenda, IconeCheck, IconeEscudo, IconeEstrela, IconeFechar, IconeLocal, IconeRelogio, IconeTelefone, IconeVoltar } from '@ds/Icones.jsx';
 import { avaliar, buscarPerfil, listarIdosos, solicitar } from './api.js';
-import { DIAS, EXPERIENCIAS, SERVICOS, dinheiro, iniciais, nota } from './textos.js';
+import Retrato from '@ds/Retrato.jsx';
+import { DIAS, EXPERIENCIAS, SERVICOS, dinheiro, nota } from './textos.js';
 
 const SECOES = [
     { id: 'sobre', rotulo: 'Sobre' },
@@ -244,7 +245,7 @@ export default function Perfil({ id }) {
                     <header className="perfil-topo rolavel">
                         {voltar}
                         <div className="perfil-cartao sobre-escuro">
-                            <span className="perfil-foto" aria-hidden="true">{iniciais(perfil.nome)}</span>
+                            <Retrato className="perfil-foto" nome={perfil.nome} foto={perfil.fotoConta} />
                             <div className="perfil-identidade">
                                 <h1>{perfil.nome}</h1>
                                 <p className="perfil-nota">

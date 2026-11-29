@@ -31,7 +31,11 @@ export async function montarDia(repo, idosoId, data) {
 
   const previstos = [];
 
-  medicamentos.forEach((m) => {
+  /* dias da semana do remédio e, se veio da agenda para um dia só, início e fim */
+  const valeHoje = (m) => (!m.dataInicio || data >= m.dataInicio) && (!m.dataFim || data <= m.dataFim)
+    && (!m.diasSemana?.length || m.diasSemana.includes(semana));
+
+  medicamentos.filter(valeHoje).forEach((m) => {
     m.horarios.forEach((h) => previstos.push({
       tipo: 'medicamento', itemId: m.id, horarioPrevisto: h,
       titulo: m.nome + ' ' + m.dosagem, detalhe: m.categoria || 'Medicação',

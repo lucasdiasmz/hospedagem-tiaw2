@@ -219,3 +219,27 @@ test('cuidador marca remédios e anotações, e mexe só no que marcou', async (
   assert.equal((await api('DELETE', caminho, undefined, 'usr-1')).status, 204);
   assert.equal((await api('DELETE', '/idosos/ido-1/eventos/' + remedio.corpo.id, undefined, 'usr-4')).status, 204);
 });
+
+test('medicamento marcado na agenda vira remédio em Medicamentos', async () => {
+  const antes = (await repo.listar('medicamentos', { idosoId: 'ido-1' })).length;
+  const criado = await api('POST', '/idosos/ido-1/eventos', {
+    ...NOVO, tipo: 'medicamento', titulo: 'Vitamina D', subtitulo: '2 gotas',
+    horario: '09:00', recorrencia: { frequencia: 'semanal', diasSemana: ['seg', 'qui'] },
+  }, 'usr-1');
+  assert.equal(criado.status, 201);
+  assert.equal(criado.corpo.origem.colecao, 'medicamentos');
+  const remedio = await repo.buscar('medicamentos', criado.corpo.origem.id);
+  assert.equal((await repo.listar('medicamentos', { idosoId: 'ido-1' })).length, antes + 1);
+  assert.deepEqual([remedio.nome, remedio.dosagem, remedio.horarios, remedio.diasSemana, remedio.ativo],
+    ['Vitamina D', '2 gotas', ['09:00'], ['seg', 'qui'], true]);
+
+  /* editar o evento atualiza o remédio; apagar, pausa */
+  await api('PATCH', '/idosos/ido-1/eventos/' + criado.corpo.id, { horario: '10:30' }, 'usr-1');
+  assert.deepEqual((await repo.buscar('medicamentos', remedio.id)).horarios, ['10:30']);
+  assert.equal((await api('DELETE', '/idosos/ido-1/eventos/' + criado.corpo.id, undefined, 'usr-1')).status, 204);
+  assert.equal((await repo.buscar('medicamentos', remedio.id)).ativo, false);
+
+  /* outros tipos não criam remédio */
+  const consulta = await api('POST', '/idosos/ido-1/eventos', NOVO);
+  assert.equal(consulta.corpo.origem, null);
+});

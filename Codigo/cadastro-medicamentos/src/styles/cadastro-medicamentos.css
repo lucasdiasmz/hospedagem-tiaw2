@@ -337,3 +337,42 @@ fieldset.campo {
     flex: 0 1 auto;
   }
 }
+
+/* ===== Em quais dias? (de segunda a domingo; "Todos os dias" marca os sete) ===== */
+.form-campos > .campo-dias {
+  grid-column: 1 / -1;
+}
+
+.dias-semana {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-2);
+}
+
+.dias-semana button {
+  min-width: 3.25rem;
+  min-height: 2.75rem;
+  padding: 0 var(--e-3);
+  border: 1.5px solid var(--linha-forte);
+  border-radius: var(--r-pilula);
+  background: var(--superficie);
+  color: var(--tinta);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dias-semana button[aria-pressed='true'] {
+  border-color: var(--selecao);
+  background: var(--selecao);
+  color: var(--sobre-selecao);
+}
+
+.dias-semana .dia-todos {
+  padding: 0 var(--e-4);
+}
+
+.item-texto .dias {
+  color: var(--acao);
+  font-weight: 600;
+}

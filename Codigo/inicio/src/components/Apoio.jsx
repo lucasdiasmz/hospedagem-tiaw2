@@ -41,8 +41,10 @@ export default function Apoio({ contato, simples, idoso, rede = [], euId, idosoL
   return (
     <aside className={'apoio' + (simples ? ' apoio--simples' : '')} aria-label="Ajuda e atalhos">
       <div className="apoio-grupo">
-        <Atalho Icone={IconeSos} classe="apoio-atalho--ajuda" titulo="Chamar ajuda"
-          detalhe={nome && !simples ? 'Avisa a rede de ' + nome : 'Avisa a sua rede de apoio'} aoClicar={aoAbrirAjuda} />
+        {aoAbrirAjuda && (
+          <Atalho Icone={IconeSos} classe="apoio-atalho--ajuda" titulo="Chamar ajuda"
+            detalhe={nome && !simples ? 'Avisa a rede de ' + nome : 'Avisa a sua rede de apoio'} aoClicar={aoAbrirAjuda} />
+        )}
         {contato && (
           <Atalho Icone={IconeTelefone} titulo={'Ligar para ' + contato.nome.split(' ')[0]}
             detalhe={contato.parentesco || contato.telefone} href={'tel:' + contato.telefone.replace(/\D/g, '')} />
