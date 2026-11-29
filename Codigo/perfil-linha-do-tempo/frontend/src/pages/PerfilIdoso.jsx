@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import PerfilHeader from "../components/perfil/PerfilHeader.jsx";
 import { Carteirinha, FolhaDia, FolhaSaude } from "../components/perfil/Ficha.jsx";
+import FormDados from "../components/perfil/FormDados.jsx";
 import ModalEditarPerfil from "../components/perfil/ModalEditarPerfil.jsx";
 import Toast from "../components/Toast.jsx";
 import { EstadoCarregando, EstadoErro, EstadoVazio } from "../components/Estado.jsx";
@@ -20,6 +21,8 @@ function PerfilIdoso() {
   const [toast, setToast] = useState(null);
   /* versão da foto de cada idoso (id do banco principal → fotoEm), da API do início */
   const [fotos, setFotos] = useState({});
+  /* "ficha" (o que todos veem) ou "dados" (preencher sobre, contatos e dados pessoais) */
+  const [aba, setAba] = useState("ficha");
 
   useEffect(function () {
     buscarIdosos()
@@ -131,6 +134,20 @@ function PerfilIdoso() {
     }
   }
 
+  /* o familiar e o próprio idoso preenchem os dados; o cuidador só consulta */
+  const podePreencher = pode("perfil.editar") || proprio;
+
+  async function handleSalvarDados(dados) {
+    const salvo = await atualizarIdoso(idosoAtual.id, dados);
+    setIdosos(function (anteriores) {
+      return anteriores.map(function (idoso) {
+        return idoso.id === salvo.id ? salvo : idoso;
+      });
+    });
+    setAba("ficha");
+    setToast({ texto: "Dados salvos. A família e o cuidador já veem as mudanças.", id: Date.now() });
+  }
+
   let modal = null;
   if (modalAberto) {
     modal = (
@@ -155,10 +172,28 @@ function PerfilIdoso() {
             setModalAberto(true);
           } : null}
         />
-        <div className="ficha-folhas">
-          <FolhaSaude idoso={idosoAtual} />
-          <FolhaDia idoso={idosoAtual} />
-        </div>
+        {podePreencher && (
+          <div className="segmentado ficha-abas" role="tablist" aria-label="Perfil">
+            <button type="button" role="tab" aria-selected={aba === "ficha"} onClick={function () {
+              setAba("ficha");
+            }}>
+              Ficha
+            </button>
+            <button type="button" role="tab" aria-selected={aba === "dados"} onClick={function () {
+              setAba("dados");
+            }}>
+              {proprio ? "Meus dados" : "Preencher dados"}
+            </button>
+          </div>
+        )}
+        {aba === "dados" && podePreencher ? (
+          <FormDados key={idosoAtual.id} idoso={idosoAtual} proprio={proprio} onSalvar={handleSalvarDados} />
+        ) : (
+          <div className="ficha-folhas">
+            <FolhaSaude idoso={idosoAtual} />
+            <FolhaDia idoso={idosoAtual} />
+          </div>
+        )}
       </div>
 
       {modal}

@@ -7,6 +7,9 @@ const EDITAVEIS = [
   "mobilidade", "condicoes", "alergias", "rotina", "contatos", "sobre", "observacoes"
 ];
 
+/* o que o próprio idoso preenche na aba "Meus dados" do Perfil */
+const DO_PROPRIO_IDOSO = ["sexo", "telefone", "endereco", "planoSaude", "contatos", "sobre", "observacoes"];
+
 /* idoso de outra família responde 404, como se não existisse */
 export async function carregarIdoso(req, res, next, id) {
   try {
@@ -44,7 +47,8 @@ export async function buscarIdoso(req, res, next) {
 
 export async function atualizarIdoso(req, res, next) {
   try {
-    EDITAVEIS.forEach(function (campo) {
+    const campos = req.papel === "idoso" ? DO_PROPRIO_IDOSO : EDITAVEIS;
+    campos.forEach(function (campo) {
       if (req.body[campo] !== undefined) {
         req.idoso.set(campo, req.body[campo]);
       }

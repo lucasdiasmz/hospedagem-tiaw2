@@ -20,7 +20,8 @@ router.param("id", carregarIdoso);
 /* idosos são criados no cadastro (API do início) */
 router.get("/", listarIdosos);
 router.get("/:id", buscarIdoso);
-router.put("/:id", exigirPapel(["cliente"], "mensagem"), atualizarIdoso);
+/* o familiar edita tudo; o próprio idoso preenche os dados pessoais dele (ver atualizarIdoso) */
+router.put("/:id", exigirPapel(["cliente", "idoso"], "mensagem"), atualizarIdoso);
 
 router.get("/:id/relatos", listarRelatosDoIdoso);
 router.get("/:id/relatos/resumo-semana", resumoDaSemana);
