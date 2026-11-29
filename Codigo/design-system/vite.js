@@ -15,7 +15,9 @@ const codigo = fileURLToPath(new URL('..', import.meta.url));
 
 const DESCRICAO = 'Cuidados, remédios, agenda e rede de apoio da pessoa idosa em um só lugar.';
 
-const FONTES = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap';
+/* Bricolage Grotesque nos títulos (eixo óptico: fica mais firme quanto maior) e Atkinson Hyperlegible Next no texto,
+   feita pelo Braille Institute para quem enxerga pouco */
+const FONTES = 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400..700&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap';
 
 function cabecalhoComum() {
   const logo = readFileSync(new URL('./assets/logo-acessamob.png', import.meta.url));
@@ -34,7 +36,7 @@ function cabecalhoComum() {
         { tag: 'link', attrs: { rel: 'preconnect', href: 'https://fonts.googleapis.com' }, injectTo: 'head' },
         { tag: 'link', attrs: { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' }, injectTo: 'head' },
         { tag: 'link', attrs: { rel: 'stylesheet', href: FONTES }, injectTo: 'head' },
-        { tag: 'meta', attrs: { name: 'theme-color', content: '#f8f9f8' }, injectTo: 'head' },
+        { tag: 'meta', attrs: { name: 'theme-color', content: '#f3f6f4' }, injectTo: 'head' },
         { tag: 'link', attrs: { rel: 'icon', type: 'image/png', href: base + 'favicon.png' }, injectTo: 'head' },
         { tag: 'meta', attrs: { name: 'description', content: DESCRICAO }, injectTo: 'head' },
       ];

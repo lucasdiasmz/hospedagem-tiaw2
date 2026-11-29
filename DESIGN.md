@@ -33,20 +33,30 @@ Regras que valem em todas as telas:
 | Apoio | `--acao-suave` / `--folha-clara` / `--folha` | `#e5ece9` / `#cfe3d8` / `#6fae93` |
 | Destaque em título | `.realce` (página inicial) | `#1c7a58` |
 | Blocos suaves | `--tom-menta` `--tom-nevoa` `--tom-salvia` `--tom-areia` | `#e1eee7` `#e8eff1` `#edf2e6` `#f6f0e4` |
-| Fundo / fundo do hero / superfície | `--fundo` / `--fundo-2` / `--superficie` | `#f8f9f8` / `#f3f5f4` / `#ffffff` |
-| Texto | `--tinta` / `--tinta-2` / `--tinta-3` | `#142420` / `#40504b` / `#5a6965` |
+| Fundo / fundo do hero / superfície | `--fundo` / `--fundo-2` / `--superficie` | `#f3f6f4` / `#ebf0ed` / `#ffffff` |
+| Texto | `--tinta` / `--tinta-2` / `--tinta-3` | `#10221c` / `#3b4c46` / `#53635d` |
+| Mel (apoio quente) | `--mel` / `--mel-claro` | `#f2b440` / `#fdf1d6` |
 | Feito | `--verde` | `#12784a` |
-| Atenção, recusa | `--ambar` / `--ambar-vivo` | `#8a5300` / `#eaa33a` |
+| Atenção, recusa | `--ambar` / `--ambar-vivo` (= `--mel`) | `#8a5300` / `#f2b440` |
 | Atraso, erro, ajuda | `--vermelho` | `#bf2f27` |
 | Tipos de cuidado | `--tipo-medicamento` `--tipo-consulta` `--tipo-exame` `--tipo-visita` `--tipo-tarefa` | petróleo, azul, âmbar, verde-oliva, cinza-verde |
+
+O fundo é um tom mais escuro que a superfície, para os cartões brancos se destacarem sem sombra. O mel
+marca só o que merece o olho primeiro: o "Agora" da régua escura, as estrelas, o sol do dia e a seleção
+de texto. Nunca é botão nem aviso, e o texto sobre ele é verde-mata escuro.
 
 Alto contraste troca os tokens em `:root.alto-contraste`.
 
 ## Tipografia
 
-Plus Jakarta Sans nos títulos (600 a 800), Inter no resto; Caveat só na frase manuscrita da página
-inicial. As fontes entram por `design-system/vite.js`. Escala em rem: 13 · 15 · **17 (base)** · 19 · 22 · 28 · 34 px. Pesos 400/500/600.
-Horários e números com `font-variant-numeric: tabular-nums`. Letra maior: raiz a 118,75%;
+**Bricolage Grotesque** (`--fonte-titulo`, eixo óptico automático, 500 a 800) nos títulos, horários,
+preços e contadores; **Atkinson Hyperlegible Next** (`--fonte`, 400 a 700) no texto, desenhada pelo
+Braille Institute para quem enxerga pouco (o zero é cortado e as letras parecidas se distinguem).
+Caveat só na frase manuscrita da página inicial. As fontes entram por `design-system/vite.js`.
+Escala em rem: 13 · 15 · **17 (base)** · 19 · 22 · 30 · 38 px. O título da tela (`h1`, `--t-titulo`)
+vai de 30 px no celular a 38 px no computador, em peso 800; os outros títulos em 700.
+Todo número que se compara (horário, dia, valor, contagem) usa `--fonte-titulo` com
+`font-variant-numeric: tabular-nums`; campos de digitar continuam em Atkinson. Letra maior: raiz a 118,75%;
 textos e ícones crescem, espaços não, e os títulos crescem menos.
 
 ## Forma e espaço

@@ -212,6 +212,8 @@
 }
 
 .cuidador-preco strong {
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
   font-size: var(--t-md);
   font-variant-numeric: tabular-nums;
 }
@@ -260,8 +262,8 @@
 }
 
 .perfil-identidade h1 {
-  font-size: var(--t-xl);
-  letter-spacing: -0.02em;
+  font-size: var(--t-titulo);
+  letter-spacing: -0.03em;
 }
 
 .perfil-nota {
@@ -340,6 +342,8 @@
 }
 
 .perfil-preco strong {
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
   color: #fff;
   font-size: var(--t-xl);
   letter-spacing: -0.02em;
@@ -446,6 +450,7 @@
   font-size: 2.75rem;
   letter-spacing: -0.04em;
   line-height: 1;
+  font-family: var(--fonte-titulo);
   font-variant-numeric: tabular-nums;
 }
 
@@ -518,6 +523,7 @@
 }
 
 .horario strong {
+  font-family: var(--fonte-titulo);
   font-variant-numeric: tabular-nums;
 }
 
@@ -856,8 +862,7 @@
 .aviso-combinar {
   margin: var(--e-3) 0 0;
   padding: var(--e-3) var(--e-4);
-  border-left: 4px solid var(--verde);
-  border-radius: 0 12px 12px 0;
+  border-radius: var(--r-md);
   background: var(--verde-claro);
   color: var(--tinta);
   font-size: var(--t-sm);
@@ -1049,6 +1054,7 @@
 .ficha-horas strong {
   color: var(--tinta);
   font-size: var(--t-lg);
+  font-family: var(--fonte-titulo);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
 }
@@ -1073,6 +1079,8 @@
 }
 
 .ficha-valor strong {
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
   color: var(--tinta);
   font-size: var(--t-lg);
   font-variant-numeric: tabular-nums;
@@ -1101,6 +1109,7 @@
   font-size: 3rem;
   line-height: 1;
   letter-spacing: -0.04em;
+  font-family: var(--fonte-titulo);
   font-variant-numeric: tabular-nums;
 }
 

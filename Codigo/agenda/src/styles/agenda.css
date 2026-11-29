@@ -29,8 +29,8 @@
 }
 
 .cabecalho h1 {
-  font-size: var(--t-xl);
-  letter-spacing: -0.02em;
+  font-size: var(--t-titulo);
+  letter-spacing: -0.03em;
 }
 
 .cabecalho-sub {
@@ -55,6 +55,7 @@
 
 .resumo-item strong {
   color: var(--tinta);
+  font-family: var(--fonte-titulo);
   font-variant-numeric: tabular-nums;
 }
 
@@ -149,6 +150,7 @@
   font-size: var(--t-md);
   font-weight: 600;
   color: var(--tinta);
+  font-family: var(--fonte-titulo);
   font-variant-numeric: tabular-nums;
 }
 
@@ -238,6 +240,7 @@
   height: 2.25rem;
   border-radius: 50%;
   font-weight: 600;
+  font-family: var(--fonte-titulo);
   font-variant-numeric: tabular-nums;
 }
 
@@ -310,6 +313,7 @@
 .chip-hora {
   font-weight: 600;
   color: var(--tipo);
+  font-family: var(--fonte-titulo);
   font-variant-numeric: tabular-nums;
 }
 
@@ -419,6 +423,7 @@
 
 .tempo-hora {
   font-weight: 600;
+  font-family: var(--fonte-titulo);
   font-variant-numeric: tabular-nums;
 }
 
@@ -517,6 +522,7 @@
   color: #fff;
   font-size: var(--t-xs);
   font-weight: 600;
+  font-family: var(--fonte-titulo);
   font-variant-numeric: tabular-nums;
 }
 

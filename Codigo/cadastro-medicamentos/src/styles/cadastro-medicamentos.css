@@ -161,6 +161,7 @@ fieldset.campo {
   color: var(--tipo-medicamento);
   font-size: var(--t-sm);
   font-weight: 600;
+  font-family: var(--fonte-titulo);
   font-variant-numeric: tabular-nums;
 }
 

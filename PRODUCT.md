@@ -44,7 +44,8 @@ equipamentos (RF010).
 ## Brand Commitments
 
 Nome AcessaMob, logo `logo-acessamob.png` (o abraço), slogan "Mais cuidado, todos os dias.",
-verde-mata `#16463d` / `#113c34`, menta `#e5ece9`, fontes Plus Jakarta Sans (títulos) e Inter. O verde
+verde-mata `#16463d` / `#113c34`, menta `#e5ece9`, fontes Bricolage Grotesque (títulos e números) e
+Atkinson Hyperlegible Next (texto), que substituíram Plus Jakarta Sans e Inter em novembro de 2026. O verde
 substituiu o azul `#1d63dc` em novembro de 2026; a logo manteve o desenho e mudou só de cor.
 
 ## Evidence on Hand

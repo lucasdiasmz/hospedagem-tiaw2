@@ -7,8 +7,8 @@
 /* ===== Saudação ===== */
 .saudacao h1 {
   margin-top: var(--e-1);
-  font-size: var(--t-xl);
-  letter-spacing: -0.02em;
+  font-size: var(--t-titulo);
+  letter-spacing: -0.03em;
 }
 
 .saudacao-data {
@@ -484,6 +484,7 @@
 
 .dia-hora {
   font-weight: 600;
+  font-family: var(--fonte-titulo);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1020,7 +1021,6 @@
   width: min(22rem, calc(100% - 2rem));
   padding: var(--e-4);
   border: 1px solid var(--linha);
-  border-left: 4px solid var(--ambar-vivo);
   border-radius: var(--r-lg);
   background: var(--superficie);
   box-shadow: var(--sombra-3);

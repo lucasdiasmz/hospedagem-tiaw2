@@ -85,8 +85,8 @@
 }
 
 .bv-conteudo h1 {
-  font-size: var(--t-xl);
-  letter-spacing: -0.025em;
+  font-size: var(--t-titulo);
+  letter-spacing: -0.03em;
   outline: none;
 }
 

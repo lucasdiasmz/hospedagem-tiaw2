@@ -32,8 +32,8 @@
 }
 
 .page-head h1 {
-  font-size: var(--t-xl);
-  letter-spacing: -0.02em;
+  font-size: var(--t-titulo);
+  letter-spacing: -0.03em;
 }
 
 .subtitle {
@@ -322,6 +322,7 @@
   min-width: 3.1rem;
   font-size: var(--t-sm);
   font-weight: 600;
+  font-family: var(--fonte-titulo);
   font-variant-numeric: tabular-nums;
 }
 
@@ -653,6 +654,7 @@
   font-size: var(--t-xl);
   font-weight: 600;
   line-height: 1.15;
+  font-family: var(--fonte-titulo);
   font-variant-numeric: tabular-nums;
 }
 
@@ -876,6 +878,7 @@
 
 .relato-hora {
   font-weight: 600;
+  font-family: var(--fonte-titulo);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1007,6 +1010,7 @@
 
 .ponto-qtd {
   font-weight: 600;
+  font-family: var(--fonte-titulo);
   font-variant-numeric: tabular-nums;
 }
 
