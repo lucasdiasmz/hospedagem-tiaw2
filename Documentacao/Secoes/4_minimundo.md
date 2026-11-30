@@ -30,7 +30,7 @@ O familiar pode pesquisar os cuidadores cadastrados e filtrar por localização,
 
 Antes de contratar, o familiar ou o idoso pode trocar **mensagens** com o cuidador pelo perfil dele. A primeira mensagem chega ao cuidador como um pedido de conversa, que ele aceita ou recusa.
 
-Quando encontra um profissional adequado, o familiar envia uma **solicitação de atendimento**, relacionada a ele, ao idoso atendido e ao cuidador escolhido, contendo data, horário, serviço e situação da solicitação. O cuidador analisa a solicitação e pode aceitá-la ou recusá-la de acordo com sua disponibilidade. Quando aceita, o cuidador passa a fazer parte da rede de apoio do idoso. As visitas combinadas ficam registradas como **agendamentos**, com data, horário e situação, e aparecem nos cuidados do dia.
+Quando encontra um profissional adequado, o familiar envia uma **solicitação de atendimento**, relacionada a ele, ao idoso atendido e ao cuidador escolhido, contendo data, horário, serviço e situação da solicitação. O cuidador analisa a solicitação e pode aceitá-la ou recusá-la de acordo com sua disponibilidade. Quando aceita, a solicitação se torna um **agendamento**, com data, horário e situação do atendimento: a visita aparece nos cuidados do dia e na agenda da família, e o cuidador passa a fazer parte da rede de apoio do idoso.
 
 Depois de ser atendido, o familiar pode **avaliar** o cuidador. A avaliação fica relacionada ao familiar e ao cuidador, contendo uma nota e um comentário, e passa a fazer parte do perfil do cuidador para ajudar outros usuários na escolha. Só avalia quem tem ou teve o cuidador na rede de apoio.
 

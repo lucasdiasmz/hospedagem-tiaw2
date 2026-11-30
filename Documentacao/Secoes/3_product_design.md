@@ -145,7 +145,7 @@ O menu lateral fica disponível em todas as telas e se divide em três grupos: *
 
 ![Task flow: solicitar atendimento de um cuidador](../images/task-flow-solicitar-atendimento.png)
 
-O familiar abre Cuidadores, busca e filtra os profissionais, abre o perfil de um cuidador e solicita o atendimento informando para quem é, o serviço, a data e o horário. O cuidador recebe o pedido nos avisos do Início e pode aceitar ou recusar; ao aceitar, ele entra na rede de apoio da pessoa cuidada.
+O familiar abre Cuidadores, busca e filtra os profissionais, abre o perfil de um cuidador e solicita o atendimento informando para quem é, o serviço, a data e o horário. O cuidador recebe o pedido nos avisos do Início e pode aceitar ou recusar; ao aceitar, a visita aparece no Início e na Agenda da família, e ele entra na rede de apoio da pessoa cuidada.
 
 > Os fluxos da Etapa 2, feitos antes da implementação para o app mobile, continuam disponíveis em [user-flow-e-task-flow.pdf](../files/user-flow-e-task-flow.pdf) e nas imagens [entrada e perfis](../images/user-flow-1-entrada-e-perfis.png), [navegação do familiar](../images/user-flow-2-navegacao-familiar.png), [agendar um cuidador](../images/user-flow-3-agendar-cuidador.png) e [task flow](../images/task-flow.png).
 

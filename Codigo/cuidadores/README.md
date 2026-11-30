@@ -22,7 +22,7 @@ Abra http://127.0.0.1:5178 (busca). O perfil de um cuidador abre em `perfil.html
 ## Telas
 
 - **Busca** (`index.html`): busca por nome, filtros (serviço, dia, preço máximo, nota mínima, registro profissional) e ordenação.
-- **Perfil** (`perfil.html?id=...`): abas Sobre, Atendimento e Avaliações, com os botões *Mandar mensagem*, *Solicitar atendimento* e *Avaliar*. A solicitação fica pendente até o cuidador aceitar ou recusar nos avisos do Início; ao aceitar, ele entra na rede de apoio do idoso. Só avalia quem tem ou teve o cuidador na rede.
+- **Perfil** (`perfil.html?id=...`): abas Sobre, Atendimento e Avaliações, com os botões *Mandar mensagem*, *Solicitar atendimento* e *Avaliar*. A solicitação fica pendente até o cuidador aceitar ou recusar nos avisos do Início; ao aceitar, a visita é marcada (aparece no Início e na Agenda) e ele entra na rede de apoio do idoso. Só avalia quem tem ou teve o cuidador na rede.
 - **Mensagens** (`mensagens.html`): o idoso ou o familiar toca em *Mandar mensagem* no perfil do cuidador. A primeira mensagem vira um pedido em *Solicitações de mensagem* (menu do cuidador), onde o cuidador lê, aceita ou recusa e responde. Quando ele responde, a família recebe um aviso em qualquer tela, com *Ler e responder*. A família vê as conversas dela na mesma página, com o nome *Mensagens*.
 
 O cuidador vê a busca só para conferir como o próprio perfil aparece; o que ele escreve sobre o próprio trabalho é editado em *Meu perfil* (`perfil-linha-do-tempo`, rota `/conta`).

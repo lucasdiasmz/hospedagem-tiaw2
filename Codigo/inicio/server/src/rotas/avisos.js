@@ -26,6 +26,39 @@ async function usuarioDoPerfil(repo, colecao, perfilId) {
   return perfil?.usuarioId || null;
 }
 
+/* Solicitação aceita vira atendimento marcado, como nos dados de exemplo (agd-2 e evt-4):
+   - "agendamentos": a visita aparece nos cuidados do dia, no Início e na Linha do tempo;
+   - "eventosAgenda" com origem no agendamento: aparece na Agenda (semanal se a solicitação repetir). */
+async function agendarVisita(repo, s) {
+  const agendamento = await repo.inserir('agendamentos', {
+    solicitacaoId: s.id,
+    clienteId: s.clienteId,
+    cuidadorId: s.cuidadorId,
+    idosoId: s.idosoId,
+    data: s.data,
+    horaInicio: s.horaInicio,
+    horaFim: s.horaFim,
+    status: 'agendado',
+  });
+  const usuario = await repo.buscar('usuarios', await usuarioDoPerfil(repo, 'cuidadores', s.cuidadorId));
+  const { servicos = [] } = await repo.buscarCatalogos();
+  const servico = servicos.find((x) => x.id === s.servico)?.rotulo;
+  const dias = Array.isArray(s.recorrencia) ? s.recorrencia : [];
+  await repo.inserir('eventosAgenda', {
+    idosoId: s.idosoId,
+    tipo: 'visita',
+    data: s.data,
+    horario: s.horaInicio,
+    titulo: 'Visita de ' + (usuario?.nome || 'cuidador(a)'),
+    subtitulo: [servico, s.horaInicio + ' às ' + s.horaFim].filter(Boolean).join(' · '),
+    status: 'confirmado',
+    origem: { colecao: 'agendamentos', id: agendamento.id },
+    recorrencia: dias.length ? { frequencia: 'semanal', diasSemana: dias } : null,
+    lembrete: { ativo: false, minutosAntes: 0 },
+  });
+  return agendamento;
+}
+
 /* Avisos de quem está logado: pedidos de ajuda dos idosos que acompanha e as solicitações
    de atendimento (o cuidador recebe e responde; a família acompanha a resposta). */
 export function rotasAvisos(repo) {
@@ -86,7 +119,7 @@ export function rotasAvisos(repo) {
     res.json({ chamados, solicitacoes });
   });
 
-  /* o cuidador aceita ou recusa; aceitar já coloca o cuidador na rede do idoso */
+  /* o cuidador aceita ou recusa; aceitar marca a visita (Início e Agenda) e coloca o cuidador na rede do idoso */
   r.post('/solicitacoes/:id/resposta', async (req, res) => {
     const s = await repo.buscar('solicitacoes', req.params.id);
     if (!s || req.papel !== 'cuidador' || s.cuidadorId !== req.perfil?.id) throw new ErroHttp(404, 'Solicitação não encontrada');
@@ -98,6 +131,7 @@ export function rotasAvisos(repo) {
     if (!atualizada) throw new ErroHttp(409, 'Esta solicitação já foi respondida');
 
     if (req.body.aceitar) {
+      const agendamento = await agendarVisita(repo, s);
       const [vinculo] = await repo.listar('vinculos', { idosoId: s.idosoId, cuidadorId: s.cuidadorId });
       if (vinculo) {
         if (!vinculo.ativo) await repo.atualizar('vinculos', vinculo.id, { ativo: true });
@@ -108,7 +142,7 @@ export function rotasAvisos(repo) {
           funcao: 'Cuidador(a)',
           turno: '',
           ativo: true,
-          origemAgendamentoId: null,
+          origemAgendamentoId: agendamento.id,
           origemSolicitacaoId: s.id,
         });
       }

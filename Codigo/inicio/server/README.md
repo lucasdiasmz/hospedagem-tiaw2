@@ -86,7 +86,7 @@ esqueceu), com o `MONGODB_URI` no `.env`: `npm run senha -- carla.ribeiro@email.
 | DELETE | `/api/idosos/:idosoId/rede/:usuarioId` | tira alguém da rede (quem cadastrou ou o idoso) ou sai dela (o próprio id) |
 | POST | `/api/idosos/:idosoId/convites` | `{ papel }` → código de convite, válido uma vez por 7 dias |
 | GET | `/api/avisos` | pedidos de ajuda abertos dos idosos que acompanha e solicitações de atendimento |
-| POST | `/api/solicitacoes/:id/resposta` | o cuidador responde `{ aceitar: true \| false }`; aceitar coloca o cuidador na rede |
+| POST | `/api/solicitacoes/:id/resposta` | o cuidador responde `{ aceitar: true \| false }`; aceitar cria o agendamento (`agendamentos`) e a visita na Agenda (`eventosAgenda`) e coloca o cuidador na rede |
 | GET/POST | `/api/idosos/:idosoId/medicamentos` | lista / cadastra remédio |
 | GET/PATCH/DELETE | `/api/idosos/:idosoId/medicamentos/:id` | |
 | … | `/api/idosos/:idosoId/tarefas[/:id]` | mesmo padrão |

@@ -199,6 +199,24 @@ test('solicitação de atendimento: o cuidador aceita e entra na rede', async ()
   assert.equal((await api('POST', '/solicitacoes/sol-3/resposta', { aceitar: false }, 'usr-2')).status, 409);
   assert.ok((await api('GET', '/idosos', undefined, 'usr-2')).corpo.some((i) => i.id === 'ido-2'));
 
+  /* a visita aceita vira atendimento marcado: aparece no dia (Início) e na Agenda */
+  const [agendamento] = await repo.listar('agendamentos', { solicitacaoId: 'sol-3' });
+  assert.equal(agendamento.status, 'agendado');
+  assert.equal(agendamento.data, '2026-11-03');
+  const dia = (await api('GET', '/idosos/ido-2/dias/2026-11-03', undefined, 'usr-5')).corpo;
+  const visita = dia.itens.find((i) => i.tipo === 'agendamento' && i.itemId === agendamento.id);
+  assert.equal(visita.horarioPrevisto, '13:30');
+  assert.equal(visita.titulo, 'Visita de Ana Souza');
+  const eventos = await repo.listar('eventosAgenda', { idosoId: 'ido-2' });
+  const evento = eventos.find((e) => e.origem?.colecao === 'agendamentos' && e.origem.id === agendamento.id);
+  assert.equal(evento.tipo, 'visita');
+  assert.equal(evento.horario, '13:30');
+  assert.equal(evento.recorrencia, null);
+  /* só um evento por visita: o Início não repete o evento da Agenda */
+  assert.equal(dia.itens.filter((i) => i.horarioPrevisto === '13:30').length, 1);
+  const [vinculo] = await repo.listar('vinculos', { idosoId: 'ido-2', cuidadorId: 'cui-2' });
+  assert.equal(vinculo.origemAgendamentoId, agendamento.id);
+
   const daFamilia = (await api('GET', '/avisos', undefined, 'usr-5')).corpo.solicitacoes.find((s) => s.id === 'sol-3');
   assert.equal(daFamilia.recebida, false);
   assert.equal(daFamilia.status, 'aceita');
