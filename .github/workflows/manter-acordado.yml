@@ -1,0 +1,27 @@
+# Mantém o servidor das APIs acordado no Render gratuito.
+# Lá, um serviço parado por 15 minutos dorme, e a primeira pessoa a abrir o site espera de 20 a 50 s.
+# Este agendamento chama o servidor a cada 10 minutos. Um serviço só, ligado o mês todo, cabe nas
+# 750 horas gratuitas do Render (por isso as 7 APIs rodam juntas, em Codigo/servidor-unico).
+# O GitHub pode atrasar alguns minutos os agendamentos e desliga os de repositórios sem commits
+# há 60 dias: se isso acontecer, reative em Actions → "Manter o servidor acordado".
+# Só roda em repositório público: num privado (como o da PUC) cada execução gastaria os minutos
+# de Actions da organização. O repositório de hospedagem, público, é quem chama o servidor.
+name: Manter o servidor acordado
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  chamar:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Chamar o servidor
+        run: |
+          curl --fail --silent --show-error --max-time 90 --retry 3 --retry-delay 10 \
+            https://acessamob-inicio-api.onrender.com/api/saude
