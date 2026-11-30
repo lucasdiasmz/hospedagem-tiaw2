@@ -4,7 +4,5 @@ Nesta pasta ficam os slides produzidos para as apresentações do projeto e de s
 
 | Arquivo | Descrição |
 | ------- | --------- |
+| [apresentacao-final.pdf](apresentacao-final.pdf) | Pitch deck e apresentação final: contexto, ODS 3 e 10, stakeholders, problema, solução, perfis, demonstração do site e próximas evoluções |
 | [apresentacao-etapa-2.pptx](apresentacao-etapa-2.pptx) | Pitch deck da Etapa 2 (Design): RedeCuidado, plataforma web de cuidado conectado |
-| [a adicionar] | Pitch deck e apresentação final do projeto |
-
-A apresentação final deve contemplar todos os itens trabalhados nos demais artefatos: título e marca do projeto, identidade visual do Design System, problema, público-alvo e personas, proposta de valor, requisitos atendidos, protótipo, solução implementada e próximos passos.
