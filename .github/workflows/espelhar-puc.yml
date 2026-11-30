@@ -1,0 +1,67 @@
+# Espelho: deixa o main do repositório de hospedagem igual ao main do repositório da PUC.
+# O da PUC é privado e de uma organização, e a Vercel gratuita não publica a partir dele. Por isso
+# a Vercel e o Render continuam ligados ao repositório de hospedagem (público), e esta tarefa copia
+# para lá, a cada 10 minutos, o que entrou no da PUC. Envie código só para o repositório da PUC:
+# o que for enviado direto ao de hospedagem é apagado na cópia seguinte.
+#
+# Precisa de um segredo no repositório de hospedagem (Settings → Secrets and variables → Actions):
+#   TOKEN_PUC           token clássico do GitHub com os escopos "repo" e "workflow" (lê o da PUC e
+#                       grava no de hospedagem, inclusive os arquivos desta pasta).
+# Opcional:
+#   RENDER_DEPLOY_HOOK  link "Deploy Hook" do serviço no Render; com ele, as APIs são publicadas
+#                       sozinhas quando a cópia muda algo em Codigo/.
+#
+# Este arquivo existe nos dois repositórios (são iguais), mas só roda no de hospedagem.
+name: Espelhar o repositório da PUC
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: espelho
+  cancel-in-progress: false
+
+jobs:
+  espelhar:
+    if: github.repository_owner != 'ICEI-PUC-Minas-PMGES-TI'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TOKEN: ${{ secrets.TOKEN_PUC }}
+      HOOK_RENDER: ${{ secrets.RENDER_DEPLOY_HOOK }}
+      ORIGEM: https://github.com/ICEI-PUC-Minas-PMGES-TI/pmg-es-2026-2-ti2-8183100-acessa-mob.git
+      DESTINO: https://github.com/${{ github.repository }}.git
+    steps:
+      - name: Copiar o main da PUC
+        run: |
+          set -euo pipefail
+          if [ -z "${TOKEN:-}" ]; then
+            echo "::error::Falta o segredo TOKEN_PUC no repositório de hospedagem (veja o topo deste arquivo)."
+            exit 1
+          fi
+          AUTH="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          echo "::add-mask::$AUTH"
+          git init -q espelho && cd espelho
+          git config http.https://github.com/.extraheader "$AUTH"
+
+          puc=$(git ls-remote "$ORIGEM" refs/heads/main | cut -f1)
+          atual=$(git ls-remote "$DESTINO" refs/heads/main | cut -f1)
+          if [ -z "$puc" ]; then echo "::error::Não consegui ler o main da PUC: confira o TOKEN_PUC."; exit 1; fi
+          if [ "$puc" = "$atual" ]; then echo "Já está igual ($puc)."; exit 0; fi
+
+          git fetch -q "$ORIGEM" "+refs/heads/main:refs/remotes/puc/main"
+          git fetch -q "$DESTINO" "+refs/heads/main:refs/remotes/hospedagem/main" || true
+          git push --force-with-lease="refs/heads/main:$atual" "$DESTINO" "refs/remotes/puc/main:refs/heads/main"
+          echo "Copiado: ${atual:-vazio} → $puc"
+
+          if [ -n "${HOOK_RENDER:-}" ]; then
+            if [ -z "$atual" ] || ! git cat-file -e "$atual^{commit}" 2>/dev/null \
+               || git diff --name-only "$atual" "$puc" -- Codigo | grep -q .; then
+              curl --fail --silent --show-error --max-time 30 -X POST "$HOOK_RENDER" > /dev/null
+              echo "Render: publicação das APIs pedida."
+            fi
+          fi

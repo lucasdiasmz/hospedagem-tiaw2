@@ -27,6 +27,21 @@ rodam num processo só, em [`servidor-unico/`](servidor-unico/src/index.js), no 
 Cada API continua rodando sozinha no computador, como antes. O deploy automático do Render não
 está disparando com os commits: depois de mudar uma API, use **Manual Deploy → Deploy latest commit**.
 
+## De onde sai o deploy (espelho)
+
+O código fica no repositório da PUC (`ICEI-PUC-Minas-PMGES-TI/pmg-es-2026-2-ti2-8183100-acessa-mob`).
+Ele é privado e de uma organização, e a Vercel gratuita não publica a partir dele. Por isso a Vercel e o
+Render seguem ligados ao repositório de hospedagem (`lucasdiasmz/hospedagem-tiaw2`, público), e a tarefa
+[`espelhar-puc.yml`](../.github/workflows/espelhar-puc.yml) copia para lá o `main` da PUC a cada 10 minutos.
+
+- Envie código **só para o repositório da PUC**. O que for enviado direto ao de hospedagem é apagado na cópia seguinte.
+- No repositório de hospedagem, *Settings → Secrets and variables → Actions*: o segredo `TOKEN_PUC` (token clássico
+  com os escopos `repo` e `workflow`) é obrigatório; `RENDER_DEPLOY_HOOK` (o *Deploy Hook* do serviço no Render)
+  é opcional e faz as APIs serem publicadas sozinhas quando algo muda em `Codigo/`.
+- Para copiar na hora: *Actions → Espelhar o repositório da PUC → Run workflow*.
+- As duas tarefas (`espelhar-puc.yml` e `manter-acordado.yml`) não rodam no repositório da PUC, para não gastar
+  os minutos de Actions da organização.
+
 ## Login (obrigatório)
 
 As 7 APIs só respondem a quem entrou. O login é um cookie assinado com `AUTH_SECRET`, que precisa ser
