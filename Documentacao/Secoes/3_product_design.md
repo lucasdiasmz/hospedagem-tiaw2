@@ -153,6 +153,10 @@ O familiar abre Cuidadores, busca e filtra os profissionais, abre o perfil de um
 
 O site publicado usa o design system de `Codigo/design-system/`, descrito em [DESIGN.md](../../DESIGN.md). Ele substituiu, em novembro de 2026, o Design System da Etapa 2, mostrado mais abaixo.
 
+![Design System do AcessaMob](../images/design-system.png)
+
+O Design System completo está em [design-system.pdf](../files/design-system.pdf).
+
 **Design system implementado**
 
 | Uso                         | Cor       |
@@ -165,13 +169,16 @@ O site publicado usa o design system de `Codigo/design-system/`, descrito em [DE
 
 - **Tipografia:** Satoshi em títulos, interface e texto, com Gelasio itálico nas palavras de destaque dos títulos. Texto base de 17 px, títulos de 30 px (celular) a 38 px (computador).
 - **Espaçamento:** múltiplos de 4 px; alvo de toque mínimo de 48 px.
+- **Cantos:** 10 px nos campos, 14 px nos painéis, 22 px nos cartões e pílula nos botões.
+- **Componentes:** botões em pílula (um cheio por tela), cards, cartão de destaque com a régua do dia, etiquetas de estado, campos e o menu (barra do topo e abas no celular, menu lateral em três grupos no computador).
 - **Acessibilidade:** opções de letra maior e modo escuro em todas as telas.
+- **Fontes e ferramentas:** Fontshare (Satoshi), Google Fonts (Gelasio), Figma, Visual Studio Code, React e CSS.
 
 **Design System da Etapa 2**
 
-![Design System da Etapa 2](../images/design-system.png)
+![Design System da Etapa 2](../images/design-system-etapa-2.png)
 
-O Design System completo da Etapa 2 está em [design-system.pdf](../files/design-system.pdf).
+O Design System completo da Etapa 2 está em [design-system-etapa-2.pdf](../files/design-system-etapa-2.pdf).
 
 **Paleta de cores**
 
@@ -201,7 +208,15 @@ Os tamanhos de fonte maiores que o usual foram escolhidos para facilitar a leitu
 
 ### Wireframes
 
-Estrutura das telas do site publicado, em baixa fidelidade, para o perfil familiar.
+**Wireframes de baixa fidelidade (celular)**
+
+As 12 principais telas do site publicado no celular, onde o AcessaMob é mais usado, para o perfil familiar: Entrar, Criar conta, Início, Agenda, Medicamentos, Cadastro de medicamentos, Tarefas da rede, Linha do tempo, Perfil do idoso, Cuidadores, Perfil do cuidador e Mensagens. O documento completo está em [wireframes-baixa-fidelidade.pdf](../files/wireframes-baixa-fidelidade.pdf).
+
+![Wireframes de baixa fidelidade do AcessaMob (celular)](../images/wireframes-baixa-fidelidade.png)
+
+**Wireframes da versão web (computador)**
+
+Estrutura das telas do site publicado no computador, em baixa fidelidade, para o perfil familiar.
 
 ![Wireframes do AcessaMob (versão web)](../images/wireframes-site.png)
 
@@ -220,7 +235,7 @@ Estrutura das telas do site publicado, em baixa fidelidade, para o perfil famili
 13. **Solicitar atendimento:** para quem é, serviço, data, horário e mensagem opcional.
 14. **Mensagens:** conversas com os cuidadores.
 
-> As versões anteriores, feitas na Etapa 2 para o app mobile, continuam disponíveis: [wireframes de média fidelidade](../images/wireframes.jpeg) e [wireframes de baixa fidelidade (PDF)](../files/wireframes-baixa-fidelidade.pdf).
+> As versões anteriores, feitas na Etapa 2 para o app mobile, continuam disponíveis: [wireframes de média fidelidade](../images/wireframes.jpeg) e [wireframes de baixa fidelidade (PDF)](../files/wireframes-baixa-fidelidade-etapa-2.pdf).
 
 ### Protótipo Interativo
 
