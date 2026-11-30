@@ -43,6 +43,31 @@ jobs:
             echo "::error::Falta o segredo TOKEN_PUC no repositório de hospedagem (veja o topo deste arquivo)."
             exit 1
           fi
+          TOKEN=$(printf '%s' "$TOKEN" | tr -d '[:space:]')
+          echo "::add-mask::$TOKEN"
+
+          # Confere o token antes de copiar, para o erro dizer o motivo (sem mostrar o token).
+          api() { curl -s -o /dev/null -w '%{http_code}' -H "Authorization: token $TOKEN" "https://api.github.com/$1"; }
+          caminho_puc=${ORIGEM#https://github.com/}; caminho_puc=${caminho_puc%.git}
+          caminho_dest=${DESTINO#https://github.com/}; caminho_dest=${caminho_dest%.git}
+          r=$(api user)
+          if [ "$r" != 200 ]; then
+            echo "::error::O GitHub recusou o TOKEN_PUC (HTTP $r): token errado, vencido ou apagado. Gere outro e salve de novo o segredo."
+            exit 1
+          fi
+          escopos=$(curl -sI -H "Authorization: token $TOKEN" https://api.github.com/user | tr -d '\r' | sed -n 's/^x-oauth-scopes: //Ip')
+          echo "Token aceito. Escopos: ${escopos:-nenhum (token fine-grained?)}"
+          r=$(api "repos/$caminho_puc")
+          if [ "$r" != 200 ]; then
+            echo "::error::O token não enxerga o repositório da PUC (HTTP $r). Se a organização usa SSO, autorize o token nela (Settings → Developer settings → Tokens (classic) → Configure SSO); se a organização bloqueia tokens clássicos, peça liberação a quem administra."
+            exit 1
+          fi
+          r=$(api "repos/$caminho_dest")
+          if [ "$r" != 200 ]; then
+            echo "::error::O token não enxerga o repositório de hospedagem (HTTP $r)."
+            exit 1
+          fi
+
           AUTH="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
           echo "::add-mask::$AUTH"
           git init -q espelho && cd espelho
