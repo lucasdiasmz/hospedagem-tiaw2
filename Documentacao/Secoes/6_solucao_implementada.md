@@ -6,7 +6,9 @@ Esta seção apresenta os detalhes da solução criada no projeto.
 
 ## Vídeo do Projeto
 
-O vídeo de apresentação do problema e da solução está em produção e será adicionado nesta seção.
+O vídeo de divulgação apresenta o problema, a solução e uma demonstração do site.
+
+🎬 [Vídeo de divulgação do AcessaMob (MP4, 3min43s)](../../Divulgacao/Video/video-acessamob.mp4)
 
 ## Acesso à Aplicação
 
@@ -17,6 +19,8 @@ A aplicação está publicada na Vercel: [https://acessamob.vercel.app](https://
 Tela **Hoje** (início) do perfil familiar, na versão publicada:
 
 <img src="../images/tela-hoje-app.png" alt="Tela Hoje do AcessaMob" width="320">
+
+As demais telas do site estão representadas nos [wireframes do Product Design](3_product_design.md#wireframes).
 
 ## Arquitetura da Solução
 

@@ -127,39 +127,27 @@ Artefatos relacionados à interface e à interação do usuário na proposta de 
 
 ### User Flow
 
-Os diagramas completos estão no documento [Task flow e user flow (PDF)](../files/user-flow-e-task-flow.pdf).
+Os fluxos abaixo foram desenhados a partir do site publicado ([acessamob.vercel.app](https://acessamob.vercel.app)).
 
-**1. Task Flow: Agendar um cuidador**
+**1. Entrada e cadastro**
 
-![Task flow: agendar um cuidador](../images/task-flow.png)
+![User flow parte 1: entrada e cadastro](../images/user-flow-1-entrada-e-cadastro.png)
 
-Abrir o app ➔ Tocar em Cuidadores ➔ Buscar cuidador ➔ Abrir o perfil ➔ Escolher data e hora ➔ Escolher o serviço ➔ Revisar e confirmar ➔ Atendimento aparece na agenda.
+Da página inicial, quem já tem conta entra com e-mail e senha. Quem ainda não tem cria a conta em 3 passos: no passo 1 escolhe o perfil (idoso, familiar ou cuidador), no passo 2 informa os dados de acesso e no passo 3 completa o que é específico de cada perfil. O idoso informa o apoio que usa para se locomover e recebe um código para a família. O familiar cadastra a pessoa cuidada, usa o código do idoso ou deixa para depois. O cuidador informa experiência, serviços, dias e horários. Todos terminam no Início.
 
-**2. User Flow: Onboarding e seleção de perfil**
+**2. Navegação pelo menu lateral**
 
-![User flow parte 1: entrada e perfis](../images/user-flow-1-entrada-e-perfis.png)
+![User flow parte 2: navegação pelo menu lateral](../images/user-flow-2-navegacao.png)
 
-- **Novo usuário:** Criar conta ➔ Etapa 1 (dados) ➔ Etapa 2 (como se movimenta?) ➔ Etapas 3 e 4 (preferências) ➔ Seleção de perfil (Idoso ou Familiar/Cuidador).
-- **Perfil Idoso:** tela "Hoje simplificado", com 3 ações e sem menu (marcar remédio, ver próxima visita).
-- **Perfil Familiar:** tela "Hoje completo", com 5 abas de navegação.
+O menu lateral fica disponível em todas as telas e se divide em três grupos: **Rotina** (Início, Agenda, Medicamentos e Tarefas), **Pessoa cuidada** (Linha do tempo e Perfil do idoso) e **Rede** (Cuidadores, Vincular idoso e Mensagens). No rodapé do menu ficam as opções de letra maior, modo escuro, conta e sair.
 
-**3. User Flow: Navegação do familiar (5 abas)**
+**3. Task flow: solicitar atendimento de um cuidador**
 
-![User flow parte 2: navegação do familiar](../images/user-flow-2-navegacao-familiar.png)
+![Task flow: solicitar atendimento de um cuidador](../images/task-flow-solicitar-atendimento.png)
 
-| Aba        | Conteúdo                                                        |
-| ---------- | --------------------------------------------------------------- |
-| Hoje       | Resumo do dia (humor e próximos compromissos) e medicamentos (estoque e adesão) |
-| Agenda     | Calendário mensal e compromissos do dia escolhido (consultas e visitas) |
-| Cuidadores | Busca por nome ou serviço, perfil e agendamento                  |
-| Tarefas    | Tarefas da rede de apoio e lista de compras                      |
-| Diário     | Registro rápido (humor e recusas) e resumo semanal               |
+O familiar abre Cuidadores, busca e filtra os profissionais, abre o perfil de um cuidador e solicita o atendimento informando para quem é, o serviço, a data e o horário. O cuidador pode aceitar ou recusar o pedido.
 
-**4. User Flow: Agendar um cuidador**
-
-![User flow parte 3: agendar um cuidador](../images/user-flow-3-agendar-cuidador.png)
-
-Da aba Cuidadores até o atendimento aparecer na agenda, com os desvios quando nenhum cuidador é encontrado ou quando não há horário disponível.
+> Os fluxos da Etapa 2, feitos antes da implementação, continuam disponíveis em [user-flow-e-task-flow.pdf](../files/user-flow-e-task-flow.pdf).
 
 ### Design System
 
@@ -195,43 +183,26 @@ Os tamanhos de fonte maiores que o usual foram escolhidos para facilitar a leitu
 
 ### Wireframes
 
-Estes são os protótipos das telas do sistema. A versão de baixa fidelidade está em [wireframes-baixa-fidelidade.pdf](../files/wireframes-baixa-fidelidade.pdf).
+Estrutura das telas do site publicado, em baixa fidelidade, para o perfil familiar.
 
-![Wireframes do RedeCuidado (AcessaMob)](../images/wireframes.jpeg)
+![Wireframes do AcessaMob (versão web)](../images/wireframes-site.png)
 
-A imagem acima reúne os wireframes de média fidelidade das telas do aplicativo, os fluxos principais e o mapa de navegação. Cada tela é descrita a seguir.
+1. **Página inicial:** apresentação do AcessaMob, recursos (Remédios, Agenda, Tarefas e Cuidadores) e botões Entrar e Criar conta.
+2. **Entrar:** login com e-mail e senha e atalho para criar conta.
+3. **Criar conta:** cadastro em 3 passos; no primeiro, a pessoa escolhe se é idosa, familiar ou cuidadora.
+4. **Início:** resumo dos cuidados do dia, atalhos para chamar ajuda e fazer uma nova anotação e a rede de apoio, com opção de convidar.
+5. **Agenda:** compromissos da semana ou do mês, o dia escolhido e os próximos compromissos.
+6. **Medicamentos:** doses do dia, com acesso ao cadastro de medicamentos.
+7. **Cadastro de medicamentos:** nome, dosagem, forma, via de uso, vezes por dia, horários, dias da semana e observações.
+8. **Tarefas:** tarefas em aberto, atrasadas e concluídas, lista de compras e quem está com cada tarefa.
+9. **Linha do tempo:** o que foi feito com a pessoa cuidada, com filtros por tipo, resumo do dia e os últimos 7 dias.
+10. **Perfil do idoso:** ficha com dados de saúde, mobilidade, rotina e contatos de emergência.
+11. **Cuidadores:** busca, filtros por serviço e cards com avaliações, região e preço.
+12. **Perfil do cuidador:** apresentação, especialidades e formação, com os botões Mandar mensagem, Solicitar atendimento e Avaliar.
+13. **Solicitar atendimento:** para quem é, serviço, data, horário e mensagem opcional.
+14. **Mensagens:** conversas com os cuidadores.
 
-##### Onboarding e Cadastro
-
-Sequência inicial de cadastro, coleta do nível de mobilidade e das preferências de uso para personalizar a plataforma.
-
-##### Tela Hoje (Familiar e Idoso)
-
-Painel do dia a dia. Para o idoso, botões acessíveis e alertas grandes de medicação. Para o familiar, resumo e acessos rápidos do dia.
-
-##### Buscar Cuidadores
-
-Campo de pesquisa, filtros e lista de cards com os profissionais, contendo foto, avaliação e botão de acesso direto ao perfil.
-
-##### Perfil e Agendamento
-
-Visão detalhada do profissional, com biografia e o passo a passo da marcação (data, horário, serviço e confirmação).
-
-##### Agenda Integrada
-
-Calendário mensal com todas as consultas, visitas do cuidador e exames.
-
-##### Medicamentos
-
-Lista de remédios com dosagem, horários e histórico de adesão.
-
-##### Tarefas da Rede
-
-Organização e delegação de afazeres entre os familiares (por exemplo, compras e caronas para o médico).
-
-##### Diário de Cuidado
-
-Registro de aferições, humor ou ocorrências, gerando um histórico organizado para toda a rede de apoio.
+> As versões anteriores, feitas na Etapa 2 para o app mobile, continuam disponíveis: [wireframes de média fidelidade](../images/wireframes.jpeg) e [wireframes de baixa fidelidade (PDF)](../files/wireframes-baixa-fidelidade.pdf).
 
 ### Protótipo Interativo
 
