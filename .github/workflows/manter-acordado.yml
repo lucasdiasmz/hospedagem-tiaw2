@@ -4,7 +4,7 @@
 # 750 horas gratuitas do Render (por isso as 7 APIs rodam juntas, em Codigo/servidor-unico).
 # O GitHub pode atrasar alguns minutos os agendamentos e desliga os de repositórios sem commits
 # há 60 dias: se isso acontecer, reative em Actions → "Manter o servidor acordado".
-# Só roda em repositório público: num privado (como o da PUC) cada execução gastaria os minutos
+# Não roda no repositório da PUC (privado): lá cada execução gastaria os minutos
 # de Actions da organização. O repositório de hospedagem, público, é quem chama o servidor.
 name: Manter o servidor acordado
 
@@ -17,7 +17,7 @@ permissions: {}
 
 jobs:
   chamar:
-    if: ${{ !github.event.repository.private }}
+    if: github.repository_owner != 'ICEI-PUC-Minas-PMGES-TI'
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
