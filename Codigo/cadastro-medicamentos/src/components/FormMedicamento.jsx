@@ -1,9 +1,8 @@
-import { useState } from 'react';
-import { CATALOGOS, USUARIO } from '../data/db.js';
-import { FREQUENCIAS, agoraIso, horariosPadrao, validar } from '../utils/medicamentos.js';
-import { IconePilula } from './Icones.jsx';
+import { useEffect, useState } from 'react';
+import { DIAS_SEMANA, FREQUENCIAS, TODOS_OS_DIAS, horariosPadrao, validar } from '../utils/medicamentos.js';
 
-const { formasMedicamento, viasMedicamento } = CATALOGOS;
+const formasMedicamento = ['Comprimido', 'Cápsula', 'Gotas', 'Xarope', 'Injeção', 'Pomada', 'Outro'];
+const viasMedicamento = ['Oral', 'Sublingual', 'Tópica', 'Injetável', 'Inalatória'];
 
 const VAZIO = {
   nome: '',
@@ -13,11 +12,22 @@ const VAZIO = {
   frequencia: 1,
   categoria: '',
   observacoes: '',
+  horarios: horariosPadrao(1),
+  diasSemana: TODOS_OS_DIAS,
 };
 
-export default function FormMedicamento({ idoso, categorias, aoSalvar, nomeRef }) {
-  const [med, setMed] = useState({ ...VAZIO, horarios: horariosPadrao(1) });
+/* formulário de cadastro; com "editando" preenchido, vira o formulário de edição */
+export default function FormMedicamento({ idoso, categorias, editando, aoSalvar, aoCancelar, formRef }) {
+  const [med, setMed] = useState(VAZIO);
   const [erros, setErros] = useState({});
+  const [salvando, setSalvando] = useState(false);
+
+  useEffect(() => {
+    setErros({});
+    setMed(editando
+      ? { ...VAZIO, ...editando, horarios: editando.horarios.slice(), diasSemana: editando.diasSemana?.length ? editando.diasSemana : TODOS_OS_DIAS }
+      : { ...VAZIO, horarios: horariosPadrao(1) });
+  }, [editando]);
 
   function alterar(campo, valor) {
     setMed((m) => ({ ...m, [campo]: valor }));
@@ -27,6 +37,13 @@ export default function FormMedicamento({ idoso, categorias, aoSalvar, nomeRef }
   function alterarFrequencia(valor) {
     setMed((m) => ({ ...m, frequencia: valor, horarios: horariosPadrao(valor) }));
     setErros((e) => ({ ...e, horarios: undefined }));
+  }
+
+  /* liga e desliga um dia; "Todos os dias" marca os sete */
+  function alternarDia(dia) {
+    const dias = med.diasSemana.includes(dia) ? med.diasSemana.filter((d) => d !== dia) : [...med.diasSemana, dia];
+    alterar('diasSemana', TODOS_OS_DIAS.filter((d) => dias.includes(d)));
+    setErros((e) => ({ ...e, diasSemana: undefined }));
   }
 
   function alterarHorario(indice, valor) {
@@ -39,51 +56,58 @@ export default function FormMedicamento({ idoso, categorias, aoSalvar, nomeRef }
     e.preventDefault();
     const encontrados = validar(med);
     setErros(encontrados);
-    if (Object.keys(encontrados).length) return;
+    if (Object.keys(encontrados).length) {
+      /* leva o foco ao primeiro campo com erro */
+      e.currentTarget.querySelector('[aria-invalid="true"]')?.focus();
+      return;
+    }
 
-    const salvou = await aoSalvar({
-      idosoId: idoso.id,
+    const dados = {
       nome: med.nome.trim(),
       dosagem: med.dosagem.trim(),
       forma: med.forma,
       via: med.via,
       frequencia: med.frequencia,
       horarios: med.horarios.slice().sort(),
+      diasSemana: med.diasSemana,
       categoria: med.categoria.trim(),
       observacoes: med.observacoes.trim(),
+    };
+
+    setSalvando(true);
+    const salvou = await aoSalvar(editando ? dados : {
+      ...dados,
+      idosoId: idoso.id,
       ativo: true,
-      cadastradoPor: USUARIO.id,
-      criadoEm: agoraIso(),
     });
-    if (salvou) setMed({ ...VAZIO, horarios: horariosPadrao(1) });
+    setSalvando(false);
+    if (salvou && !editando) setMed({ ...VAZIO, horarios: horariosPadrao(1) });
   }
 
   return (
-    <form className="card form" onSubmit={enviar} noValidate>
-      <h2>
-        <span className="icone-tile" aria-hidden="true"><IconePilula /></span>
-        <span>
-          Novo medicamento
-          <small className="para">Para {idoso.apelido}</small>
-        </span>
-      </h2>
+    <form className={'card form' + (editando ? ' form--editando' : '')} onSubmit={enviar} noValidate ref={formRef} aria-labelledby="form-titulo">
+      <div className="form-topo">
+        <h2 id="form-titulo">{editando ? 'Editar ' + editando.nome : 'Novo medicamento'}</h2>
+        <p>Para {idoso.apelido || idoso.nome}</p>
+      </div>
 
-      <label className="campo">
-        Nome do medicamento
-        <input
-          ref={nomeRef}
-          type="text"
-          value={med.nome}
-          onChange={(e) => alterar('nome', e.target.value)}
-          placeholder="Ex.: Losartana"
-          maxLength="60"
-          aria-invalid={erros.nome ? 'true' : undefined}
-        />
-        {erros.nome && <span className="erro" role="alert">{erros.nome}</span>}
-      </label>
+      <div className="form-campos rolavel">
+        <label className="campo campo-nome">
+          Nome do medicamento
+          <input
+            type="text"
+            value={med.nome}
+            onChange={(e) => alterar('nome', e.target.value)}
+            placeholder="Ex.: Losartana"
+            maxLength="60"
+            autoComplete="off"
+            aria-invalid={erros.nome ? 'true' : undefined}
+            aria-describedby={erros.nome ? 'erro-nome' : undefined}
+          />
+          {erros.nome && <span className="campo-erro" id="erro-nome">{erros.nome}</span>}
+        </label>
 
-      <div className="linha">
-        <label className="campo">
+        <label className="campo campo-dose">
           Dosagem
           <input
             type="text"
@@ -92,77 +116,103 @@ export default function FormMedicamento({ idoso, categorias, aoSalvar, nomeRef }
             placeholder="Ex.: 50 mg"
             maxLength="30"
             aria-invalid={erros.dosagem ? 'true' : undefined}
+            aria-describedby={erros.dosagem ? 'erro-dosagem' : undefined}
           />
-          {erros.dosagem && <span className="erro" role="alert">{erros.dosagem}</span>}
+          {erros.dosagem && <span className="campo-erro" id="erro-dosagem">{erros.dosagem}</span>}
         </label>
 
-        <label className="campo">
-          Categoria (opcional)
+        <label className="campo campo-categoria">
+          Categoria
           <input
             type="text"
             list="categorias"
             value={med.categoria}
             onChange={(e) => alterar('categoria', e.target.value)}
-            placeholder="Ex.: Pressão arterial"
+            placeholder="Opcional"
             maxLength="40"
           />
           <datalist id="categorias">
             {categorias.map((c) => <option key={c} value={c} />)}
           </datalist>
         </label>
-      </div>
 
-      <div className="linha">
-        <label className="campo">
+        <label className="campo campo-forma">
           Forma
           <select value={med.forma} onChange={(e) => alterar('forma', e.target.value)}>
             {formasMedicamento.map((f) => <option key={f}>{f}</option>)}
           </select>
         </label>
 
-        <label className="campo">
-          Via de administração
+        <label className="campo campo-via">
+          Via de uso
           <select value={med.via} onChange={(e) => alterar('via', e.target.value)}>
             {viasMedicamento.map((v) => <option key={v}>{v}</option>)}
           </select>
         </label>
+
+        <fieldset className="campo campo-vezes">
+          <legend>Quantas vezes por dia?</legend>
+          <div className="segmentado">
+            {FREQUENCIAS.map((f) => (
+              <button key={f.valor} type="button" aria-pressed={med.frequencia === f.valor} onClick={() => alterarFrequencia(f.valor)}>
+                {f.valor}×
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset className="campo campo-horarios">
+          <legend>Horários</legend>
+          <div className="horarios">
+            {med.horarios.map((h, i) => (
+              <input
+                key={i}
+                type="time"
+                value={h}
+                onChange={(e) => alterarHorario(i, e.target.value)}
+                aria-label={'Horário ' + (i + 1)}
+                aria-invalid={erros.horarios ? 'true' : undefined}
+              />
+            ))}
+          </div>
+          {erros.horarios && <span className="campo-erro">{erros.horarios}</span>}
+        </fieldset>
+
+        <fieldset className="campo campo-dias">
+          <legend>Em quais dias?</legend>
+          <div className="dias-semana">
+            <button type="button" className="dia-todos" aria-pressed={med.diasSemana.length === 7}
+              onClick={() => alterar('diasSemana', TODOS_OS_DIAS)}>
+              Todos os dias
+            </button>
+            {DIAS_SEMANA.map((d) => (
+              <button key={d.id} type="button" aria-pressed={med.diasSemana.includes(d.id)}
+                aria-label={d.nome} title={d.nome} onClick={() => alternarDia(d.id)}>
+                {d.curto}
+              </button>
+            ))}
+          </div>
+          {erros.diasSemana && <span className="campo-erro">{erros.diasSemana}</span>}
+        </fieldset>
+
+        <label className="campo campo-obs">
+          <span>Observações <small>(opcional)</small></span>
+          <textarea
+            rows="1"
+            maxLength="120"
+            value={med.observacoes}
+            onChange={(e) => alterar('observacoes', e.target.value)}
+            placeholder="Ex.: Tomar após o café da manhã"
+          ></textarea>
+        </label>
       </div>
 
-      <label className="campo">
-        Frequência
-        <select value={med.frequencia} onChange={(e) => alterarFrequencia(Number(e.target.value))}>
-          {FREQUENCIAS.map((f) => <option key={f.valor} value={f.valor}>{f.rotulo}</option>)}
-        </select>
-      </label>
-
-      <fieldset className="campo">
-        <legend>Horários</legend>
-        <div className="horarios">
-          {med.horarios.map((h, i) => (
-            <input
-              key={i}
-              type="time"
-              value={h}
-              onChange={(e) => alterarHorario(i, e.target.value)}
-              aria-label={'Horário ' + (i + 1)}
-            />
-          ))}
-        </div>
-        {erros.horarios && <span className="erro" role="alert">{erros.horarios}</span>}
-      </fieldset>
-
-      <label className="campo">
-        Observações (opcional)
-        <textarea
-          rows="3"
-          maxLength="120"
-          value={med.observacoes}
-          onChange={(e) => alterar('observacoes', e.target.value)}
-          placeholder="Ex.: Tomar após o café da manhã"
-        ></textarea>
-      </label>
-
-      <button type="submit" className="btn btn-primario">Cadastrar medicamento</button>
+      <div className="form-botoes">
+        {editando && <button type="button" className="btn" onClick={aoCancelar}>Cancelar edição</button>}
+        <button type="submit" className="btn btn-primario" disabled={salvando}>
+          {salvando ? 'Salvando…' : editando ? 'Salvar alterações' : 'Cadastrar medicamento'}
+        </button>
+      </div>
     </form>
   );
 }

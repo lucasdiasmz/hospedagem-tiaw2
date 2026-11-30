@@ -15,6 +15,20 @@ function semMongoId(doc) {
   return { id: _id, ...resto };
 }
 
+/* o cadastro de medicamentos (Mongoose) procura pelo campo "id", com índice único: sem ele, o segundo
+   remédio criado por aqui era recusado e o cadastro não conseguia editar */
+const COM_ID = ['medicamentos'];
+const comCampoId = (colecao, doc) => (COM_ID.includes(colecao) ? { ...doc, id: doc._id } : doc);
+
+/* no servidor único as APIs sobem juntas: com o banco vazio, outra pode gravar o mesmo documento antes */
+async function ignorarRepetido(promessa) {
+  try {
+    await promessa;
+  } catch (e) {
+    if (e.code !== 11000) throw e;
+  }
+}
+
 /* { a: 1, b: null } → { $set: { a: 1 }, $unset: { b: '' } } */
 function operacoes(mudanca) {
   const op = {};
@@ -45,14 +59,25 @@ export function criarRepositorioMongo(uri, nomeBanco) {
       await col('anotacoes').createIndex({ idosoId: 1, data: 1 });
       await col('eventosAgenda').createIndex({ idosoId: 1, data: 1 });
 
-      /* popula as coleções vazias com db.json */
+      /* popula com db.json só um banco novo (ainda sem catálogos). Um banco já em uso, mesmo com
+         coleções esvaziadas de propósito (contas apagadas), não recebe os dados de exemplo de novo. */
       const dados = lerDadosIniciais();
-      for (const nome of COLECOES) {
+      const bancoNovo = !(await col('catalogos').findOne({ _id: 'catalogos' }));
+      for (const nome of bancoNovo ? COLECOES : []) {
         if (dados[nome]?.length && !(await col(nome).estimatedDocumentCount())) {
-          await col(nome).insertMany(dados[nome].map(paraMongo));
+          const docs = dados[nome].map((d) => comCampoId(nome, paraMongo(d)));
+          await ignorarRepetido(col(nome).insertMany(docs, { ordered: false }));
         }
       }
-      await col('catalogos').updateOne({ _id: 'catalogos' }, { $setOnInsert: dados.catalogos }, { upsert: true });
+      await ignorarRepetido(col('catalogos').updateOne({ _id: 'catalogos' }, { $setOnInsert: dados.catalogos }, { upsert: true }));
+
+      /* tipos de compromisso novos no db.json (ex.: anotação) chegam também aos bancos já em uso */
+      const atual = await col('catalogos').findOne({ _id: 'catalogos' }, { projection: { tiposEvento: 1 } });
+      const existentes = new Set((atual?.tiposEvento || []).map((t) => t.id));
+      const faltam = (dados.catalogos?.tiposEvento || []).filter((t) => !existentes.has(t.id));
+      if (faltam.length) {
+        await col('catalogos').updateOne({ _id: 'catalogos' }, { $push: { tiposEvento: { $each: faltam } } });
+      }
     },
 
     async fechar() {
@@ -73,7 +98,7 @@ export function criarRepositorioMongo(uri, nomeBanco) {
     },
 
     async inserir(colecao, dados) {
-      const doc = { _id: novoId(colecao), ...dados };
+      const doc = comCampoId(colecao, { _id: novoId(colecao), ...dados });
       await col(colecao).insertOne(doc);
       return semMongoId(doc);
     },

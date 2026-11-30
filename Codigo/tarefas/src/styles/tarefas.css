@@ -1,0 +1,601 @@
+/* =====================================================
+   AcessaMob | Tarefas da rede de apoio (mobile-first)
+   Resumo, lista agrupada pelo prazo e, ao lado, compras e divisão
+   Tokens e componentes comuns: Codigo/design-system/acessamob.css
+   ===================================================== */
+
+.seletor-idoso {
+  margin-top: calc(var(--e-2) * -1);
+}
+
+/* no celular a "Nova tarefa" fica no botão flutuante */
+.botao-nova {
+  display: none !important;
+}
+
+/* ===== Resumo: três números ===== */
+.resumo-tarefas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  border: 1px solid var(--linha);
+  border-radius: var(--r-lg);
+  background: var(--superficie);
+}
+
+.resumo-tarefas > div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+  padding: var(--e-3) var(--e-4);
+}
+
+.resumo-tarefas > div + div {
+  border-left: 1px solid var(--linha);
+}
+
+.resumo-tarefas dt {
+  color: var(--tinta-3);
+  font-size: var(--t-sm);
+}
+
+.resumo-tarefas dd {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: var(--t-xl, 1.75rem);
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.resumo-tarefas .resumo-alerta dd {
+  color: var(--vermelho);
+}
+
+/* ===== Colunas ===== */
+.tarefas-colunas {
+  display: grid;
+  align-items: start;
+  gap: var(--e-5);
+}
+
+.tarefas-lado {
+  display: grid;
+  gap: var(--e-4);
+}
+
+/* ===== Lista ===== */
+.lista-tarefas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-4);
+}
+
+.tarefas-esqueleto {
+  height: 14rem;
+  border-radius: var(--r-lg);
+}
+
+.tarefas-vazio {
+  padding: var(--e-5);
+  border: 1px dashed var(--linha-forte);
+  border-radius: var(--r-lg);
+  text-align: center;
+}
+
+.tarefas-vazio p {
+  margin-top: var(--e-1);
+  color: var(--tinta-3);
+}
+
+.tarefas-grupo h3 {
+  display: flex;
+  align-items: baseline;
+  gap: var(--e-2);
+  margin-bottom: var(--e-2);
+  font-size: var(--t-base);
+}
+
+.tarefas-grupo h3 span {
+  color: var(--tinta-3);
+  font-family: var(--fonte);
+  font-weight: 500;
+}
+
+.tarefas-grupo--atrasadas h3 {
+  color: var(--vermelho);
+}
+
+.tarefas {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+  border: 1px solid var(--linha);
+  border-radius: var(--r-lg);
+  background: var(--superficie);
+}
+
+.tarefa {
+  transition: background-color 240ms var(--ease), opacity 240ms var(--ease);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e-3);
+  padding: var(--e-3) var(--e-4);
+}
+
+.tarefa + .tarefa {
+  border-top: 1px solid var(--linha);
+}
+
+.tarefa--atrasada {
+  box-shadow: inset 4px 0 0 var(--vermelho);
+}
+
+/* concluir com um toque: círculo que vira check */
+.tarefa-check {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-top: 0;
+  padding: 0;
+  border: 1.5px solid var(--linha-campo);
+  border-radius: 50%;
+  background: var(--superficie);
+  color: transparent;
+  cursor: pointer;
+}
+
+.tarefa-check svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.tarefa-check:hover {
+  border-color: var(--verde);
+  color: var(--verde);
+}
+
+.tarefa-check[aria-pressed='true'] {
+  border-color: var(--verde);
+  background: var(--verde);
+  color: #ffffff;
+}
+
+.tarefa-principal {
+  flex: 1;
+  min-width: 0;
+}
+
+.tarefa-corpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px var(--e-2);
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tarefa-titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e-2);
+  font-size: var(--t-base);
+}
+
+.tarefa--feita .tarefa-titulo strong {
+  color: var(--tinta-3);
+  text-decoration: line-through;
+}
+
+.tarefa-selo {
+  padding: 0.1rem 0.55rem;
+  border-radius: var(--r-pilula);
+  background: var(--ambar-claro);
+  color: var(--ambar);
+  font-size: var(--t-xs);
+  font-weight: 700;
+}
+
+/* prazo, responsável e categoria numa linha, separados por espaço e uma barra fina */
+.tarefa-meta {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1;
+  column-gap: var(--e-3);
+  color: var(--tinta-3);
+  font-size: var(--t-sm);
+}
+
+.tarefa-meta > span + span {
+  padding-left: var(--e-3);
+  border-left: 1px solid var(--linha-forte);
+}
+
+.tarefa-meta .meta-atraso {
+  color: var(--vermelho);
+  font-weight: 600;
+}
+
+.tarefa-corpo .seta {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  color: var(--tinta-3);
+  transition: transform 0.15s ease;
+}
+
+.tarefa-corpo .seta.girada {
+  transform: rotate(180deg);
+}
+
+.tarefa-detalhe {
+  margin-top: var(--e-3);
+  padding-top: var(--e-3);
+  border-top: 1px dashed var(--linha);
+}
+
+.tarefa-detalhe dl {
+  display: grid;
+  gap: var(--e-2);
+  margin: 0;
+}
+
+.tarefa-detalhe dl > div {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: var(--e-3);
+}
+
+.tarefa-detalhe dt {
+  color: var(--tinta-3);
+  font-size: var(--t-sm);
+}
+
+.tarefa-detalhe dd {
+  margin: 0;
+}
+
+.tarefa-detalhe .acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-2);
+  margin-top: var(--e-3);
+}
+
+/* concluídas: recolhidas no fim */
+.tarefas-feitas summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--e-2) 0;
+  list-style: none;
+  cursor: pointer;
+}
+
+.tarefas-feitas summary::-webkit-details-marker {
+  display: none;
+}
+
+.tarefas-feitas summary h3 {
+  margin: 0;
+}
+
+.tarefas-feitas[open] summary svg {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tarefa-corpo .seta {
+    transition: none;
+  }
+}
+
+/* ===== Lista de compras e quem está com cada tarefa ===== */
+/* ===== Lista de compras e divisão ===== */
+.compras h2,
+.divisao h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  font-size: var(--t-lg);
+}
+
+.compras h2 svg,
+.divisao h2 svg {
+  color: var(--acao);
+}
+
+.compras .vazio {
+  margin-top: var(--e-4);
+}
+
+.compras > ul {
+  margin-block: var(--e-2) var(--e-3);
+}
+
+.itens-compra label {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+  min-height: var(--toque);
+  padding: var(--e-1) 0;
+  cursor: pointer;
+}
+
+.itens-compra li + li label {
+  border-top: 1px solid var(--linha);
+}
+
+.itens-compra input[type='checkbox'],
+.form-tarefa input[type='checkbox']:not([role='switch']) {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex-shrink: 0;
+  accent-color: var(--acao);
+}
+
+.item-nome {
+  flex: 1;
+}
+
+.item-preco {
+  font-weight: 600;
+  font-family: var(--fonte-titulo);
+  font-variant-numeric: tabular-nums;
+}
+
+.itens-compra .comprado .item-nome,
+.itens-compra .comprado .item-preco {
+  color: var(--tinta-3);
+  text-decoration: line-through;
+}
+
+.totais {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px var(--e-3);
+  margin-bottom: var(--e-3);
+  padding: var(--e-2) var(--e-3);
+  border-radius: var(--r-sm);
+  background: var(--superficie-2);
+  font-size: var(--t-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.membros {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-3);
+  margin-top: var(--e-4);
+}
+
+.membros li {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+}
+
+.avatar-membro {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--superficie-2);
+  border: 1px solid var(--linha);
+  color: var(--tinta-2);
+  font-size: var(--t-sm);
+  font-weight: 600;
+}
+
+.membro-texto {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.membro-texto small {
+  color: var(--tinta-3);
+  font-size: var(--t-xs);
+}
+
+.barra {
+  height: 8px;
+  margin-top: 6px;
+  border-radius: var(--r-pilula);
+  background: var(--superficie-2);
+  overflow: hidden;
+}
+
+.barra span {
+  display: block;
+  height: 100%;
+  border-radius: var(--r-pilula);
+  background: var(--acao-fundo);
+  transition: width 0.6s var(--ease);
+}
+
+.membro-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: var(--e-2);
+}
+
+/* ===== Formulário (dentro do diálogo) ===== */
+.form-tarefa fieldset.campo {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.form-tarefa .campo legend {
+  margin-bottom: var(--e-2);
+  font-weight: 600;
+}
+
+.form-tarefa .campo input:where(:not([role='switch'])),
+.form-tarefa .campo select,
+.form-tarefa .campo textarea,
+.item-form input,
+.form-tarefa .linha input {
+  width: 100%;
+  min-height: var(--toque);
+  padding: var(--e-2) var(--e-3);
+  border: var(--borda) solid var(--linha-forte);
+  border-radius: var(--r-sm);
+  background: var(--superficie);
+  font-size: var(--t-base);
+  font-weight: 400;
+}
+
+.opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-2);
+}
+
+.opcao {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-2);
+  min-height: 2.75rem;
+  padding: var(--e-2) var(--e-4);
+  border-radius: var(--r-pilula);
+  border: var(--borda) solid var(--linha-forte);
+  font-weight: 600;
+  font-size: var(--t-sm);
+  cursor: pointer;
+}
+
+.opcao > input[type] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.opcao.marcada {
+  border-color: var(--selecao);
+  background: var(--selecao);
+  color: var(--sobre-selecao);
+}
+
+.opcao:has(input:focus-visible) {
+  box-shadow: var(--foco);
+}
+
+.itens-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2);
+}
+
+.item-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 6.5rem auto;
+  gap: var(--e-2);
+}
+
+.remover {
+  display: grid;
+  place-items: center;
+  width: var(--toque);
+  height: var(--toque);
+  border-radius: var(--r-sm);
+  color: var(--tinta-3);
+}
+
+.remover:hover:not(:disabled) {
+  background: var(--vermelho-claro);
+  color: var(--vermelho);
+}
+
+.remover:disabled {
+  opacity: 0.35;
+}
+
+.adicionar {
+  align-self: flex-start;
+  margin-top: var(--e-1);
+  padding-left: 0;
+}
+
+.dica {
+  font-weight: 400;
+  color: var(--tinta-3);
+  font-size: var(--t-xs);
+}
+
+.form-tarefa .campo textarea {
+  min-height: var(--toque);
+}
+
+.form-tarefa .linha {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--e-2);
+}
+
+.lembretes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--e-2);
+}
+
+/* ===== Telas maiores ===== */
+@media (min-width: 40rem) {
+  .botao-nova {
+    display: inline-flex !important;
+  }
+
+  .fab {
+    display: none;
+  }
+
+  .form-tarefa {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: var(--e-3) var(--e-4) !important;
+  }
+
+  .form-tarefa > .tudo,
+  .form-tarefa > .dialogo-botoes {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  .conteudo:has(> .fab) {
+    padding-bottom: calc(var(--abas-altura) + var(--e-6));
+  }
+}
+
+@container palco (min-width: 60rem) {
+  .tarefas-colunas {
+    grid-template-columns: minmax(0, 1fr) minmax(17rem, 22rem);
+  }
+}
+
+/* lista vazia: a prancheta 3D acima do aviso */
+.tarefas-vazio .estado-imagem {
+  margin: 0 auto var(--e-2);
+}

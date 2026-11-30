@@ -1,0 +1,477 @@
+/* =====================================================
+   AcessaMob | Boas-vindas e cadastro inicial (mobile-first)
+   Tokens e componentes comuns: Codigo/design-system/acessamob.css
+   No celular: faixa clara da marca em cima e o passo embaixo.
+   No computador: painel menta com a foto à esquerda e o passo à direita.
+   ===================================================== */
+
+.boas-vindas {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.bv-marca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e-2) var(--e-3);
+  padding: var(--e-3) var(--e-5) var(--e-10);
+  background: var(--tom-menta);
+}
+
+.bv-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-2);
+  min-height: var(--toque);
+  border-radius: var(--r-sm);
+  color: var(--tinta);
+  text-decoration: none;
+}
+
+.bv-logo img {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.bv-nome {
+  font-family: var(--fonte-titulo);
+  font-size: var(--t-lg);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.bv-slogan,
+.bv-foto {
+  display: none;
+}
+
+.bv-acess {
+  flex: 1 1 13rem;
+  max-width: 20rem;
+  margin-left: auto;
+}
+
+@media (max-width: 39.99rem) {
+  .bv-acess {
+    max-width: none;
+  }
+}
+
+.bv-acess .acess-botao {
+  flex-direction: row;
+  gap: 6px;
+  min-height: 44px;
+  padding: 4px 6px;
+}
+
+.bv-acess .acess-botao svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.bv-conteudo {
+  /* acima da faixa da marca, senão ela cobre o indicador de passos */
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  width: 100%;
+  max-width: 34rem;
+  margin: calc(var(--e-6) * -1) auto 0;
+  padding: var(--e-5) var(--e-5) var(--e-6);
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+  background: var(--fundo);
+}
+
+.bv-conteudo h1 {
+  font-size: var(--t-titulo);
+  letter-spacing: -0.02em;
+  outline: none;
+}
+
+.bv-sub {
+  margin: var(--e-1) 0 var(--e-4);
+  color: var(--tinta-2);
+}
+
+/* indicador de passos */
+.passos {
+  display: flex;
+  gap: 6px;
+  margin-bottom: var(--e-4);
+}
+
+.passos li {
+  flex: 1;
+  height: 6px;
+  border-radius: var(--r-pilula);
+  background: var(--linha);
+}
+
+.passos li.feito {
+  background: var(--folha);
+}
+
+.passos li.atual {
+  background: var(--acao-fundo);
+}
+
+/* escolha de perfil */
+.bv-perfis {
+  display: grid;
+  gap: var(--e-3);
+}
+
+.bv-perfil {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+  width: 100%;
+  min-height: 5rem;
+  padding: var(--e-3);
+  border-radius: var(--r-lg);
+  border: var(--borda) solid var(--linha);
+  background: var(--superficie);
+  text-align: left;
+  transition: border-color 0.15s, transform 0.2s var(--ease);
+}
+
+.bv-perfil:hover {
+  border-color: var(--acao);
+}
+
+.bv-perfil:active {
+  transform: scale(0.98);
+}
+
+.bv-perfil.escolhido {
+  border-color: var(--acao);
+  background: var(--acao-suave);
+}
+
+.bv-perfil-icone {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  flex-shrink: 0;
+  border-radius: var(--r-md);
+  background: var(--acao-suave);
+  color: var(--acao);
+}
+
+.bv-perfil-icone svg {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.bv-perfil-texto {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bv-perfil-texto strong {
+  font-size: var(--t-md);
+}
+
+.bv-perfil-texto small {
+  color: var(--tinta-2);
+  font-size: var(--t-sm);
+  line-height: 1.35;
+}
+
+.bv-perfil > svg {
+  color: var(--acao);
+}
+
+.bv-pular {
+  margin-top: var(--e-4);
+  padding-left: 0;
+}
+
+.bv-fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.bv-fieldset legend {
+  margin-bottom: var(--e-3);
+  font-weight: 600;
+}
+
+.bv-dias {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--e-1);
+}
+
+.bv-dia {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: var(--toque);
+  border-radius: var(--r-sm);
+  border: var(--borda) solid var(--linha-forte);
+  background: var(--superficie);
+  font-size: var(--t-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bv-dia > input[type] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.bv-dia:has(input:checked) {
+  border-color: var(--acao);
+  background: var(--selecao);
+  color: #fff;
+}
+
+.bv-dia:has(input:focus-visible) {
+  box-shadow: var(--foco);
+}
+
+.bv-noturno {
+  color: var(--tinta-2);
+  font-size: var(--t-sm);
+}
+
+.bv-horas {
+  grid-template-columns: 1fr 1fr;
+}
+
+/* ===== Computador: painel da marca à esquerda ===== */
+@media (min-width: 64rem) {
+  .boas-vindas {
+    display: grid;
+    grid-template-columns: minmax(20rem, 2fr) 3fr;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .bv-marca {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    flex-flow: column nowrap;
+    align-items: flex-start;
+    gap: var(--e-3);
+    height: calc(100dvh - 2 * var(--e-4));
+    margin: var(--e-4) 0 var(--e-4) var(--e-4);
+    padding: var(--e-6) var(--e-8) 0;
+    border-radius: 28px;
+  }
+
+  
+
+  .bv-slogan {
+    display: block;
+    font-family: var(--fonte-titulo);
+    font-size: clamp(1.75rem, 2.6vw, 2.5rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    word-spacing: 0.06em;
+    line-height: 1.12;
+  }
+
+  .bv-slogan span {
+    color: #1c7a58;
+    white-space: nowrap;
+    font-family: var(--fonte-destaque);
+  font-style: italic;
+  font-weight: 400;
+}
+
+  
+
+  /* a pessoa sobre a forma orgânica, presa no pé do painel */
+  .bv-foto {
+    display: block;
+    flex: 1;
+    align-self: stretch;
+    position: relative;
+    min-height: 0;
+    margin-inline: calc(var(--e-8) * -1);
+  }
+
+  .bv-foto::before {
+    content: '';
+    position: absolute;
+    inset: 12% 8% -14%;
+    z-index: -1;
+    border-radius: 46% 54% 12% 12% / 42% 38% 10% 10%;
+    background: #c3dccf;
+  }
+
+  .bv-foto img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: 50% 100%;
+  }
+
+  .bv-acess {
+    position: absolute;
+    inset: auto var(--e-5) var(--e-5);
+    max-width: none;
+    margin: 0;
+  }
+
+  .bv-acess .acess-botao {
+    min-height: 52px;
+    box-shadow: var(--sombra-2);
+  }
+
+  /* o passo rola aqui dentro se a janela for muito baixa; a marca fica parada */
+  .bv-conteudo {
+    display: flex;
+    flex-direction: column;
+    max-width: none;
+    height: 100dvh;
+    margin: 0;
+    padding: var(--e-4) var(--e-8);
+    overflow-y: auto;
+    border-radius: 0;
+  }
+
+  .bv-conteudo > * {
+    width: 100%;
+    max-width: 34rem;
+    margin-inline: auto;
+  }
+
+  .bv-conteudo > :first-child {
+    margin-top: auto;
+  }
+
+  .bv-conteudo > :last-child {
+    margin-bottom: auto;
+  }
+
+  /* cadastro: campos lado a lado */
+  .bv-conteudo > .passos:has(+ .bv-largo),
+  .bv-conteudo > .bv-largo {
+    max-width: 46rem;
+  }
+
+  .bv-largo .formulario {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: var(--e-3) var(--e-4);
+  }
+
+  .bv-largo .bv-quatro {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: end;
+  }
+
+  /* experiência e horário dividem a primeira linha (sem o código de convite) */
+  .bv-quatro > .campo:first-child,
+  .bv-quatro > .bv-horas {
+    grid-column: span 2;
+  }
+
+  .bv-largo .voltar {
+    min-height: 36px;
+    margin: 0;
+  }
+
+  .bv-largo .bv-form3 {
+    gap: var(--e-2) var(--e-3);
+  }
+
+  .bv-largo .formulario > .btn,
+  .bv-largo .bv-tudo {
+    grid-column: 1 / -1;
+  }
+
+  .bv-perfil {
+    min-height: 5.5rem;
+    padding: var(--e-4);
+  }
+}
+
+/* login e cadastro */
+.bv-form3 {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-4);
+}
+
+.bv-form3 .bv-sub {
+  margin: 0;
+}
+
+.bv-dica {
+  color: var(--tinta-2);
+  font-weight: 400;
+}
+
+.bv-senha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--e-2);
+}
+
+.bv-aceite {
+  display: flex;
+  align-items: center;
+  line-height: 1.35;
+  gap: var(--e-3);
+  min-height: 2.75rem;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.bv-aceite > input[type] {
+  flex: none;
+  width: 1.5rem;
+  min-height: 0;
+  height: 1.5rem;
+  padding: 0;
+  accent-color: var(--acao);
+}
+
+.bv-outro {
+  display: grid;
+  justify-items: center;
+  gap: var(--e-2);
+  margin-top: var(--e-4);
+  padding-top: var(--e-4);
+  border-top: 1px solid var(--linha);
+  color: var(--tinta-2);
+}
+
+/* aviso de convite recebido por link */
+.bv-convite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-1) var(--e-3);
+  margin-bottom: var(--e-5);
+  padding: var(--e-3) var(--e-3) var(--e-3) var(--e-4);
+  border-radius: var(--r-lg);
+  background: var(--tom-menta);
+  color: var(--tinta);
+}
+
+.bv-convite p {
+  flex: 1 1 16rem;
+  font-size: var(--t-sm);
+}
+

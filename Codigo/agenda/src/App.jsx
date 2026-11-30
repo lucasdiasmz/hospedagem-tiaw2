@@ -1,37 +1,48 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import Cabecalho from './components/Cabecalho.jsx';
 import DialogoDetalhes from './components/DialogoDetalhes.jsx';
 import DialogoNovo from './components/DialogoNovo.jsx';
 import Mes from './components/Mes.jsx';
 import PainelDia from './components/PainelDia.jsx';
 import Semana from './components/Semana.jsx';
-import Sidebar from './components/Sidebar.jsx';
-import Toast from './components/Toast.jsx';
+import Shell from '@ds/Shell.jsx';
+import Toast from '@ds/Toast.jsx';
+import { AvisoEspera, Estado } from '@ds/Componentes.jsx';
+import { IconeMais } from '@ds/Icones.jsx';
+import { usePermissoes } from '@ds/permissoes.js';
 import { useAgenda } from './hooks/useAgenda.js';
 import { hoje } from './utils/datas.js';
 
 const MESES_PADRAO = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto',
   'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 const DIAS_PADRAO = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
+/* o que o cuidador pode marcar (o servidor confere o mesmo) */
+const TIPOS_DO_CUIDADOR = ['medicamento', 'anotacao'];
 
 export default function App() {
   const agenda = useAgenda();
+  /* familiar cria e edita tudo; cuidador marca remédios e anotações (e edita o que marcou)
+     e conclui os outros compromissos; idoso só vê */
+  const { pode } = usePermissoes();
+  const podeTudo = pode('agenda.criar');
+  const podeCriar = podeTudo || pode('agenda.anotar');
   const { catalogos } = agenda;
 
   const [novoAberto, setNovoAberto] = useState(false);
   const [aberto, setAberto] = useState(null);
   const [aviso, setAviso] = useState(null);
-  const proximosRef = useRef(null);
 
   /* rótulos, cores e nomes vêm dos catálogos do banco */
   const tipos = catalogos?.tiposEvento || [];
+  const tiposNovo = podeTudo ? tipos : tipos.filter((t) => TIPOS_DO_CUIDADOR.includes(t.id));
+  const meu = (evento) => Boolean(evento?.criadoPor) && evento.criadoPor === agenda.usuario?.id;
   const rotuloTipo = (id) => tipos.find((t) => t.id === id)?.rotulo || id;
-  const statusInfo = (id) => catalogos?.statusEvento.find((s) => s.id === id) || { id, rotulo: id, cor: '#8b97ad' };
+  const statusInfo = (id) => catalogos?.statusEvento.find((s) => s.id === id) || { id, rotulo: id, cor: '#8a9a94' };
   const [ano, mesNum] = agenda.mes.split('-').map(Number);
   const nomeMes = (catalogos?.meses || MESES_PADRAO)[mesNum - 1] + ' ' + ano;
 
-  function avisar(msg) {
-    setAviso({ msg, id: Date.now() });
+  function avisar(msg, tipo) {
+    setAviso({ msg, tipo, id: Date.now() });
   }
 
   async function gravar(acao, msgOk) {
@@ -39,7 +50,7 @@ export default function App() {
       await acao();
       avisar(msgOk);
     } catch (e) {
-      avisar('Não foi possível salvar: ' + e.message);
+      avisar('Não foi possível salvar: ' + e.message, 'erro');
     }
   }
 
@@ -48,7 +59,7 @@ export default function App() {
     await agenda.criar(evento);
     setNovoAberto(false);
     agenda.selecionar(evento.data);
-    avisar('Compromisso adicionado');
+    avisar(evento.tipo === 'anotacao' ? 'Anotação adicionada' : 'Compromisso adicionado');
   }
 
   function mudarStatus(evento, status) {
@@ -59,11 +70,6 @@ export default function App() {
   function excluir(evento) {
     setAberto(null);
     gravar(() => agenda.excluir(evento.eventoId), 'Compromisso excluído');
-  }
-
-  function verProximos() {
-    proximosRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    proximosRef.current?.focus({ preventScroll: true });
   }
 
   const propsQuadro = {
@@ -78,23 +84,22 @@ export default function App() {
   let conteudo;
   if (agenda.erro && !agenda.carregado) {
     conteudo = (
-      <div className="card aviso-erro" role="alert">
-        <h2>Não foi possível carregar a agenda</h2>
-        <p>{agenda.erro}. Verifique se o servidor da agenda está rodando (Codigo/agenda/server).</p>
-      </div>
+      <Estado tipo="erro" titulo="Não foi possível carregar a agenda"
+        acao={<button type="button" className="btn" onClick={() => window.location.reload()}>Tentar de novo</button>}>
+        <p>{agenda.erro}. Confira a internet e tente de novo.</p>
+      </Estado>
     );
   } else if (!agenda.carregando && !agenda.idosoId) {
     conteudo = (
-      <div className="card aviso-erro">
-        <h2>Nenhum idoso acompanhado</h2>
+      <Estado titulo="Nenhum idoso acompanhado">
         <p>Quando você acompanhar um idoso, a agenda dele aparece aqui.</p>
-      </div>
+      </Estado>
     );
   } else {
     conteudo = (
-      <div className="agenda-grade">
+      <div className={'agenda-grade agenda-grade--' + agenda.visao}>
         {agenda.visao === 'semana' ? (
-          <Semana dias={agenda.semana} {...propsQuadro} />
+          <Semana dias={agenda.semana} {...propsQuadro} aoNovo={podeCriar ? () => setNovoAberto(true) : null} />
         ) : (
           <Mes
             mes={agenda.mes}
@@ -109,44 +114,45 @@ export default function App() {
           eventos={agenda.eventosDoDia(agenda.selecionado)}
           carregado={agenda.carregado}
           proximos={agenda.proximos}
-          proximosRef={proximosRef}
           rotuloTipo={rotuloTipo}
           statusInfo={statusInfo}
           aoSelecionar={agenda.selecionar}
           aoAbrir={setAberto}
-          aoNovo={() => setNovoAberto(true)}
+          aoNovo={podeCriar ? () => setNovoAberto(true) : null}
         />
       </div>
     );
   }
 
+  const idoso = agenda.idosos.find((i) => i.id === agenda.idosoId);
+
   return (
-    <>
-      <div className="app">
-        <Sidebar usuario={agenda.usuario} aoNovoCompromisso={() => setNovoAberto(true)} aoVerProximos={verProximos} />
-
-        <div className="coluna">
-          <main className="conteudo">
-            <Cabecalho
-              usuario={agenda.usuario}
-              mes={agenda.mes}
-              resumo={agenda.resumo}
-              visao={agenda.visao}
-              aoMudarVisao={agenda.mudarVisao}
-              aoHoje={() => agenda.selecionar(hoje())}
-              aoNovo={() => setNovoAberto(true)}
-            />
-            {conteudo}
-          </main>
-        </div>
-      </div>
-
+    <Shell tela="agenda" usuario={agenda.usuario}>
+      <Cabecalho
+        idoso={idoso}
+        mes={agenda.mes}
+        resumo={agenda.resumo}
+        visao={agenda.visao}
+        aoMudarVisao={agenda.mudarVisao}
+        aoHoje={() => agenda.selecionar(hoje())}
+        aoNovo={podeCriar ? () => setNovoAberto(true) : null}
+        rotuloNovo={podeTudo ? 'Novo compromisso' : 'Remédio ou anotação'}
+      />
+      <AvisoEspera ativo={agenda.carregando} />
+      {conteudo}
+      {podeCriar && (
+        <button type="button" className="fab" onClick={() => setNovoAberto(true)}>
+          <IconeMais />
+          Novo
+        </button>
+      )}
       <Toast aviso={aviso} />
 
       <DialogoNovo
         aberto={novoAberto}
         dataInicial={agenda.selecionado}
-        tipos={tipos}
+        tipos={tiposNovo}
+        titulo={podeTudo ? 'Novo compromisso' : 'Marcar remédio ou anotação'}
         aoFechar={() => setNovoAberto(false)}
         aoSalvar={salvarNovo}
       />
@@ -156,9 +162,11 @@ export default function App() {
         rotuloTipo={rotuloTipo}
         statusInfo={statusInfo}
         aoFechar={() => setAberto(null)}
+        podeEditar={pode('agenda.editar') || meu(aberto)}
+        podeConcluir={pode('agenda.concluir')}
         aoMudarStatus={mudarStatus}
         aoExcluir={excluir}
       />
-    </>
+    </Shell>
   );
 }

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "node Codigo/build-unificado.mjs",
+  "installCommand": "echo sem dependencias na raiz",
+  "outputDirectory": "dist",
+  "framework": null,
+  "rewrites": [
+    { "source": "/srv/inicio/:caminho*", "destination": "https://acessamob-inicio-api.onrender.com/inicio/:caminho*" },
+    { "source": "/srv/agenda/:caminho*", "destination": "https://acessamob-inicio-api.onrender.com/agenda/:caminho*" },
+    { "source": "/srv/cadastro/:caminho*", "destination": "https://acessamob-inicio-api.onrender.com/cadastro/:caminho*" },
+    { "source": "/srv/tarefas/:caminho*", "destination": "https://acessamob-inicio-api.onrender.com/tarefas/:caminho*" },
+    { "source": "/srv/medicamentos/:caminho*", "destination": "https://acessamob-inicio-api.onrender.com/medicamentos/:caminho*" },
+    { "source": "/srv/cuidadores/:caminho*", "destination": "https://acessamob-inicio-api.onrender.com/cuidadores/:caminho*" },
+    { "source": "/srv/perfil/:caminho*", "destination": "https://acessamob-inicio-api.onrender.com/perfil/:caminho*" },
+    { "source": "/idoso/:caminho*", "destination": "/idoso/index.html" }
+  ]
+}
