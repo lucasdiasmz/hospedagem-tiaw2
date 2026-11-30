@@ -151,13 +151,13 @@ O familiar abre Cuidadores, busca e filtra os profissionais, abre o perfil de um
 
 ### Design System
 
-O site publicado usa o design system de `Codigo/design-system/`, descrito em [DESIGN.md](../../DESIGN.md). Ele substituiu, em novembro de 2026, o Design System da Etapa 2, mostrado mais abaixo.
+O site publicado usa o design system de `Codigo/design-system/`, descrito em [DESIGN.md](../../DESIGN.md).
 
 ![Design System do AcessaMob](../images/design-system.png)
 
 O Design System completo está em [design-system.pdf](../files/design-system.pdf).
 
-**Design system implementado**
+**Resumo**
 
 | Uso                         | Cor       |
 | --------------------------- | --------- |
@@ -173,38 +173,6 @@ O Design System completo está em [design-system.pdf](../files/design-system.pdf
 - **Componentes:** botões em pílula (um cheio por tela), cards, cartão de destaque com a régua do dia, etiquetas de estado, campos e o menu (barra do topo e abas no celular, menu lateral em três grupos no computador).
 - **Acessibilidade:** opções de letra maior e modo escuro em todas as telas.
 - **Fontes e ferramentas:** Fontshare (Satoshi), Google Fonts (Gelasio), Figma, Visual Studio Code, React e CSS.
-
-**Design System da Etapa 2**
-
-![Design System da Etapa 2](../images/design-system-etapa-2.png)
-
-O Design System completo da Etapa 2 está em [design-system-etapa-2.pdf](../files/design-system-etapa-2.pdf).
-
-**Paleta de cores**
-
-| Uso        | Cor       |
-| ---------- | --------- |
-| Background | `#DDE5E9` |
-| Primary    | `#406399` |
-| Secondary  | `#CAD6EF` |
-| Accent     | `#406399` |
-| Text       | `#050315` |
-
-**Tipografia**
-
-| Elemento             | Fonte | Tamanho |
-| -------------------- | ----- | ------- |
-| Título (H1/H2)       | Lora  | 40px    |
-| Subtítulo (H3)       | Inter | 27px    |
-| Corpo de texto       | Inter | 24px    |
-
-Os tamanhos de fonte maiores que o usual foram escolhidos para facilitar a leitura por pessoas idosas.
-
-**Escala de espaçamento:** 4px, 8px, 16px, 24px, 32px e 48px.
-
-**Componentes visuais:** padronização de botões principais, cards, logo e menu de navegação.
-
-**Ferramentas utilizadas:** Realtime Colors, Canva, Google Fonts e Figma.
 
 ### Wireframes
 
@@ -235,7 +203,7 @@ Estrutura das telas do site publicado no computador, em baixa fidelidade, para o
 13. **Solicitar atendimento:** para quem é, serviço, data, horário e mensagem opcional.
 14. **Mensagens:** conversas com os cuidadores.
 
-> As versões anteriores, feitas na Etapa 2 para o app mobile, continuam disponíveis: [wireframes de média fidelidade](../images/wireframes.jpeg) e [wireframes de baixa fidelidade (PDF)](../files/wireframes-baixa-fidelidade-etapa-2.pdf).
+> Os wireframes de média fidelidade feitos na Etapa 2 para o app mobile, usados na avaliação heurística, continuam em [wireframes.jpeg](../images/wireframes.jpeg).
 
 ### Protótipo Interativo
 
