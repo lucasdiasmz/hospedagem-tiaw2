@@ -2,7 +2,7 @@ import 'dotenv/config';
 import { conectar, criarApp } from './app.js';
 import { carregarSegredo } from '../../../auth/sessao.js';
 
-/* porta 3003: 3001 e 3002 são dos backends da homepage e da agenda (ver Codigo/README.md) */
+/* porta 3003: 3001 e 3002 são das APIs do Início e da agenda (ver Codigo/README.md) */
 const PORTA = process.env.PORT || 3003;
 
 if (!process.env.MONGODB_URI) {

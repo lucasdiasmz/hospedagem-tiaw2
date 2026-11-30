@@ -40,4 +40,4 @@ Como o projeto utiliza React com Next.js, a estrutura da interface fica em arqui
 
 Os registros iniciais são fictícios e servem somente para demonstração. O projeto não possui backend, autenticação, sincronização entre dispositivos nem envio de notificações médicas. Não utilize os dados ou textos demonstrativos como orientação clínica.
 
-O wireframe de referência está na pasta `../Referencias/wireframe.png`; o guia técnico está um nível acima, em `../GUIA_IMPLEMENTACAO_AcessaMob.docx`.
+O wireframe de referência está em `../Referencias/wireframe.png`.

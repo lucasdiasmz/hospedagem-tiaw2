@@ -13,7 +13,7 @@ O **AcessaMob** é uma plataforma web que conecta pessoas que precisam de cuidad
 O sistema foi pensado para três perfis, que usam as mesmas telas com permissões diferentes:
 
 * **Familiar responsável:** organiza a rotina, divide tarefas e procura cuidadores;
-* **Cuidador(a):** registra doses, anotações e a passagem de plantão durante o turno;
+* **Cuidador(a):** registra doses, anotações e o que foi feito durante o turno;
 * **Idoso ou pessoa com mobilidade reduzida:** vê o próximo cuidado, registra a dose e pede ajuda, numa versão simplificada.
 
 O uso principal é no celular, por isso as telas são *mobile-first*, com alvos de toque grandes, opção de letra maior e modo escuro.
@@ -31,7 +31,7 @@ Desenvolver uma solução digital que facilite a conexão entre pessoas que nece
 * Agenda de consultas, exames, visitas e remédios (semana e mês);
 * Cadastro de medicamentos e lista de doses do dia, com doses adiadas;
 * Tarefas da rede de apoio, com lista de compras;
-* Linha do tempo (diário de cuidado) com passagem de plantão;
+* Linha do tempo (diário de cuidado) com o que foi feito em cada dia;
 * Perfil do idoso;
 * Busca e filtragem de cuidadores, perfil profissional, solicitação de atendimento e avaliação;
 * Mensagens entre a família e o cuidador.
@@ -57,7 +57,7 @@ Desenvolver uma solução digital que facilite a conexão entre pessoas que nece
 
 ## ▶️ Como rodar
 
-Para rodar no computador, você precisa de Node.js 20 ou mais recente e de um MongoDB (local ou Atlas). Cada tela é um módulo React + Vite com a sua própria API, e cada um roda numa porta fixa. O passo a passo, com a tabela de comandos de cada módulo, está em [`Codigo/README.md`](Codigo/README.md#como-rodar-tudo).
+Para rodar no computador, você precisa de Node.js 22.12 ou mais recente e de um MongoDB (local ou Atlas). Cada tela é um módulo React + Vite com a sua própria API, e cada um roda numa porta fixa. O passo a passo, com a tabela de comandos de cada módulo, está em [`Codigo/README.md`](Codigo/README.md#como-rodar-tudo).
 
 Para publicar o banco, as APIs e o site, siga [`Codigo/HOSPEDAGEM.md`](Codigo/HOSPEDAGEM.md). O site é montado num só pacote por `node Codigo/build-unificado.mjs`, e as APIs rodam juntas em [`Codigo/servidor-unico/`](Codigo/servidor-unico/).
 

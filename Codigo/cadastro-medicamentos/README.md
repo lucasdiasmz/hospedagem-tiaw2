@@ -1,8 +1,8 @@
 # AcessaMob | Cadastro de medicamentos
 
-Tela de **cadastro de medicamentos** (requisito 7 do planejamento da sprint, tipo CI) em React + Vite. O visual segue o Design System do projeto: Lora nos títulos, Inter no texto, cores `#050315`, `#DDE5E9`, `#406399` e `#CAD6EF` e espaçamentos de 4, 8, 16, 24, 32 e 48 px.
+Tela de **cadastro de medicamentos** (RF008) em React + Vite. O visual vem do design system comum (`Codigo/design-system/`).
 
-O usuário escolhe o idoso e informa nome, dosagem, categoria, forma, via, frequência, horários e observações. Os medicamentos ficam no MongoDB, acessado pela API em `Codigo/cadastro-medicamentos/server`. Idosos e catálogos (formas e vias) vêm de `Codigo/db/db.json`.
+O usuário escolhe o idoso e informa nome, dosagem, categoria, forma, via, vezes por dia, horários, dias da semana e observações. Também pode editar e pausar os remédios já cadastrados, inclusive os criados pela Agenda. No celular, o formulário e a lista se alternam em abas. Os medicamentos ficam no MongoDB, acessado pela API em `Codigo/cadastro-medicamentos/server`, que também informa os idosos da pessoa logada. Só o familiar e o cuidador abrem esta tela.
 
 ## Como rodar
 
@@ -14,15 +14,16 @@ npm run dev      # servidor de desenvolvimento em http://localhost:5175
 npm run build    # gera a versão final em dist/
 ```
 
+O Vite repassa `/medicamentos` e `/idosos` para a API na porta 3003.
+
 ## Estrutura
 
 ```
 src/
-├── App.jsx                      # monta a página e guarda a lista e os avisos
+├── App.jsx                      # monta a página e guarda a lista, o idoso escolhido e os avisos
 ├── main.jsx                     # ponto de entrada
-├── components/                  # Navbar, FormMedicamento, ListaMedicamentos, Toast
-├── data/db.js                   # idosos, catálogos e usuário vindos do db.json
+├── components/                  # FormMedicamento, ListaMedicamentos
 ├── services/api.js              # chamadas à API (VITE_API_URL muda o endereço)
-├── utils/medicamentos.js        # frequências, horários padrão, ids e validação
-└── styles/cadastro-medicamentos.css
+├── utils/medicamentos.js        # frequências, horários padrão e validação
+└── styles/cadastro-medicamentos.css   # estilos da tela (o resto vem de design-system/)
 ```

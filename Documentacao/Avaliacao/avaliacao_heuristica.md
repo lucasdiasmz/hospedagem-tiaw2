@@ -2,7 +2,7 @@
 
 # Avaliação Heurística
 
-Relatório de avaliação heurística dos wireframes do aplicativo (média fidelidade, versão 1.0). O documento original está em [relatorio-avaliacao-heuristica.pdf](relatorio-avaliacao-heuristica.pdf).
+Relatório de avaliação heurística dos wireframes do aplicativo (média fidelidade, versão 1.0), feito na Etapa 2, quando o projeto ainda tinha o nome provisório **RedeCuidado** e era pensado como app mobile. Os wireframes avaliados estão em [wireframes.jpeg](../images/wireframes.jpeg), e o documento original, em [relatorio-avaliacao-heuristica.pdf](relatorio-avaliacao-heuristica.pdf).
 
 ## 1. Escopo e método
 

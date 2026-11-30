@@ -33,6 +33,7 @@ Relação de ferramentas empregadas pelo grupo durante o projeto.
 | --------------------------- | --------------- | -------------------------------------------------------------------------------------------------- |
 | Processo de Design Thinking | Miro            | https://miro.com/app/board/uXjVHwguPkY=/                                                           |
 | Hospedagem do site          | Vercel          | https://acessamob.vercel.app                                                                       |
+| Hospedagem das APIs         | Render          | https://acessamob-inicio-api.onrender.com/api/saude                                                |
 | Protótipo Interativo        | Figma           | https://www.figma.com/make/WdsVFt8bIG4L0QEj313VKZ/Prot%C3%B3tipo---TIAW-2                          |
 | Repositório e Kanban        | GitHub          | https://github.com/ICEI-PUC-Minas-PMGES-TI/pmg-es-2026-2-ti2-8183100-acessa-mob                    |
 | Banco de dados              | MongoDB Atlas   | https://www.mongodb.com/atlas                                                                      |

@@ -418,6 +418,8 @@ Os highlights individuais de cada entrevista estão no [mesmo documento (PDF)](.
 
 #### Mapa de Empatia — Moisés Oliveira Cardoso
 
+![Mapa de empatia — Moisés Oliveira Cardoso](../images/mapa-empatia-moises.png)
+
 * **O que Pensa e Sente?**
   * Insegurança quanto à sua saúde, já que não encontra ajuda.
   * Se sente solitário.
@@ -433,8 +435,6 @@ Os highlights individuais de cada entrevista estão no [mesmo documento (PDF)](.
   * Anda cabisbaixo.
   * Busca evitar contatos sociais.
   * Passa a maior parte do tempo em casa.
-
-![Mapa de empatia do Moisés](../images/mapa-empatia-moises.png)
 
 ---
 

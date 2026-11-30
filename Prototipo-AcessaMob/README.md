@@ -6,7 +6,8 @@ Esta pasta contém somente o protótipo da funcionalidade de agenda de medicamen
 
 - `Codigo/`: aplicação independente feita com Next.js, React, JavaScript/JSX e CSS.
 - `Referencias/wireframe.png`: cópia do wireframe utilizado para orientar a interface.
-- `GUIA_IMPLEMENTACAO_AcessaMob.docx`: guia técnico com a estrutura dos arquivos e as instruções de execução.
+
+A estrutura dos arquivos e as instruções de execução estão em [`Codigo/README.md`](Codigo/README.md). Este protótipo não faz parte da navegação do sistema: a agenda do AcessaMob é a de `Codigo/agenda/`, na raiz do repositório.
 
 ## Executar
 

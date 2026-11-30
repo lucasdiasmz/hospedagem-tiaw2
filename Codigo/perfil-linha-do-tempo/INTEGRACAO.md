@@ -1,5 +1,10 @@
 # Guia de integração — AcessaMob
 
+> **Plano inicial, não seguido.** Este guia propunha juntar tudo em `Codigo/app/`, com um back-end e um
+> front-end só. Na integração, o grupo manteve um módulo por tela, com o visual, o menu e o login em
+> comum (`Codigo/design-system/` e `Codigo/auth/`), e as APIs rodando juntas no `Codigo/servidor-unico/`.
+> A estrutura atual está em [`Codigo/README.md`](../README.md). O texto abaixo fica como registro.
+
 Como juntar as partes de cada integrante num software único (um back-end, um front-end, um banco).
 
 ---

@@ -1,7 +1,7 @@
 import { DIAS_SEMANA } from '../validacao.js';
 import { diaDaSemana } from './tempo.js';
 
-/* coleção de origem do evento → "tipo" usado nos registros do dia (a homepage grava esses registros) */
+/* coleção de origem do evento → "tipo" usado nos registros do dia (o Início grava esses registros) */
 const TIPO_REGISTRO = {
   medicamentos: 'medicamento',
   tarefas: 'tarefa',

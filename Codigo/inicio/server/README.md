@@ -1,6 +1,7 @@
-# AcessaMob — backend da homepage
+# AcessaMob — backend do Início
 
-API em Node.js + Express sobre o modelo de dados de `Codigo/db/db.json`.
+API em Node.js + Express sobre o modelo de dados de `Codigo/db/db.json`. Além da tela Início, atende
+o login e o cadastro (tela de boas-vindas), a tela Vincular, o Meu perfil e a Linha do tempo.
 Sem configuração, carrega o `db.json` em memória (as mudanças somem ao reiniciar).
 Com `MONGODB_URI` definida, usa o MongoDB — nenhuma outra mudança é necessária.
 
@@ -51,8 +52,11 @@ recarrega o `db.json`.
 ## Usuário logado
 
 O usuário vem da sessão: um cookie assinado, criado ao entrar e conferido por todas as APIs
-(`Codigo/auth`). Cuidadores só acessam os idosos com vínculo ativo; clientes, os
-idosos que cadastraram.
+(`Codigo/auth`). Cuidadores só acessam os idosos com vínculo ativo; clientes (familiares), os
+idosos que cadastraram e os que acompanham por código ou convite.
+
+As contas de exemplo do `db.json` não têm senha. Para dar uma senha a uma delas (ou trocar a de quem
+esqueceu), com o `MONGODB_URI` no `.env`: `npm run senha -- carla.ribeiro@email.com`.
 
 ## Rotas
 
@@ -60,10 +64,19 @@ idosos que cadastraram.
 |---|---|---|
 | GET | `/api/saude` | `{ ok, banco: "memoria" \| "mongo" }` |
 | GET | `/api/catalogos` | listas de opções (formas de remédio, status...) |
-| GET | `/api/usuarios/eu` | usuário logado + perfil de cuidador ou cliente |
-| GET | `/api/idosos` | idosos que o usuário acompanha |
+| POST | `/api/auth/entrar` | `{ email, senha }` → cria o cookie da sessão |
+| POST | `/api/auth/cadastrar` | cria a conta (`papel`: idoso, cliente ou cuidador) e já entra |
+| POST | `/api/auth/sair` | apaga o cookie da sessão |
+| GET/PATCH | `/api/usuarios/eu` | usuário logado + perfil de cuidador ou cliente / muda nome e telefone |
+| PUT/DELETE | `/api/usuarios/eu/foto` | foto da conta (tela Meu perfil) |
+| GET | `/api/usuarios/:usuarioId/foto` | foto de outra pessoa da rede |
+| GET/POST | `/api/vinculo` | tela Vincular: o código do idoso ou os idosos acompanhados / entra na rede com o código |
+| GET/POST | `/api/idosos` | idosos que o usuário acompanha / o familiar cadastra mais uma pessoa |
+| POST | `/api/idosos/entrar-com-convite` | entra na rede com um código de convite |
 | GET | `/api/idosos/:idosoId` | dados do idoso |
+| GET/PUT/DELETE | `/api/idosos/:idosoId/foto` | foto do idoso |
 | GET | `/api/idosos/:idosoId/dias/:data` | linha do tempo do dia: `{ idosoId, data, itens, anotacoes }` |
+| GET | `/api/idosos/:idosoId/historico?data=` | o que foi feito no dia, para a tela Linha do tempo |
 | PATCH | `/api/idosos/:idosoId/dias/:data/itens/:itemId` | registra o item no dia (ver abaixo) |
 | POST | `/api/idosos/:idosoId/dias/:data/anotacoes` | `{ hora, texto }` (até 120 caracteres) |
 | DELETE | `/api/idosos/:idosoId/dias/:data/anotacoes/:id` | só o autor pode apagar |
@@ -106,16 +119,25 @@ O `PATCH .../itens/:itemId` aceita:
 src/
 ├── index.js              # sobe o servidor
 ├── seed.js               # npm run seed: cria o banco MongoDB a partir do db.json
-├── app.js                # usuário logado, rotas gerais e tratamento de erros
+├── definir-senha.js      # npm run senha: define a senha de uma conta
+├── app.js                # sessão, rotas gerais e tratamento de erros
 ├── validacao.js          # validação dos dados recebidos
 ├── rotas/
-│   ├── idosos.js         # idosos, dia, registros, anotações, chamados e rede
+│   ├── auth.js           # entrar, cadastrar e sair
+│   ├── usuarios.js       # a conta de quem está logado (Meu perfil) e fotos
+│   ├── vinculo.js        # tela Vincular (código do idoso)
+│   ├── idosos.js         # idosos, dia, histórico, registros, anotações, chamados, rede e convites
 │   ├── avisos.js         # avisos de quem está logado e resposta às solicitações
 │   └── cadastros.js      # CRUD de medicamentos, tarefas e consultas
 ├── servicos/
 │   ├── dia.js            # monta a linha do tempo do dia
 │   ├── acesso.js         # quem pode ver qual idoso
 │   ├── rede.js           # rede de apoio com telefones; tirar alguém da rede
+│   ├── historico.js      # o dia inteiro para a Linha do tempo
+│   ├── convites.js       # códigos de convite de uso único
+│   ├── vinculo.js        # código fixo do idoso e entrada na rede
+│   ├── idoso.js          # dados do idoso no cadastro
+│   ├── foto.js           # fotos das pessoas da rede
 │   └── tempo.js          # data/hora local
 ├── repositorios/
 │   ├── index.js          # escolhe memória ou MongoDB pela MONGODB_URI

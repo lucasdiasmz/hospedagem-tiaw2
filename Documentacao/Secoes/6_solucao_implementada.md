@@ -16,28 +16,31 @@ A aplicação está publicada na Vercel: [https://acessamob.vercel.app](https://
 
 ## Telas da Aplicação
 
-Tela **Hoje** (início) do perfil familiar, na versão publicada:
+Telas da versão publicada no celular, com dados de exemplo (perfil familiar):
 
-<img src="../images/tela-hoje-app.png" alt="Tela Hoje do AcessaMob" width="320">
+| Início | Agenda | Medicamentos | Tarefas | Cuidadores |
+| :----: | :----: | :----------: | :-----: | :--------: |
+| <img src="../../Codigo/pagina-inicial/src/imagens/tela-inicio.webp" alt="Tela Início" width="170"> | <img src="../../Codigo/pagina-inicial/src/imagens/tela-agenda.webp" alt="Tela Agenda" width="170"> | <img src="../../Codigo/pagina-inicial/src/imagens/tela-remedios.webp" alt="Tela Medicamentos" width="170"> | <img src="../../Codigo/pagina-inicial/src/imagens/tela-tarefas.webp" alt="Tela Tarefas" width="170"> | <img src="../../Codigo/pagina-inicial/src/imagens/tela-cuidadores.webp" alt="Tela Cuidadores" width="170"> |
 
-As demais telas do site estão representadas nos [wireframes do Product Design](3_product_design.md#wireframes).
+A estrutura de todas as telas está nos [wireframes do Product Design](3_product_design.md#wireframes). A tela **Hoje** do protótipo da Etapa 2, que deu origem ao Início, continua em [tela-hoje-app.png](../images/tela-hoje-app.png).
 
 ## Arquitetura da Solução
 
-O AcessaMob foi desenvolvido como um conjunto de módulos independentes, um para cada tela. Cada módulo possui um front-end em React + Vite e uma API própria em Node.js. Os módulos se ligam por um menu lateral comum, e todas as APIs usam o mesmo banco de dados MongoDB (`acessamob`).
+O AcessaMob foi desenvolvido como um conjunto de módulos, um para cada tela. Cada módulo tem um front-end em React + Vite e, quando precisa, uma API própria em Node.js. O visual, o menu e a navegação são comuns e ficam em `Codigo/design-system/`. O login é um cookie assinado que todas as APIs conferem com o código de `Codigo/auth/`, e todas usam o mesmo banco MongoDB (`acessamob`).
 
-| Módulo                           | Front-end                                   | API                                    |
-| -------------------------------- | ------------------------------------------- | -------------------------------------- |
-| Boas-vindas e cadastro inicial   | `Codigo/acessamob/`                         | —                                      |
-| Início (cuidados do dia)         | `Codigo/homepage/`                          | `Codigo/homepage/server/`              |
-| Agenda                           | `Codigo/agenda/`                            | `Codigo/agenda/server/`                |
-| Cadastro de medicamentos         | `Codigo/cadastro-medicamentos/`             | `Codigo/api-medicamentos/`             |
-| Medicamentos (lista do dia)      | `Codigo/apresentacao-medicamentos/`         | `servidor.js` na mesma pasta           |
-| Tarefas da rede de apoio         | `Codigo/tarefas-rede-apoio/`                | `Codigo/api-tarefas-rede/`             |
-| Cuidadores                       | `Codigo/perfil-cuidador/`                   | `servidor.js` na mesma pasta           |
-| Perfil do idoso e Linha do tempo | `Codigo/Guilherme/frontend/`                | `Codigo/Guilherme/backend/`            |
+| Módulo                           | Front-end                                   | API                                          |
+| -------------------------------- | ------------------------------------------- | -------------------------------------------- |
+| Página inicial pública           | `Codigo/pagina-inicial/`                    | —                                            |
+| Boas-vindas, login e cadastro    | `Codigo/boas-vindas/`                       | a do Início                                  |
+| Início (cuidados do dia)         | `Codigo/inicio/`                            | `Codigo/inicio/server/`                      |
+| Agenda                           | `Codigo/agenda/`                            | `Codigo/agenda/server/`                      |
+| Cadastro de medicamentos         | `Codigo/cadastro-medicamentos/`             | `Codigo/cadastro-medicamentos/server/`       |
+| Medicamentos (lista do dia)      | `Codigo/medicamentos/`                      | `servidor.js` na mesma pasta                 |
+| Tarefas da rede de apoio         | `Codigo/tarefas/`                           | `Codigo/tarefas/server/`                     |
+| Cuidadores e mensagens           | `Codigo/cuidadores/`                        | `servidor.js` na mesma pasta                 |
+| Perfil do idoso e Linha do tempo | `Codigo/perfil-linha-do-tempo/frontend/`    | `Codigo/perfil-linha-do-tempo/backend/` (a Linha do tempo lê a API do Início) |
 
-As instruções para executar cada módulo estão no [README da pasta Codigo](../../Codigo/README.md).
+Na versão publicada, as telas formam um site único na Vercel (`Codigo/build-unificado.mjs`) e as sete APIs rodam num processo só no Render (`Codigo/servidor-unico/`). As instruções para executar cada módulo estão no [README da pasta Codigo](../../Codigo/README.md), e as de publicação, em [HOSPEDAGEM.md](../../Codigo/HOSPEDAGEM.md).
 
 ## Módulos e APIs
 
@@ -52,10 +55,10 @@ Esta seção apresenta os módulos e APIs utilizados na solução.
 | **APIs REST**                  | Express                   | [https://expressjs.com/](https://expressjs.com/)                     |
 | **Banco de dados**             | MongoDB / MongoDB Atlas   | [https://www.mongodb.com/atlas](https://www.mongodb.com/atlas)       |
 | **Acesso ao banco**            | Mongoose / MongoDB Driver | [https://mongoosejs.com/](https://mongoosejs.com/)                   |
-| **CORS nas APIs**              | cors                      | [https://www.npmjs.com/package/cors](https://www.npmjs.com/package/cors) |
 | **Variáveis de ambiente**      | dotenv                    | [https://www.npmjs.com/package/dotenv](https://www.npmjs.com/package/dotenv) |
-| **Banco em memória (testes)**  | mongodb-memory-server     | [https://www.npmjs.com/package/mongodb-memory-server](https://www.npmjs.com/package/mongodb-memory-server) |
-| **Hospedagem**                 | Vercel                    | [https://vercel.com/](https://vercel.com/)                           |
+| **Banco em memória (demonstração)** | mongodb-memory-server | [https://www.npmjs.com/package/mongodb-memory-server](https://www.npmjs.com/package/mongodb-memory-server) |
+| **Hospedagem do site**         | Vercel                    | [https://vercel.com/](https://vercel.com/)                           |
+| **Hospedagem das APIs**        | Render                    | [https://render.com/](https://render.com/)                           |
 | **Protótipo da agenda**        | Next.js                   | [https://nextjs.org/](https://nextjs.org/)                           |
 
 ---

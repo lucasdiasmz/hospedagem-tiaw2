@@ -4,7 +4,7 @@
 |---|---|---|
 | Banco de dados | MongoDB Atlas (plano M0, gratuito) | 1 cluster, banco `acessamob` |
 | APIs | Render (Web Service gratuito) | 1 serviço com as 7 APIs (`servidor-unico/`) |
-| Sites | Vercel (plano Hobby) | 8 projetos |
+| Sites | Vercel (plano Hobby) | 1 projeto (site único; um projeto por tela é a alternativa da seção 3) |
 
 Ordem: **banco → APIs → sites → variáveis dos links do menu**. Cada etapa usa os endereços da anterior.
 
@@ -68,11 +68,11 @@ Todas as telas num endereço só, num único projeto da Vercel:
 
 - Vercel → *Add New → Project* → repositório, **Root Directory `./`** (a raiz), preset *Other*.
   O `vercel.json` da raiz já define o build (`node Codigo/build-unificado.mjs`) e a saída (`dist`).
-- A página inicial fica em `/`; as telas, em `/boas-vindas/`, `/inicio/`, `/agenda/`, `/medicamentos/`,
-  `/cadastro-medicamentos/`, `/tarefas/`, `/cuidadores/` e `/idoso/perfil` + `/idoso/linha-do-tempo`;
-  a raiz `/` abre as boas-vindas.
-- As chamadas de API vão para `/srv/<api>/...` no mesmo endereço, e a Vercel repassa ao Render
-  (as 7 APIs continuam lá, criadas pelo `render.yaml`).
+- A página inicial fica em `/`; as telas, em `/boas-vindas/` (login e cadastro), `/inicio/`, `/agenda/`,
+  `/medicamentos/`, `/cadastro-medicamentos/`, `/tarefas/`, `/cuidadores/` e `/idoso/perfil`,
+  `/idoso/linha-do-tempo` e `/idoso/conta`.
+- As chamadas de API vão para `/srv/<api>/...` no mesmo endereço, e a Vercel repassa ao Render, para o
+  servidor único `acessamob-inicio-api` (criado pelo `render.yaml`, com as 7 APIs).
 - Para testar no computador: `node Codigo/build-unificado.mjs` gera o site em `dist/`.
 
 As seções abaixo descrevem o banco, as APIs e, como alternativa, um projeto da Vercel por tela.
@@ -92,7 +92,9 @@ As seções abaixo descrevem o banco, as APIs e, como alternativa, um projeto da
 
 ## 2. APIs (Render)
 
-Em render.com: *New → Web Service*, escolha o repositório e preencha:
+O caminho usado é o servidor único (seção acima): um serviço com Root Directory `Codigo/servidor-unico`.
+A tabela abaixo é a alternativa de uma API por serviço. Em render.com: *New → Web Service*, escolha o
+repositório e preencha:
 
 | API | Root Directory | Build | Start | Variáveis |
 |---|---|---|---|---|
@@ -109,9 +111,9 @@ Em render.com: *New → Web Service*, escolha o repositório e preencha:
 - As APIs não têm CORS: só o site único, no mesmo endereço, consegue chamá-las pelo navegador.
 - Sem `MONGODB_URI`, início, agenda, medicamentos e cuidadores usam os arquivos JSON, mas no
   Render o que for salvo some quando o serviço reinicia. Use o Atlas.
-- No plano gratuito a API "dorme" após ~15 min sem uso; o primeiro acesso leva cerca de 1 min.
+- No plano gratuito a API "dorme" após 15 min sem uso; o primeiro acesso leva de 20 a 50 s.
 
-Anote o endereço de cada API (ex.: `https://acessamob-inicio.onrender.com`).
+Anote o endereço de cada API (ex.: `https://acessamob-inicio-api.onrender.com`).
 Teste abrindo `<endereço>/api/saude` (início, agenda, medicamentos e cuidadores), `<endereço>/saude`
 (cadastro e tarefas) ou `<endereço>/api/health` (perfil).
 

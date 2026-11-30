@@ -1,3 +1,5 @@
+[⬅ Voltar ao índice](../README.md)
+
 # Relatório de Teste de Usabilidade
 
 **Nome do Sistema:** AcessaMob — módulo "Tarefas da rede" ([acessamob.vercel.app/tarefas](https://acessamob.vercel.app/tarefas/))
@@ -95,7 +97,7 @@ Cada sessão durou de 20 a 30 minutos: apresentação (_"estamos testando o sist
 | Grupo               | Qtd | SUS médio | Erros/usuário | Sucesso s/ ajuda |
 | :------------------ | :-- | :-------- | :------------ | :--------------- |
 | Familiaridade Alta  | 5   | 83,0      | 1,8           | 75%              |
-| Familiaridade Média | 4   | 73,1      | 4,2           | 56%              |
+| Familiaridade Média | 4   | 73,1      | 4,3           | 56%              |
 | Familiaridade Baixa | 4   | 40,6      | 10,8          | 0%               |
 | Notebook            | 6   | 80,8      | 2,3           | 71%              |
 | Celular             | 7   | 55,0      | 7,9           | 25%              |
@@ -190,3 +192,7 @@ _(1 = discordo totalmente, 5 = concordo totalmente)_
 - **Formulário "Nova tarefa":** título, categoria (Consulta, Compra, Medicamento, Outro), itens da compra (só na categoria Compra), responsável com sugestão automática, data e hora do prazo, observações e lembretes.
 - **Ações por status:** A fazer → Iniciar / Concluir · Em andamento → Voltar para A fazer / Concluir · Concluído → Reabrir. Nenhum status oferece Editar ou Excluir.
 - **Visualização no celular (375x812):** navegação inferior (Início, Agenda, Remédios, Tarefas, Mais) e botão flutuante "Nova tarefa".
+
+---
+
+[⬅ Voltar ao índice](../README.md)

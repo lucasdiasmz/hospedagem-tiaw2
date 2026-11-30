@@ -1,6 +1,6 @@
-# AcessaMob (React)
+# AcessaMob — Início
 
-Tela inicial (dashboard) do AcessaMob em React + Vite, convertida da antiga versão estática (homepage.html + homepage.css).
+Tela Início (os cuidados do dia) do AcessaMob em React + Vite, convertida da antiga versão estática (homepage.html + homepage.css).
 
 ## Como rodar
 

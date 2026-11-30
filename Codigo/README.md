@@ -1,23 +1,27 @@
 # Código do Projeto
 
-Mantenha neste diretório todo o código do projeto. Se necessário, descreva neste arquivo aspectos relevantes da estrutura de diretórios criada para organização do código.
+Todo o código do AcessaMob fica nesta pasta.
 
 ## Estrutura
 
-Cada tela é um módulo React + Vite independente, com a sua própria API. Os módulos se ligam pelo
-menu lateral: cada um roda numa porta fixa e aponta para as portas dos outros.
+Cada tela é um módulo React + Vite independente; as que guardam dados têm a sua própria API. Os
+módulos se ligam pelo menu: cada um roda numa porta fixa e aponta para as portas dos outros.
 
 | Pasta | Tela | Web (dev) | API | Dados |
 |---|---|---|---|---|
 | `pagina-inicial/` | Página inicial pública (raiz do site) | 5181 | — | — |
-| `boas-vindas/` | Boas-vindas: escolha de perfil e cadastro inicial | 5180 | — | — |
+| `boas-vindas/` | Boas-vindas: login, cadastro, tela Vincular e escolha de quem cuidar | 5180 | a do Início (3001) | — |
 | `inicio/` | Início (cuidados do dia) | 5173 | 3001 — `inicio/server/` | MongoDB ou `db/db.json` em memória |
 | `agenda/` | Agenda | 5174 | 3002 — `agenda/server/` | MongoDB ou `db/db.json` em memória |
 | `cadastro-medicamentos/` | Cadastro de medicamentos | 5175 | 3003 — `cadastro-medicamentos/server/` | MongoDB (obrigatório) |
 | `tarefas/` | Tarefas da rede de apoio | 5176 | 3004 — `tarefas/server/` | MongoDB (obrigatório) |
 | `medicamentos/` | Medicamentos (lista do dia) | 5177 | 3005 — `servidor.js` | MongoDB ou `db.json` da pasta |
-| `cuidadores/` | Cuidadores | 5178 | 3006 — `servidor.js` | MongoDB ou `db.json` da pasta |
-| `perfil-linha-do-tempo/` | Perfil do idoso (`/perfil`) e Linha do tempo (`/linha-do-tempo`) | 5179 | 3007 — `perfil-linha-do-tempo/backend/` | MongoDB (ou `npm run demo`, em memória) |
+| `cuidadores/` | Cuidadores e Mensagens | 5178 | 3006 — `servidor.js` | MongoDB ou `db.json` da pasta |
+| `perfil-linha-do-tempo/` | Perfil do idoso (`/perfil`), Linha do tempo (`/linha-do-tempo`) e Meu perfil (`/conta`) | 5179 | 3007 — `perfil-linha-do-tempo/backend/` (a Linha do tempo lê a API do Início) | MongoDB (ou `npm run demo`, em memória) |
+| `design-system/` | visual, menu (`Shell.jsx`), navegação e permissões comuns a todas as telas | — | — | — |
+| `auth/` | login (cookie assinado), vínculo e permissões, usados pelas 7 APIs | — | — | — |
+| `servidor-unico/` | as 7 APIs num processo só, para o Render (porta 3010) | — | — | — |
+| `build-unificado.mjs` | junta a página inicial e as 8 telas num site só, para a Vercel | — | — | — |
 | `db/db.json` | modelo de dados global do projeto; popula o banco MongoDB | — | — | — |
 
 Convenção das pastas: cada pasta leva o nome da tela (o mesmo do menu), com o front-end na raiz
@@ -109,16 +113,19 @@ pelas boas-vindas é levado para elas antes de abrir qualquer tela.
 | Agenda | só ver | cria e edita | marca remédios e anotações (e edita o que marcou); conclui os outros |
 | Medicamentos do dia | registrar dose | tudo | registrar dose e cadastrar remédio |
 | Cadastro de medicamentos | — | tudo | cadastra e edita |
-| Tarefas | — | cria e distribui | só as tarefas dele |
-| Linha do tempo | só ver | tudo | marcar como visto e passagem de plantão |
-| Perfil do idoso | só ver | edita | só ver |
-| Cuidadores | buscar, pedir e avaliar | tudo | — |
+| Tarefas | só ver | cria, edita e distribui | cria, edita e conclui |
+| Linha do tempo | só ver | só ver | só ver |
+| Perfil do idoso | preenche os próprios dados e a foto | edita | só ver |
+| Cuidadores | buscar, pedir, avaliar e mandar mensagem | tudo | só ver (confere como o próprio perfil aparece) |
+| Vínculo | mostra o código dele | digita o código do idoso | digita o código do idoso |
+| Mensagens | conversas com cuidadores | conversas com cuidadores | Solicitações de mensagem: aceita, recusa e responde |
 
 Esconder no front só organiza a tela: quem barra são as APIs. Ao mudar uma regra, mude os dois lados.
 
 ## Como rodar tudo
 
-Em cada pasta de tela e de API, uma vez: `npm install`. Depois, um terminal para cada comando:
+Precisa do Node.js 22.12 ou mais recente. Em cada pasta de tela e de API, uma vez: `npm install`.
+Depois, um terminal para cada comando:
 
 | Módulo | API | Web |
 |---|---|---|

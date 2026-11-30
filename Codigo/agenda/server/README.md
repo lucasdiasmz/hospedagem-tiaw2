@@ -1,8 +1,8 @@
 # AcessaMob — backend da agenda
 
 API em Node.js + Express sobre o modelo de dados de `Codigo/db/db.json`, no mesmo formato do
-backend da homepage. Sem configuração, carrega o `db.json` em memória (as mudanças somem ao
-reiniciar). Com `MONGODB_URI` definida, usa o MongoDB — o mesmo banco da homepage.
+backend do Início. Sem configuração, carrega o `db.json` em memória (as mudanças somem ao
+reiniciar). Com `MONGODB_URI` definida, usa o MongoDB — o mesmo banco do Início.
 
 ## Como rodar
 
@@ -17,7 +17,7 @@ Com `npm run dev` rodando aqui e no front (`Codigo/agenda`), o Vite repassa `/ap
 
 ## Banco do projeto (MongoDB Atlas)
 
-A agenda usa o mesmo banco da homepage (cluster `cluster0.xxusils.mongodb.net`, banco `acessamob`).
+A agenda usa o mesmo banco do Início (cluster `cluster0.xxusils.mongodb.net`, banco `acessamob`).
 
 1. Peça ao grupo o usuário e a senha do banco (não ficam no repositório).
 2. Crie o arquivo `server/.env` com:
@@ -28,11 +28,11 @@ A agenda usa o mesmo banco da homepage (cluster `cluster0.xxusils.mongodb.net`, 
    MONGODB_DB=acessamob
    ```
 
-   (é o mesmo `.env` da homepage, só muda a porta)
+   (é o mesmo `.env` do Início, só muda a porta)
 
 3. Rode `npm install` e `npm run dev`. O terminal deve mostrar `banco: mongo`.
 
-Na primeira conexão, coleções vazias são populadas com o `db.json`, como na homepage.
+Na primeira conexão, coleções vazias são populadas com o `db.json`, como no Início.
 
 `npm run seed` recarrega **só** as coleções da agenda (`eventosAgenda` e `exames`) a partir do
 `db.json`, sem mexer nas outras. Mesmo assim, combine com o grupo antes de rodar no banco compartilhado.
@@ -77,8 +77,8 @@ Cada item de `eventos` é uma ocorrência de um evento num dia:
 
 - Eventos com `recorrencia` aparecem em cada dia da semana listado, a partir da `data` de início.
 - Status da ocorrência: `cancelado` vale para todas as repetições; nas repetições (fora do dia de
-  início) o status volta a `confirmado`; se o item de origem foi registrado como **feito** na tela
-  inicial (coleção `registros`), a ocorrência fica `concluido`.
+  início) o status volta a `confirmado`; se o item de origem foi registrado como **feito** no Início
+  (coleção `registros`), a ocorrência fica `concluido`.
 - `resumo`: consultas, exames e visitas do mês (sem os cancelados) e `medicamento` = remédios
   ativos do idoso.
 
@@ -98,7 +98,9 @@ Cada item de `eventos` é uma ocorrência de um evento num dia:
 - `status` (de `catalogos.statusEvento`, padrão `confirmado`), `subtitulo` (até 80), `recorrencia`
   (`null`, `{ "frequencia": "diaria" }` ou `{ "frequencia": "semanal", "diasSemana": ["seg", "qua"] }`)
   e `lembrete` (`minutosAntes` de 0 a 10080) são opcionais.
-- No `PATCH`, envie só os campos que mudam. Compromissos criados pela agenda têm `origem: null`.
+- No `PATCH`, envie só os campos que mudam. Compromissos criados pela agenda têm `origem: null`,
+  exceto os do tipo `medicamento`: eles viram um remédio de verdade na coleção `medicamentos` e guardam
+  `origem: { colecao: "medicamentos", id }` (`servicos/remedioDaAgenda.js`).
 
 ## Estrutura
 
@@ -112,6 +114,7 @@ src/
 ├── rotas/idosos.js          # idosos, agenda do mês e próximos
 ├── rotas/eventos.js         # CRUD de eventosAgenda
 ├── servicos/agenda.js       # expande recorrências, junta registros e monta o resumo
+├── servicos/remedioDaAgenda.js  # "Medicamento" marcado na agenda vira remédio na coleção medicamentos
 ├── servicos/acesso.js       # quem pode ver cada idoso
 ├── servicos/tempo.js        # data e hora atuais, dia da semana
 └── validacao.js             # validação dos campos

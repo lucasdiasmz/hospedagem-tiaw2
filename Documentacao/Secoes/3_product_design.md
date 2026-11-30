@@ -63,7 +63,7 @@ Nesta etapa, os insights e validações obtidos no Product Discovery foram trans
 
 ### Proposta para a Persona Moisés Oliveira Cardoso (Idoso)
 
-![Proposta de valor do Moisés](../images/proposta-valor-moises.png)
+![Proposta de valor — Moisés Oliveira Cardoso](../images/proposta-valor-moises.png)
 
 - **Dores:** solidão; falta de familiares e amigos próximos; falta de profissionais.
 - **Tarefas:** buscar companhia; encontrar ajuda para atividades difíceis.
@@ -145,15 +145,33 @@ O menu lateral fica disponível em todas as telas e se divide em três grupos: *
 
 ![Task flow: solicitar atendimento de um cuidador](../images/task-flow-solicitar-atendimento.png)
 
-O familiar abre Cuidadores, busca e filtra os profissionais, abre o perfil de um cuidador e solicita o atendimento informando para quem é, o serviço, a data e o horário. O cuidador pode aceitar ou recusar o pedido.
+O familiar abre Cuidadores, busca e filtra os profissionais, abre o perfil de um cuidador e solicita o atendimento informando para quem é, o serviço, a data e o horário. O cuidador recebe o pedido nos avisos do Início e pode aceitar ou recusar; ao aceitar, ele entra na rede de apoio da pessoa cuidada.
 
-> Os fluxos da Etapa 2, feitos antes da implementação, continuam disponíveis em [user-flow-e-task-flow.pdf](../files/user-flow-e-task-flow.pdf).
+> Os fluxos da Etapa 2, feitos antes da implementação para o app mobile, continuam disponíveis em [user-flow-e-task-flow.pdf](../files/user-flow-e-task-flow.pdf) e nas imagens [entrada e perfis](../images/user-flow-1-entrada-e-perfis.png), [navegação do familiar](../images/user-flow-2-navegacao-familiar.png), [agendar um cuidador](../images/user-flow-3-agendar-cuidador.png) e [task flow](../images/task-flow.png).
 
 ### Design System
 
-![Design System](../images/design-system.png)
+O site publicado usa o design system de `Codigo/design-system/`, descrito em [DESIGN.md](../../DESIGN.md). Ele substituiu, em novembro de 2026, o Design System da Etapa 2, mostrado mais abaixo.
 
-O Design System completo está em [design-system.pdf](../files/design-system.pdf).
+**Design system implementado**
+
+| Uso                         | Cor       |
+| --------------------------- | --------- |
+| Ação (botões, links)        | `#16463D` |
+| Item escolhido e destaques  | `#113C34` |
+| Apoio (menta)               | `#E5ECE9` |
+| Fundo                       | `#F3F6F4` |
+| Texto                       | `#10221C` |
+
+- **Tipografia:** Satoshi em títulos, interface e texto, com Gelasio itálico nas palavras de destaque dos títulos. Texto base de 17 px, títulos de 30 px (celular) a 38 px (computador).
+- **Espaçamento:** múltiplos de 4 px; alvo de toque mínimo de 48 px.
+- **Acessibilidade:** opções de letra maior e modo escuro em todas as telas.
+
+**Design System da Etapa 2**
+
+![Design System da Etapa 2](../images/design-system.png)
+
+O Design System completo da Etapa 2 está em [design-system.pdf](../files/design-system.pdf).
 
 **Paleta de cores**
 

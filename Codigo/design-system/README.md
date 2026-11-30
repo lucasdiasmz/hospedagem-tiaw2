@@ -16,10 +16,16 @@ o que é comum mora aqui, e cada tela guarda só o que é dela.
 | `Toast.jsx` | Aviso rápido de confirmação ou erro. |
 | `Conversas.jsx` | Mensagens entre a família e o cuidador: a lista (buscada de 30 em 30 s, uma busca por página), a janela de conversa e o aviso que aparece em qualquer tela quando o cuidador responde. |
 | `Icones.jsx` | Todos os ícones (grade 24, traço 1.8). |
+| `Logo.jsx` | A logo verde-mata no tema claro e a versão menta no modo escuro. |
+| `Retrato.jsx` | Foto de perfil do idoso (ou as iniciais), no menu, na escolha de quem cuidar, no perfil e na rede. |
+| `ilustracoes.js` | Os objetos 3D e a foto da família, os mesmos da página inicial. |
 | `navegacao.js` | Endereços das telas e das APIs (antes havia 8 cópias iguais). |
+| `permissoes.js` | O que cada perfil (idoso, familiar, cuidador) vê e pode fazer; a tabela está em `Codigo/README.md`. |
 | `preferencias.js` | Letra maior, modo escuro e o perfil escolhido nas boas-vindas; valem em todas as telas. |
+| `sessao.js` | Sessão no navegador: chamadas com o cookie de login, sair, vínculo e a pessoa escolhida. |
+| `telefone.js` | Telefone brasileiro com DDD nos campos de todas as telas. |
 | `vite.js` | Liga uma tela a esta pasta (`@ds/...`) e põe as fontes, o ícone da aba e a descrição em todas. |
-| `assets/` | Logo para fundo claro (`logo-acessamob.png`) e escuro (`-claro.png`), e a foto da entrada. |
+| `assets/` | Logo para fundo claro (`logo-acessamob.png`) e escuro (`-claro.png`), a foto da entrada e as ilustrações. |
 
 ## Como uma tela usa
 
@@ -41,7 +47,8 @@ import Shell from '@ds/Shell.jsx';
 </Shell>
 ```
 
-Ids de `tela`: `inicio`, `agenda`, `medicamentos`, `tarefas`, `linha-do-tempo`, `cuidadores`, `perfis`.
+Ids de `tela`: `inicio`, `agenda`, `medicamentos`, `tarefas`, `linha-do-tempo`, `cuidadores`, `perfis`
+(Perfil do idoso), `vincular`, `mensagens` e `conta` (Meu perfil).
 
 ## Regras do visual
 

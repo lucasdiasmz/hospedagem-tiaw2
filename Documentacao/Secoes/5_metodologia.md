@@ -15,6 +15,7 @@ A metodologia adotada pelo grupo combina as abordagens de **Design Thinking** (p
 | Design Thinking                   | Miro                    | Matriz CSD, Mapa de Stakeholders, roteiros de entrevista, Personas, Mapas de Empatia, Propostas de Valor e priorização de ideias. |
 | Wireframes e Protótipo            | Figma                   | Fluxos de usuário, wireframes, Design System e protótipo interativo do aplicativo.                                               |
 | Banco de Dados                    | MongoDB Atlas           | Banco de dados em nuvem compartilhado por todas as APIs do sistema.                                                              |
+| Hospedagem                        | Vercel / Render         | Vercel para o site (todas as telas num endereço só) e Render para as APIs, que rodam juntas no servidor único.                   |
 | Produção de Documentos            | Markdown / VS Code      | Padronização dos arquivos de documentação, permitindo versionamento direto no repositório.                                       |
 
 ## Gerenciamento do Projeto
@@ -23,18 +24,21 @@ A metodologia adotada pelo grupo combina as abordagens de **Design Thinking** (p
 
 O grupo não definiu papéis fixos de Scrum Master e Product Owner. A equipe trabalhou de forma auto-organizada: as decisões de priorização e escopo foram tomadas em conjunto nas reuniões de alinhamento, e as responsabilidades de facilitação e acompanhamento de prazos foram compartilhadas entre os integrantes.
 
-Na etapa de desenvolvimento, cada integrante ficou responsável por um ou mais módulos (telas) da aplicação, com sua respectiva API:
+Na etapa de desenvolvimento, cada integrante ficou responsável por um ou mais módulos (telas) da aplicação, com sua respectiva API. Na integração, as pastas passaram a ter o nome da tela:
 
-| Módulo                                   | Pasta em `Codigo/`                                |
-| ---------------------------------------- | ------------------------------------------------- |
-| Boas-vindas e cadastro inicial           | `acessamob/`                                      |
-| Início (cuidados do dia)                 | `homepage/`                                       |
-| Agenda                                   | `agenda/`                                         |
-| Cadastro de medicamentos                 | `cadastro-medicamentos/` e `api-medicamentos/`    |
-| Medicamentos (lista do dia)              | `apresentacao-medicamentos/`                      |
-| Tarefas da rede de apoio                 | `tarefas-rede-apoio/` e `api-tarefas-rede/`       |
-| Cuidadores                               | `perfil-cuidador/`                                |
-| Perfil do idoso e Linha do tempo         | `Guilherme/`                                      |
+| Módulo                                   | Pasta em `Codigo/`                                       |
+| ---------------------------------------- | -------------------------------------------------------- |
+| Página inicial pública                   | `pagina-inicial/`                                        |
+| Boas-vindas, login e cadastro            | `boas-vindas/`                                           |
+| Início (cuidados do dia)                 | `inicio/` (API em `inicio/server/`)                      |
+| Agenda                                   | `agenda/` (API em `agenda/server/`)                      |
+| Cadastro de medicamentos                 | `cadastro-medicamentos/` (API em `cadastro-medicamentos/server/`) |
+| Medicamentos (lista do dia)              | `medicamentos/` (API em `servidor.js`)                   |
+| Tarefas da rede de apoio                 | `tarefas/` (API em `tarefas/server/`)                    |
+| Cuidadores e mensagens                   | `cuidadores/` (API em `servidor.js`)                     |
+| Perfil do idoso e Linha do tempo         | `perfil-linha-do-tempo/` (`frontend/` e `backend/`)      |
+
+O que é comum a todas as telas fica em `design-system/` (visual, menu e navegação) e `auth/` (login e permissões).
 
 ### Processo de Design Thinking
 

@@ -36,7 +36,7 @@ const ITENS = [
   { id: 'mensagens', rotulo: 'Mensagens', Icone: IconeConversa, href: TELAS.mensagens, grupo: 'Rede' },
 ];
 
-/* o item Vincular muda de nome: o cuidador vê o código dele; o idoso, os cuidadores dele */
+/* o item Vincular muda de nome: o idoso vê o código dele; familiar e cuidador digitam o código de um idoso */
 const ROTULO_VINCULAR = { idoso: 'Meu código', cuidador: 'Vincular idoso', cliente: 'Vincular idoso' };
 /* o cuidador recebe pedidos de conversa; a família vê as conversas dela */
 const ROTULO_MENSAGENS = { idoso: 'Mensagens', cuidador: 'Solicitações de mensagem', cliente: 'Mensagens' };
